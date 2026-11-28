@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Reine Funktionen der Feature-Anfragen (docs/specs/feature-anfragen.md §4.3).
  *

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Dieselben Fälle wie tests/unit/test_skill_matrix.py — die zwei Regeln dürfen
 // nicht auseinanderlaufen.
 import { describe, it, expect } from 'vitest'

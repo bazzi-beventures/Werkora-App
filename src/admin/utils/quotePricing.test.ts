@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { parseNum, vkFromEk, factorToPct, pctToFactor, round2, lineTotal, computeTravelCost } from './quotePricing'
 import type { TravelCostTable } from './quotePricing'

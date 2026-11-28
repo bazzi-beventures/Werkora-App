@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 
 // Werkora ist Schweizer Software: in keinem Text, den ein Nutzer sieht, steht

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { findStaffOverlaps, formatStaffOverlaps, overlapConflictIds, VORSCHLAG_PREFIX } from './scheduleShared'
 import type { CalendarEntry } from './scheduleShared'

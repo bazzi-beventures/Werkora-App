@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Reine Helfer der Lieferantenrechnungen — docs/specs/lieferantenrechnung-bexio.md §8.1.
  */

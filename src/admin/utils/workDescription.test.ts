@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { INITIAL_WORK_DESCRIPTION, workDescriptionPayload } from './workDescription'
 

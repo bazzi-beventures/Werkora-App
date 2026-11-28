@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Hagelschaden-Disposition — reine Helfer. Spec docs/specs/hagelschaden-disposition.md §15.
 import { describe, expect, it } from 'vitest'
 import type { HagelDispo, HagelZeile } from '../../../api/admin/hagelschaden'

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import type { KpiDiagramm } from '../../api/admin/kpiAssistent'
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { lineTotal, parseNum, pctToFactor } from '../../utils/quotePricing'
 import {

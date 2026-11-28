@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi } from 'vitest'
 import { ChatResponse } from './chat'
 import { drainActions, outcomeOf, QueuedAction, isQueueStuck, MAX_DRAIN_ATTEMPTS } from './zeitQueue'

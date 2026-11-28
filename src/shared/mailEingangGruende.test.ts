@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { GRUND_LABELS, abgewiesenTeile, abgewiesenZeile, grundLabel } from './mailEingangGruende'
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { CATALOG_MIN_INTERVAL_MS, resetRapportSyncGuard, syncOfflineRapporte } from './rapportSync'
 import * as queue from './rapportQueue'

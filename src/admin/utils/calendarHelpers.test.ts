@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { hhmmToMin, isoWeek, kwLabel, minToHHMM } from './calendarHelpers'
 

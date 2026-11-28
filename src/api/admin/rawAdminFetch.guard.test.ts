@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 
 // Schichtgrenze (Charge H1/H2): kein roher `/pwa/admin/…`-Aufruf ausserhalb von

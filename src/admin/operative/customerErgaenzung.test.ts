@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { KONTAKT_FELD_LABEL, kontaktVorbefuellung } from './customerErgaenzung'
 

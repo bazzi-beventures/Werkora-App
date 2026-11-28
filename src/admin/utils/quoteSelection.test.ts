@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { InvoiceQuoteCoverage } from '../../api/admin/invoices'
 import { defaultCheckedIds, selectionPayload, showQuoteSelection } from './quoteSelection'

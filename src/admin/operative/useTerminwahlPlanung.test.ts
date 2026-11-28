@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { RESERVATION_PREFIX, reservationEntries, reservationHinweis } from './useTerminwahlPlanung'
 import { isVorschlag } from './scheduleShared'

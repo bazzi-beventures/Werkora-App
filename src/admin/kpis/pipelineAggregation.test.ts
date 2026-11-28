@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { aggregatePipeline, leiterName, OHNE_PL, pipelineStufen, MIN_ENTSCHIEDEN } from './pipelineAggregation'
 import type { PipelineFilter } from './pipelineAggregation'

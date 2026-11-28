@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import referenz from '../api/generated/feiertage_referenz.json'
 import { feiertageKanton } from './feiertage'

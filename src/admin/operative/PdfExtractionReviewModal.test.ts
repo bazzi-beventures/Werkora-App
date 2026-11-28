@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { buildConfirmedRow, cardOfferTotal, withColor, RowState, PositionState } from './PdfExtractionReviewModal'
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Tests der Gewichtung und GeoJSON-Aufbereitung der Auftragskarte.
 //
 // Der Kern ist `personentage`: die Zahl entscheidet, wie heiss ein Ort auf der

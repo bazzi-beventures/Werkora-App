@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setNewProjectPrefill, takeNewProjectPrefill, NewProjectPrefill } from './newProjectPrefill'
 import { initialProjectForm, isProjectFormDirty } from './projectDetail/projectForm'

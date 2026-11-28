@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { EIGENTUEMER_MAX, eigentuemerFehler, eigentuemerFeldFehler } from './eigentuemerGrenzen'
 

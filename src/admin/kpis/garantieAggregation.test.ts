@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { KpiGarantieRow } from './types'
 import { garantieKennzahlen, gruppiere, kosten, nachLieferant, nachUrsache } from './garantieAggregation'

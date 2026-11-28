@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Mandanten-App: der Hinweis für Betreiber-Konten erscheint nur bei
  * `superadmin` mit Pflicht und unbestätigter Sitzung — für alle anderen

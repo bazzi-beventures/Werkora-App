@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import {
   GANTT_BAR_H, GANTT_LANE_GAP, GANTT_MIN_BAR_PX, GANTT_ROW_PAD,

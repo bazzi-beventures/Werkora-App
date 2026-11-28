@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 
 // Ratchet: Projekt-URLs nie über den Namen bauen.

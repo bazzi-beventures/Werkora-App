@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { filterPickerProjects, pickerLabel } from './projectPicker'
 import type { Project } from '../../api/admin/projects'

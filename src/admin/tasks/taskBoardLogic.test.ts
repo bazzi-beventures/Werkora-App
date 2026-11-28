@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { BoardTask } from '../../api/admin'
 import { cardAction, displayTitle, processBoundHint, PROCESS_BOUND_HINT, dropSortOrder, groupByAssignee, groupByColumn, groupByField, isOverdue, isProcessBound, matchesQuery, navTarget, taskField, urgency } from './taskBoardLogic'

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Adressformat der Betreiber-Seite (docs/specs/admin-werkora-ch.md §4.2).
  *

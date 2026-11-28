@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { absenzMeldung, absenzVorpruefung, draftVorkommen, MAX_SERIES_OCCURRENCES, serienUeberschneidungen, serienVorkommen } from './serienPruefung'
 import { emptyApptForm } from './scheduleScreenModel'

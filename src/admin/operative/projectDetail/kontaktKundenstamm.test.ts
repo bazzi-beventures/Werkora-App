@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import type { Customer } from '../../../api/admin/customers'
 import type { Kontakt } from '../../../api/admin/projects'

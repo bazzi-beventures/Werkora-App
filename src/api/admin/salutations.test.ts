@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { SALUTATIONS, availableSalutations, salutationLabel } from './customers'
 import type { UserInfo } from '../auth'

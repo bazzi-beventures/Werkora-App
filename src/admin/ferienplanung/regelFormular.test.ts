@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { FerienRegel } from '../../api/admin/ferienplanung'
 import { LEERE_REGEL, regelDaten, regelEingabe, regelSatz, vorlageAlsRegel } from './regelFormular'

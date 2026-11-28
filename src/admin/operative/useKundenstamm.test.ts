@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { saveCustomer, type Customer } from '../../api/admin/customers'
 import { queryClient } from '../../shared/queryClient'

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { addDaysISO, addMonthsISO, dueBucket, formatDue, quickDates, targetLabel } from './reminderLogic'
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Reine Bausteine der Einsatzplanung (Charge M4a): Serienmuster, Termin ↔ Formular,
 // Kalender-Einträge, Live-Fenster. Die Abläufe im Screen prüfen weiter die
 // ProjectScheduleScreen.*-Tests; hier die Regeln, die beim Herauslösen gleich

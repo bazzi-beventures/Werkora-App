@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Hagelschaden-Disposition, Phase 2b: Vorschläge in der Einsatzplanung.
 // Spec docs/specs/hagelschaden-disposition.md §10.3, §16.
 import { describe, it, expect } from 'vitest'

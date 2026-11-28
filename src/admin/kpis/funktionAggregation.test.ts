@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { aggregiereFunktionen, verfuegbareMonate } from './funktionAggregation'
 import type { KpiFunktionMonatRow } from './types'

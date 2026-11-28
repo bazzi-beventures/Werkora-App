@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { kindSymbol, terminLegend, TERMIN_SYMBOLS } from './scheduleShared'
 import { APPOINTMENT_KINDS, APPOINTMENT_KIND_LABELS } from '../../api/admin/scheduling'

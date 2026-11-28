@@ -29,7 +29,7 @@ export const QUOTE_PANELS = {
   offen: { titel: 'Offerten in Bearbeitung', statuses: ['entwurf'], untertitel: 'noch nicht versendet', leer: 'Keine Offerten in Bearbeitung', tage: undefined, nurVerlorene: false, nurOffeneProjekte: true, nurUnverrechnete: false },
   // db/offerten_kacheln.py::list_offene_annahmen — ohne Zeitfenster: eine Annahme
   // bleibt, bis ihr Projekt eine Rechnung hat oder geschlossen ist.
-  akzeptiert: { titel: 'Angenommen, nicht verrechnet', statuses: ['akzeptiert'], untertitel: 'noch ohne Rechnung im Projekt', leer: 'Keine angenommenen Offerten ohne Rechnung', tage: undefined, nurVerlorene: false, nurOffeneProjekte: false, nurUnverrechnete: true },
+  akzeptiert: { titel: 'Angenommen, nicht verrechnet', statuses: ['akzeptiert'], untertitel: 'ohne Rechnung und ohne geplanten Einsatz', leer: 'Keine angenommenen Offerten ohne Rechnung', tage: undefined, nurVerlorene: false, nurOffeneProjekte: false, nurUnverrechnete: true },
   // db/quotes.py::list_recently_rejected_quotes
   // Ohne Absagen, deren Projekt eine weitere offene/angenommene Offerte hat.
   abgelehnt: { titel: 'Abgelehnte Offerten', statuses: ['abgelehnt'], untertitel: 'abgelehnt in den letzten 14 Tagen, ohne Ersatz im Projekt', leer: 'Keine abgelehnten Offerten in den letzten 14 Tagen', tage: 14, nurVerlorene: true, nurOffeneProjekte: false, nurUnverrechnete: false },

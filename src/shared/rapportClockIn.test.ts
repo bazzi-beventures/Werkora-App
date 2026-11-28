@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { rapportClockInApplies, rapportClockInBlocked } from './rapportClockIn'
 import type { UserInfo } from '../api/auth'

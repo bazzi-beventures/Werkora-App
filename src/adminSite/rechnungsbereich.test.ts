@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Wer sieht den Bereich «Rechnungen»? (docs/specs/admin-werkora-ch.md §8.3)
  *

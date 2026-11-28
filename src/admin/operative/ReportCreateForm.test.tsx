@@ -1,3 +1,7 @@
+// @vitest-environment jsdom
+// jsdom statt happy-dom: hier umschliesst ein <label> neben dem Feld auch einen
+// <button>. Nach HTML-Standard beschriftet das Label nur das erste Element darin
+// (jsdom); happy-dom beschriftet beide, getByLabelText fände zwei Treffer.
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

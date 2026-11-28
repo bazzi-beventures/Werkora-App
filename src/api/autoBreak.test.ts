@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Client-Regeln zum automatischen Pausenabzug (api/autoBreak.ts).
 //
 // Warum getestet: die Frist entscheidet, ob der Monteur den Knopf zum

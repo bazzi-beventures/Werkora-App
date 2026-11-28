@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { Project } from '../../api/admin/projects'
 import { isWeekendDay, visibleWeekDays, weekendOnlyEntries } from './scheduleShared'

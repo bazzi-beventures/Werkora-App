@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import type { ZustaendigkeitenBetreiber } from '../../tenantScopedApi'
 import { entferneEintrag, geaendert, hinweise, matrixAus, ruhendeImFormular, setzeZelle, zelle } from './zustaendigkeitenForm'

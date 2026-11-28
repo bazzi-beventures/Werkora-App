@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Terminfarben (docs/specs/termin-farbkategorien.md): Kachelfarbe im Plan,
 // Schriftfarbe auf hellen Flächen, Entwurf ↔ Payload, Prüfung im Reiter.
 import { describe, it, expect } from 'vitest'

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { aufTag, fensterAmTag, tagTeilLabel, ueberschneidenSich } from './tagesfenster'
 import { entriesOnDay, findStaffOverlaps, fmtRange, fmtTimeRange, type CalendarEntry } from './scheduleShared'

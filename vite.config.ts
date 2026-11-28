@@ -93,6 +93,20 @@ const CSP_META = `<meta http-equiv="Content-Security-Policy" content="default-sr
 // unter admin.werkora.ch/admin.html erreichbar und der Wurzelpfad ein 404.
 // Deshalb nach dem Bundle umbenennen statt die Quelldatei index.html zu nennen:
 // zwei Dateien gleichen Namens in einem Paket verwechselt man genau einmal.
+//
+// Daneben eine `404.html`: GitHub Pages liefert sie für jeden Pfad aus, den es
+// nicht gibt. Die Admin-Seite lebt nur unter `/`, ihre Adressen stehen im Hash
+// (`/#/t/gehlhaar/uebersicht`, src/adminSite/route.ts). Ein Link oder
+// Lesezeichen mit Pfad davor (`/neu#/t/…`) funktioniert beim Klicken in der
+// App, scheitert aber beim Neuladen — der Hash geht nie an den Server. Die
+// Seite leitet auf `/` um und behält Query und Hash; steht man schon auf `/`,
+// leitet sie nicht weiter (sonst Schleife, falls index.html selbst fehlt).
+const ADMIN_404_HTML = `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Werkora Admin</title>
+<script>if(location.pathname!=='/')location.replace('/'+location.search+location.hash)</script>
+</head><body><p>Diese Adresse gibt es nicht. <a href="/">Zur Startseite</a></p></body></html>
+`
+
 const renameAdminEntry = {
   name: 'rename-admin-entry',
   closeBundle() {
@@ -100,6 +114,7 @@ const renameAdminEntry = {
     const von = path.resolve(PAKET_WURZEL, OUT_DIR, 'admin.html')
     const nach = path.resolve(PAKET_WURZEL, OUT_DIR, 'index.html')
     if (fs.existsSync(von)) fs.renameSync(von, nach)
+    fs.writeFileSync(path.resolve(PAKET_WURZEL, OUT_DIR, '404.html'), ADMIN_404_HTML)
   },
 }
 
@@ -165,7 +180,7 @@ export default defineConfig(({ command }) => ({
         // anderen App. Nicht falsch, aber toter Ballast und beim Nachlesen
         // irreführend.
         globIgnores: IS_ADMIN
-          ? ['push-sw.js', 'manifest.json']
+          ? ['push-sw.js', 'manifest.json', '404.html']
           : ['admin-manifest.json', 'admin-push-sw.js'],
         // Kein API-Cache auf der Admin-Seite: sie zeigt Fehlerbestand,
         // Dienst-Status und die Konfiguration eines Mandanten — Antworten, bei
@@ -202,11 +217,16 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-  // Vitest — jsdom für localStorage + React-Rendering, gemeinsame Setup-Datei.
+  // Vitest — happy-dom für localStorage + React-Rendering, gemeinsame Setup-Datei.
   // Der test-Block wird vom Prod-Build (vite build) ignoriert.
+  //
+  // happy-dom statt jsdom, weil der DOM-Aufbau pro Datei der grösste Posten der
+  // Laufzeit ist (docs/specs/ci-pipeline.md §6). Pro Datei abweichend:
+  // `// @vitest-environment node` für reine Logik-Tests, `… jsdom` dort, wo
+  // happy-dom vom Standard abweicht (Begründung jeweils in der Datei).
   test: {
     globals: true,
-    environment: 'jsdom',
+    environment: 'happy-dom',
     setupFiles: './src/test/setup.ts',
     css: false,
     env: {

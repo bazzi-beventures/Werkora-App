@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi } from 'vitest'
 
 // InvoicesScreen importiert den api-Client auf Modulebene — mocken, damit der

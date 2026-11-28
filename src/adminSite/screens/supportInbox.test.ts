@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Regeln des Support-Posteingangs — docs/specs/support-uebersicht.md §3.
  */

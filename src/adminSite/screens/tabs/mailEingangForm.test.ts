@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import {
   TAGESLIMIT_MAX, abholungText, domainVon, einstellungAus, formAus, geaendert, istAdresse, istDomain,
