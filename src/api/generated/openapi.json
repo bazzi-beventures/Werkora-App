@@ -727,6 +727,146 @@
         }
       }
     },
+    "/pwa/admin/kreditoren/konten": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KontenListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/regeln": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegelListe"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KontierungsRegel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/regeln/{regel_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KontierungsRegel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/{bill_id}/assistent": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegAssistent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/{bill_id}/assistent/antwort": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegAssistent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/{bill_id}/assistent/korrektur": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegAssistent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/kreditoren/{bill_id}/zahlungsweg": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegAssistent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/microsoft": {
       "get": {
         "responses": {
@@ -2768,6 +2908,36 @@
         ],
         "description": "Vorschlag «Ausgeführte Arbeiten» (``/admin/invoices/work-description``)."
       },
+      "AssistentKonto": {
+        "properties": {
+          "nr": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nr",
+          "name"
+        ]
+      },
+      "AssistentOption": {
+        "properties": {
+          "wert": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wert",
+          "label"
+        ]
+      },
       "AssistentStand": {
         "properties": {
           "themen": {
@@ -2814,6 +2984,179 @@
           "status",
           "notiz"
         ]
+      },
+      "AssistentZeile": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pos": {
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "net_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Ganzer Betrag laut Beleg (netto)."
+          },
+          "buchungsbetrag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Was gebucht wird — mit Geschäftsanteil nur dieser Teil."
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "account_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "konto_name": {
+            "type": "string"
+          },
+          "herkunft": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regel",
+                  "verlauf",
+                  "ki",
+                  "hand"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = vor dem Assistenten erfasst."
+          },
+          "vorschlag_konto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kandidaten": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentKonto"
+            },
+            "type": "array"
+          },
+          "anteil_prozent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "projekt",
+              "lager",
+              "gemeinkosten"
+            ]
+          },
+          "regel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wahl_offen": {
+            "type": "boolean",
+            "description": "KI-Konto: vor dem Visum ausdrücklich bestätigen oder wählen (E6)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pos",
+          "text",
+          "net_amount",
+          "buchungsbetrag",
+          "vat_rate",
+          "account_no",
+          "konto_name",
+          "herkunft",
+          "vorschlag_konto",
+          "kandidaten",
+          "anteil_prozent",
+          "project_id",
+          "bucket",
+          "regel_id",
+          "wahl_offen"
+        ],
+        "description": "Eine Kontierungszeile, wie der Assistent sie zeigt."
       },
       "AufgabeGeaendert": {
         "properties": {
@@ -3059,6 +3402,279 @@
           "tage",
           "konkurrenz",
           "gesetz"
+        ]
+      },
+      "BelegAssistent": {
+        "properties": {
+          "bill_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "zahlungsweg": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "firmenkonto",
+              "firmenkarte",
+              "inhaber",
+              "bar",
+              "unklar"
+            ]
+          },
+          "zahlungsweg_quelle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "beleg",
+                  "regel",
+                  "hand"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zahlungswege": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentOption"
+            },
+            "type": "array"
+          },
+          "belegart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beleg_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WK-JJ-NNNN, ab dem Visum."
+          },
+          "bexio_ziel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "bill",
+                  "expense",
+                  "ledger_entry",
+                  "inbox"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentZeile"
+            },
+            "type": "array"
+          },
+          "privatanteil": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nicht gebuchter Rest bei Geschäftsanteil < 100 %."
+          },
+          "faden": {
+            "items": {
+              "$ref": "#/components/schemas/BelegNachricht"
+            },
+            "type": "array"
+          },
+          "offene_rueckfragen": {
+            "items": {
+              "$ref": "#/components/schemas/BelegRueckfrage"
+            },
+            "type": "array"
+          },
+          "pruefung": {
+            "items": {
+              "$ref": "#/components/schemas/BelegPruefpunkt"
+            },
+            "type": "array"
+          },
+          "kontierung_hash": {
+            "type": "string",
+            "description": "Beim Visum mitschicken (E2); weicht er ab, 409."
+          },
+          "visum_gesperrt": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bill_id",
+          "status",
+          "zahlungsweg",
+          "zahlungsweg_quelle",
+          "zahlungswege",
+          "belegart",
+          "beleg_nr",
+          "bexio_ziel",
+          "zeilen",
+          "privatanteil",
+          "faden",
+          "offene_rueckfragen",
+          "pruefung",
+          "kontierung_hash",
+          "visum_gesperrt"
+        ],
+        "description": "``GET /admin/kreditoren/{id}/assistent`` und alle Aktionen des Assistenten."
+      },
+      "BelegNachricht": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rolle": {
+            "type": "string",
+            "enum": [
+              "nutzer",
+              "assistent"
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "begruendung",
+              "rueckfrage",
+              "antwort",
+              "korrektur",
+              "ergebnis"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "daten": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "autor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rolle",
+          "art",
+          "text",
+          "daten",
+          "autor_name",
+          "created_at"
+        ]
+      },
+      "BelegPruefpunkt": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "sperrt": {
+            "type": "boolean",
+            "description": "true = hält das Visum an."
+          },
+          "zeile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "text",
+          "sperrt"
+        ]
+      },
+      "BelegRueckfrage": {
+        "properties": {
+          "schluessel": {
+            "type": "string",
+            "enum": [
+              "zahlungsweg",
+              "geschaeftsanteil",
+              "teilnehmer_anlass",
+              "projekt",
+              "konto"
+            ]
+          },
+          "frage": {
+            "type": "string"
+          },
+          "optionen": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentOption"
+            },
+            "type": "array"
+          },
+          "freitext": {
+            "type": "boolean",
+            "description": "Antwort auch als freier Text möglich."
+          },
+          "zeile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1-basiert, nur bei Fragen zu einer Zeile."
+          }
+        },
+        "type": "object",
+        "required": [
+          "schluessel",
+          "frage",
+          "optionen",
+          "freitext",
+          "zeile"
         ]
       },
       "BerechtigtePerson": {
@@ -4785,6 +5401,172 @@
           "staff_id",
           "name",
           "status"
+        ]
+      },
+      "KontenListe": {
+        "properties": {
+          "konten": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentKonto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "konten"
+        ]
+      },
+      "KontierungsRegel": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "muster_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "muster_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "muster_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "konto_no": {
+            "type": "string"
+          },
+          "zahlungsweg": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "offen",
+                  "firmenkonto",
+                  "firmenkarte",
+                  "inhaber",
+                  "bar"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anteil_prozent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "projekt",
+                  "lager",
+                  "gemeinkosten"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_vorlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aktiv": {
+            "type": "boolean"
+          },
+          "angelegt_von_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "zuletzt_benutzt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "bezeichnung",
+          "muster_uid",
+          "muster_name",
+          "muster_text",
+          "konto_no",
+          "zahlungsweg",
+          "anteil_prozent",
+          "bucket",
+          "text_vorlage",
+          "hinweis",
+          "aktiv",
+          "angelegt_von_name",
+          "created_at",
+          "zuletzt_benutzt"
         ]
       },
       "KontoHinweis": {
@@ -7772,6 +8554,20 @@
         "required": [
           "corrected",
           "changed"
+        ]
+      },
+      "RegelListe": {
+        "properties": {
+          "regeln": {
+            "items": {
+              "$ref": "#/components/schemas/KontierungsRegel"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regeln"
         ]
       },
       "Reservation": {

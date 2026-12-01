@@ -64,6 +64,10 @@ export interface KreditorSummary {
   skonto_until: string | null
   /** Das angemeldete Konto ist Projektleiter eines Projekts dieser Rechnung. */
   meine: boolean
+  /** Beleg-Assistent: 'offen' = Rechnung, sonst bezahlter Beleg bzw. 'unklar'. */
+  zahlungsweg?: string
+  /** Werkora-Belegnummer WK-JJ-NNNN, ab dem Visum (Beleg-Assistent). */
+  beleg_nr?: string | null
 }
 
 export interface KreditorLine {
@@ -77,6 +81,21 @@ export interface KreditorLine {
   project_id: string | null
   project: CompactProject | null
   bucket: KreditorBucket
+  /** Beleg-Assistent (Spec buchhaltungs-chat-bexio E6); ohne Modul leer. */
+  herkunft?: 'regel' | 'verlauf' | 'ki' | 'hand' | null
+  vorschlag_konto?: string | null
+  kandidaten?: string[]
+  anteil_prozent?: number | null
+  regel_id?: string | null
+}
+
+/** Was eine Zeile für den Assistenten mitträgt — beim Speichern unverändert zurück. */
+export interface KreditorLineAssistent {
+  herkunft: 'regel' | 'verlauf' | 'ki' | 'hand' | null
+  vorschlag_konto: string | null
+  kandidaten: string[]
+  anteil_prozent: number | null
+  regel_id: string | null
 }
 
 export interface KreditorHinweis {
@@ -162,6 +181,12 @@ export interface KreditorLinePatch {
   account_no: string
   project_id?: string | null
   bucket: KreditorBucket
+  /** Beleg-Assistent: die Herkunft rechnet der Server daraus neu (ein geändertes Konto ⇒ «von Hand»). */
+  herkunft?: KreditorLineAssistent['herkunft']
+  vorschlag_konto?: string | null
+  kandidaten?: string[]
+  anteil_prozent?: number | null
+  regel_id?: string | null
 }
 
 export interface KreditorPatch {
@@ -268,12 +293,17 @@ export async function kreditorZurVisierung(id: string): Promise<KreditorDetail> 
   return apiFetch<KreditorDetail>(`${BASE}/${id}/zur-visierung`, { method: 'POST' })
 }
 
+/** `kontierungHash`: mit dem Beleg-Assistenten Pflicht — der Hash der Fassung, die
+ *  auf dem Schirm stand (E2). Weicht sie inzwischen ab, antwortet der Server mit 409. */
 export async function kreditorVisieren(
-  id: string, ibanTelefonischBestaetigt = false,
+  id: string, ibanTelefonischBestaetigt = false, kontierungHash?: string,
 ): Promise<KreditorDetail> {
   return apiFetch<KreditorDetail>(`${BASE}/${id}/visieren`, {
     method: 'POST',
-    body: JSON.stringify(ibanTelefonischBestaetigt ? { iban_telefonisch_bestaetigt: true } : {}),
+    body: JSON.stringify({
+      ...(ibanTelefonischBestaetigt ? { iban_telefonisch_bestaetigt: true } : {}),
+      ...(kontierungHash ? { kontierung_hash: kontierungHash } : {}),
+    }),
   })
 }
 

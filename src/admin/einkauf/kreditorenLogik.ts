@@ -5,8 +5,8 @@
 // PATCH aus dem Formular. So ist es ohne DOM testbar (kreditorenLogik.test.ts).
 
 import type {
-  CompactProject, KreditorAnsicht, KreditorBucket, KreditorDetail, KreditorLinePatch,
-  KreditorPatch, KreditorStatus, KreditorSummary,
+  CompactProject, KreditorAnsicht, KreditorBucket, KreditorDetail, KreditorLine, KreditorLineAssistent,
+  KreditorLinePatch, KreditorPatch, KreditorStatus, KreditorSummary,
 } from '../../api/kreditoren'
 
 // ─── Status ──────────────────────────────────────────────────
@@ -162,6 +162,21 @@ export interface ZeilenEntwurf {
   account_no: string
   project: CompactProject | null
   bucket: KreditorBucket
+  /** Beleg-Assistent: Herkunft & Co. der gespeicherten Zeile — geht beim Speichern
+   *  unverändert zurück, der Server rechnet die Herkunft daraus neu. Neue Zeilen: keine. */
+  assistent?: KreditorLineAssistent
+}
+
+/** Die Felder des Assistenten einer Zeile — nur, wenn der Server sie geliefert hat. */
+export function assistentAus(l: KreditorLine): KreditorLineAssistent | undefined {
+  if (l.herkunft === undefined) return undefined
+  return {
+    herkunft: l.herkunft ?? null,
+    vorschlag_konto: l.vorschlag_konto ?? null,
+    kandidaten: l.kandidaten ?? [],
+    anteil_prozent: l.anteil_prozent ?? null,
+    regel_id: l.regel_id ?? null,
+  }
 }
 
 export const BUCKET_LABELS: Record<KreditorBucket, string> = {
@@ -204,6 +219,7 @@ export function zeilenAus(b: KreditorDetail): ZeilenEntwurf[] {
     account_no: l.account_no ?? '',
     project: l.project ?? null,
     bucket: l.bucket,
+    assistent: assistentAus(l),
   }))
 }
 
@@ -283,6 +299,7 @@ export function baueKreditorPatch(
         account_no: z.account_no.trim(),
         project_id: z.bucket === 'projekt' ? z.project?.project_id ?? null : null,
         bucket: z.bucket,
+        ...(z.assistent ?? {}),
       })
     })
     patch.lines = lines

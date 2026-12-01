@@ -1498,6 +1498,289 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/kreditoren/konten": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KontenListe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/regeln": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegelListe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KontierungsRegel"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/regeln/{regel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KontierungsRegel"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/{bill_id}/assistent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BelegAssistent"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/{bill_id}/assistent/antwort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BelegAssistent"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/{bill_id}/assistent/korrektur": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BelegAssistent"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/kreditoren/{bill_id}/zahlungsweg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BelegAssistent"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/microsoft": {
         parameters: {
             query?: never;
@@ -4671,6 +4954,14 @@ export interface components {
         Arbeitsbeschrieb: {
             work_description: string | null;
         };
+        AssistentKonto: {
+            nr: string;
+            name: string;
+        };
+        AssistentOption: {
+            wert: string;
+            label: string;
+        };
         AssistentStand: {
             themen: components["schemas"]["AssistentThema"][];
             /** @description Offene Vorschläge (Gruppen, Sperrfristen, Regeln) mit status 'vorschlag'. */
@@ -4683,6 +4974,30 @@ export interface components {
             /** @description 'offen', 'erledigt' oder 'uebersprungen'. */
             status: string;
             notiz: string;
+        };
+        /** @description Eine Kontierungszeile, wie der Assistent sie zeigt. */
+        AssistentZeile: {
+            id: string | null;
+            pos: number;
+            text: string | null;
+            /** @description Ganzer Betrag laut Beleg (netto). */
+            net_amount: number;
+            /** @description Was gebucht wird — mit Geschäftsanteil nur dieser Teil. */
+            buchungsbetrag: number;
+            vat_rate: number | null;
+            account_no: string | null;
+            konto_name: string;
+            /** @description null = vor dem Assistenten erfasst. */
+            herkunft: ("regel" | "verlauf" | "ki" | "hand") | null;
+            vorschlag_konto: string | null;
+            kandidaten: components["schemas"]["AssistentKonto"][];
+            anteil_prozent: number | null;
+            project_id: string | null;
+            /** @enum {string} */
+            bucket: "projekt" | "lager" | "gemeinkosten";
+            regel_id: string | null;
+            /** @description KI-Konto: vor dem Visum ausdrücklich bestätigen oder wählen (E6). */
+            wahl_offen: boolean;
         };
         /** @description ``PATCH /admin/eingang/{item_id}``: die Aufgabe der Mail ist umgestellt. */
         AufgabeGeaendert: {
@@ -4738,6 +5053,58 @@ export interface components {
             rest?: number;
             /** @description Mitarbeiter-App: wie viele im Weg stehen (ohne Namen). */
             anzahl_konkurrenz?: number;
+        };
+        /** @description ``GET /admin/kreditoren/{id}/assistent`` und alle Aktionen des Assistenten. */
+        BelegAssistent: {
+            bill_id: string;
+            status: string;
+            /** @enum {string} */
+            zahlungsweg: "offen" | "firmenkonto" | "firmenkarte" | "inhaber" | "bar" | "unklar";
+            zahlungsweg_quelle: ("beleg" | "regel" | "hand") | null;
+            zahlungswege: components["schemas"]["AssistentOption"][];
+            belegart: string | null;
+            /** @description WK-JJ-NNNN, ab dem Visum. */
+            beleg_nr: string | null;
+            bexio_ziel: ("bill" | "expense" | "ledger_entry" | "inbox") | null;
+            zeilen: components["schemas"]["AssistentZeile"][];
+            /** @description Nicht gebuchter Rest bei Geschäftsanteil < 100 %. */
+            privatanteil: number | null;
+            faden: components["schemas"]["BelegNachricht"][];
+            offene_rueckfragen: components["schemas"]["BelegRueckfrage"][];
+            pruefung: components["schemas"]["BelegPruefpunkt"][];
+            /** @description Beim Visum mitschicken (E2); weicht er ab, 409. */
+            kontierung_hash: string;
+            visum_gesperrt: boolean;
+        };
+        BelegNachricht: {
+            id: string;
+            /** @enum {string} */
+            rolle: "nutzer" | "assistent";
+            /** @enum {string} */
+            art: "begruendung" | "rueckfrage" | "antwort" | "korrektur" | "ergebnis";
+            text: string;
+            daten: {
+                [key: string]: unknown;
+            };
+            autor_name: string | null;
+            created_at: string;
+        };
+        BelegPruefpunkt: {
+            code: string;
+            text: string;
+            /** @description true = hält das Visum an. */
+            sperrt: boolean;
+            zeile?: number | null;
+        };
+        BelegRueckfrage: {
+            /** @enum {string} */
+            schluessel: "zahlungsweg" | "geschaeftsanteil" | "teilnehmer_anlass" | "projekt" | "konto";
+            frage: string;
+            optionen: components["schemas"]["AssistentOption"][];
+            /** @description Antwort auch als freier Text möglich. */
+            freitext: boolean;
+            /** @description 1-basiert, nur bei Fragen zu einer Zeile. */
+            zeile: number | null;
         };
         /** @description Ein Konto, das den Eingang öffnen kann (§5) — nur die Betreiber-Seite sieht die Rolle. */
         BerechtigtePerson: {
@@ -5125,6 +5492,26 @@ export interface components {
             name: string;
             /** @description 'approved' oder 'requested' — nie der Absenz-Typ. */
             status: string;
+        };
+        KontenListe: {
+            konten: components["schemas"]["AssistentKonto"][];
+        };
+        KontierungsRegel: {
+            id: string;
+            bezeichnung: string;
+            muster_uid: string | null;
+            muster_name: string | null;
+            muster_text: string | null;
+            konto_no: string;
+            zahlungsweg: ("offen" | "firmenkonto" | "firmenkarte" | "inhaber" | "bar") | null;
+            anteil_prozent: number | null;
+            bucket: ("projekt" | "lager" | "gemeinkosten") | null;
+            text_vorlage: string | null;
+            hinweis: string | null;
+            aktiv: boolean;
+            angelegt_von_name: string | null;
+            created_at: string;
+            zuletzt_benutzt: string | null;
         };
         KontoHinweis: {
             /** @description 'P1', 'P3', 'P7', 'P8', 'P9' oder 'abschluss'. */
@@ -5729,6 +6116,9 @@ export interface components {
             corrected: string;
             /** @description false = das Modell hat nichts geändert. */
             changed: boolean;
+        };
+        RegelListe: {
+            regeln: components["schemas"]["KontierungsRegel"][];
         };
         /** @description Reserviertes Fenster einer offenen Anfrage — gestrichelt in der Plantafel. */
         Reservation: {

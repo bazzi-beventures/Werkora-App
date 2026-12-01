@@ -394,7 +394,8 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       ))
       // Lieferantenrechnungen (docs/specs/lieferantenrechnung-bexio.md §8.1).
       case 'kreditoren': return guard('kreditoren', (
-        <KreditorenScreen startZaehler={kreditorenZaehler} onZaehler={setKreditorenZaehler} />
+        <KreditorenScreen startZaehler={kreditorenZaehler} onZaehler={setKreditorenZaehler}
+                          assistent={hasModule(user, 'beleg_assistent')} />
       ))
       // Mail-Eingang (docs/specs/mail-eingang-triage.md §10): Vorschläge aus
       // weitergeleiteten Mails. Büro-Oberfläche — die Monteur-App kennt ihn nicht.
