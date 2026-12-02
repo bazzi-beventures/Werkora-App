@@ -360,6 +360,11 @@
     padding: var(--s-3);
   }
 
+  /* Regeln am Handy: Lieferant und «zuletzt» stehen ohnehin im Satz bzw. sind Nebensache. */
+  .bh-breit-nur {
+    display: none;
+  }
+
   /* Platz für die Hilfe-Blase unten rechts (56 px + Rand), sonst liegt sie auf «Senden». */
   .bh-senden {
     padding-right: 64px;

@@ -75,7 +75,7 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
 
   return (
     <div className="kred-karte">
-      <p className="admin-form-hint" style={{ marginTop: 0 }}>
+      <p className="admin-form-hint" style={{ marginTop: 0, marginBottom: 12 }}>
         Was der Assistent über eure Buchhaltung weiss. Er liest die passenden Einträge zu jedem Beleg nach und
         richtet seinen Vorschlag danach — entschieden wird trotzdem im Chat. Einträge «vom Assistenten» hat er
         selbst angelegt.
@@ -127,7 +127,7 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
       {regeln && (
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th>Regel</th><th>Lieferant</th><th>Konto</th><th>Zuletzt</th><th /></tr></thead>
+            <thead><tr><th>Regel</th><th className="bh-breit-nur">Lieferant</th><th>Konto</th><th className="bh-breit-nur">Zuletzt</th><th /></tr></thead>
             <tbody>
               {regeln.length === 0 ? (
                 <tr><td colSpan={5} className="admin-table-empty">Noch nichts gemerkt.</td></tr>
@@ -138,9 +138,9 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
                     {r.quelle === 'assistent' && <span className="bh-herkunft ki">vom Assistenten</span>}
                     {r.zahlungsweg && <div className="bh-muted">{ZAHLUNGSWEGE.find(z => z.wert === r.zahlungsweg)?.label}</div>}
                   </td>
-                  <td>{r.muster_name || '—'}</td>
+                  <td className="bh-breit-nur">{r.muster_name || '—'}</td>
                   <td>{kontoName(r.konto_no)}</td>
-                  <td>{r.zuletzt_benutzt ? fmtDate(r.zuletzt_benutzt) : '—'}</td>
+                  <td className="bh-breit-nur">{r.zuletzt_benutzt ? fmtDate(r.zuletzt_benutzt) : '—'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" disabled={busy !== null}
                             onClick={() => void los(r.id, () => wissenAendern(r.id, { aktiv: !r.aktiv }))}>
