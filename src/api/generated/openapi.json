@@ -150,6 +150,22 @@
         }
       }
     },
+    "/pwa/admin/buchhaltung/historie": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuchhaltungHistorie"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/buchhaltung/konten": {
       "get": {
         "responses": {
@@ -4232,6 +4248,26 @@
         ],
         "description": "Antwort auf eine Nachricht: der Beleg (falls es um einen ging) und die neuen Nachrichten."
       },
+      "BuchhaltungHistorie": {
+        "properties": {
+          "eintraege": {
+            "items": {
+              "$ref": "#/components/schemas/HistorieEintrag"
+            },
+            "type": "array"
+          },
+          "mehr": {
+            "type": "boolean",
+            "description": "Es gibt mehr Treffer als gezeigt — Suche eingrenzen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "eintraege",
+          "mehr"
+        ],
+        "description": "``GET /admin/buchhaltung/historie?q=``: gebuchte Belege, zuletzt gebuchte zuerst."
+      },
       "BuchhaltungVerlauf": {
         "properties": {
           "belege": {
@@ -5540,6 +5576,134 @@
           "status"
         ],
         "description": "Offerte, die beim Versand zusammen mit der gewählten in EIN Mail geht (WW-34)."
+      },
+      "HistorieEintrag": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "beleg_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lieferant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beleg_datum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waehrung": {
+            "type": "string"
+          },
+          "zahlungsweg_label": {
+            "type": "string"
+          },
+          "konto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hauptkonto «Nr Name» (grösster Betrag)."
+          },
+          "bexio_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ausgabe",
+                  "ausgabe_entwurf",
+                  "posteingang"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gebucht_von_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gebucht_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "beleg_nr",
+          "lieferant",
+          "file_name",
+          "beleg_datum",
+          "betrag",
+          "waehrung",
+          "zahlungsweg_label",
+          "konto",
+          "bexio_status",
+          "gebucht_von_name",
+          "gebucht_am"
+        ],
+        "description": "Ein gebuchter Beleg in der Liste «Verlauf» — die ganze Karte holt ``GET …/belege/{id}``."
       },
       "Jahresabschluss": {
         "properties": {

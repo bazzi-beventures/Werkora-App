@@ -302,6 +302,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/buchhaltung/historie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BuchhaltungHistorie"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/buchhaltung/konten": {
         parameters: {
             query?: never;
@@ -5315,6 +5350,12 @@ export interface components {
             beleg: components["schemas"]["BelegKarte"] | null;
             nachrichten: components["schemas"]["BelegNachricht"][];
         };
+        /** @description ``GET /admin/buchhaltung/historie?q=``: gebuchte Belege, zuletzt gebuchte zuerst. */
+        BuchhaltungHistorie: {
+            eintraege: components["schemas"]["HistorieEintrag"][];
+            /** @description Es gibt mehr Treffer als gezeigt — Suche eingrenzen. */
+            mehr: boolean;
+        };
         /**
          * @description ``GET /admin/buchhaltung/verlauf``: offene und jüngst gebuchte Belege, neueste zuerst,
          *     dazu das Gespräch ohne Beleg.
@@ -5608,6 +5649,22 @@ export interface components {
             quote_number: string;
             amount: number;
             status: string | null;
+        };
+        /** @description Ein gebuchter Beleg in der Liste «Verlauf» — die ganze Karte holt ``GET …/belege/{id}``. */
+        HistorieEintrag: {
+            id: string;
+            beleg_nr: string | null;
+            lieferant: string | null;
+            file_name: string | null;
+            beleg_datum: string | null;
+            betrag: number | null;
+            waehrung: string;
+            zahlungsweg_label: string;
+            /** @description Hauptkonto «Nr Name» (grösster Betrag). */
+            konto: string | null;
+            bexio_status: ("ausgabe" | "ausgabe_entwurf" | "posteingang") | null;
+            gebucht_von_name: string | null;
+            gebucht_am: string | null;
         };
         Jahresabschluss: {
             jahr: number;

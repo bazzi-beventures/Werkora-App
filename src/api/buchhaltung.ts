@@ -16,6 +16,8 @@ export type ChatAntwort = Antwort<'BuchhaltungChatAntwort'>
 export type WissenEintrag = Antwort<'WissenEintrag'>
 export type Konto = Antwort<'AssistentKonto'>
 export type KontenListe = Antwort<'KontenListe'>
+export type HistorieEintrag = Antwort<'HistorieEintrag'>
+export type BuchhaltungHistorie = Antwort<'BuchhaltungHistorie'>
 
 export interface WissenEingabe {
   text?: string | null
@@ -32,6 +34,17 @@ const BASE = '/pwa/admin/buchhaltung'
 
 export async function getVerlauf(): Promise<BuchhaltungVerlauf> {
   return apiFetch<BuchhaltungVerlauf>(`${BASE}/verlauf`)
+}
+
+/** Gebuchte Belege (Reiter «Verlauf»), zuletzt gebuchte zuerst; `q` sucht Lieferant, Nummer, Betrag. */
+export async function getHistorie(q = ''): Promise<BuchhaltungHistorie> {
+  const t = q.trim()
+  return apiFetch<BuchhaltungHistorie>(`${BASE}/historie${t ? `?q=${encodeURIComponent(t)}` : ''}`)
+}
+
+/** Ein Beleg als Karte — für den Verlauf (gebucht: nur ansehen). */
+export async function getBeleg(billId: string): Promise<BelegKarte> {
+  return apiFetch<BelegKarte>(`${BASE}/belege/${encodeURIComponent(billId)}`)
 }
 
 /** Eine Nachricht — zu einem Beleg (`billId`) oder allgemein («merk dir …»). */

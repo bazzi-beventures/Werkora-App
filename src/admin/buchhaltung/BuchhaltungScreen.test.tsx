@@ -16,6 +16,8 @@ const buche = vi.fn()
 const listWissen = vi.fn()
 const wissenAnlegen = vi.fn()
 const wissenAendern = vi.fn()
+const getHistorie = vi.fn()
+const getBeleg = vi.fn()
 vi.mock('../../api/buchhaltung', () => ({
   getVerlauf: () => getVerlauf(),
   sendeNachricht: (...a: unknown[]) => sendeNachricht(...a),
@@ -27,6 +29,8 @@ vi.mock('../../api/buchhaltung', () => ({
   wissenAnlegen: (...a: unknown[]) => wissenAnlegen(...a),
   wissenAendern: (...a: unknown[]) => wissenAendern(...a),
   wissenLoeschen: vi.fn(),
+  getHistorie: (q: string) => getHistorie(q),
+  getBeleg: (id: string) => getBeleg(id),
 }))
 vi.mock('../../api/kreditoren', () => ({
   uploadKreditoren: vi.fn(),
@@ -142,5 +146,35 @@ describe('Regeln', () => {
 
     await user.click(screen.getByRole('button', { name: 'Pausieren' }))
     expect(wissenAendern).toHaveBeenCalledWith('r1', { aktiv: false })
+  })
+})
+
+describe('Verlauf', () => {
+  it('listet Gebuchtes, sucht und klappt die Karte auf', async () => {
+    getVerlauf.mockResolvedValue(verlauf([]))
+    const eintrag = {
+      id: 'b9', beleg_nr: 'WK-26-0001', lieferant: 'Hasler + Co AG', file_name: 'r.pdf', beleg_datum: '2026-10-31',
+      betrag: 165.05, waehrung: 'CHF', zahlungsweg_label: 'Rechnung, wird noch bezahlt', konto: '4000 Material',
+      bexio_status: 'posteingang', gebucht_von_name: 'Luca', gebucht_am: '2026-12-02T10:00:00Z',
+    }
+    getHistorie.mockImplementation((q: string) => Promise.resolve(
+      { eintraege: q === 'Polybau' ? [] : [eintrag], mehr: false }))
+    getBeleg.mockResolvedValue(karte({ id: 'b9', lieferant: 'Hasler + Co AG', gebucht: true, status: 'uebergeben',
+                                       beleg_nr: 'WK-26-0001', offene_rueckfragen: [], pruefung: [] }))
+    const user = userEvent.setup()
+    render(<BuchhaltungScreen />)
+    await user.click(screen.getByRole('button', { name: 'Verlauf' }))
+
+    const zeile = await screen.findByRole('button', { name: /Hasler \+ Co AG/ })
+    expect(zeile).toHaveTextContent('WK-26-0001')
+    expect(zeile).toHaveTextContent('Im bexio-Posteingang')
+    await user.click(zeile)
+    const k = await screen.findByRole('article', { name: /Hasler/ })
+    expect(getBeleg).toHaveBeenCalledWith('b9')
+    expect(within(k).queryByRole('button', { name: 'Buchen' })).toBeNull()
+
+    await user.type(screen.getByRole('searchbox', { name: 'Belege suchen' }), 'Polybau')
+    expect(await screen.findByText('Nichts gefunden für «Polybau».')).toBeInTheDocument()
+    expect(getHistorie).toHaveBeenLastCalledWith('Polybau')
   })
 })

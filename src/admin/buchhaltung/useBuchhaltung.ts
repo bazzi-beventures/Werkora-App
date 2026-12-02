@@ -4,7 +4,7 @@
 // Hash fürs Buchen immer der der gezeigten Fassung.
 import { useQuery } from '@tanstack/react-query'
 import {
-  getKonten, getVerlauf, listWissen, type BelegKarte, type BelegNachricht, type BuchhaltungVerlauf,
+  getBeleg, getHistorie, getKonten, getVerlauf, listWissen, type BelegKarte, type BelegNachricht, type BuchhaltungVerlauf,
 } from '../../api/buchhaltung'
 import { queryClient } from '../../shared/queryClient'
 import { wartet } from './buchhaltungLogik'
@@ -12,6 +12,7 @@ import { wartet } from './buchhaltungLogik'
 export const VERLAUF_KEY = ['buchhaltung', 'verlauf'] as const
 export const KONTEN_KEY = ['buchhaltung', 'konten'] as const
 export const WISSEN_KEY = ['buchhaltung', 'wissen'] as const
+export const HISTORIE_KEY = ['buchhaltung', 'historie'] as const
 
 /** Solange ein Beleg gelesen wird oder auf bexio wartet: alle 4 s nachsehen. */
 export const NACHLADEN_MS = 4000
@@ -27,6 +28,23 @@ export function useVerlauf() {
 
 export function useKonten() {
   return useQuery({ queryKey: KONTEN_KEY, queryFn: () => getKonten(), staleTime: 10 * 60_000 }, queryClient)
+}
+
+/** Verlauf mit Suche; beim Tippen bleibt die letzte Liste stehen, bis die neue da ist. */
+export function useHistorie(q: string) {
+  return useQuery({
+    queryKey: [...HISTORIE_KEY, q.trim()],
+    queryFn: () => getHistorie(q),
+    placeholderData: alt => alt,
+  }, queryClient)
+}
+
+export function useBeleg(id: string | null) {
+  return useQuery({
+    queryKey: ['buchhaltung', 'beleg', id],
+    queryFn: () => getBeleg(id as string),
+    enabled: id !== null,
+  }, queryClient)
 }
 
 export function useWissen() {

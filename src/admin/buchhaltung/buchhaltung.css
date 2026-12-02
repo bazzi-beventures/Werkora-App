@@ -365,10 +365,76 @@
     display: none;
   }
 
+  /* Am Handy steht die Eingabe unter den Karten statt zu kleben — sonst lag sie
+     zwischen Karten und Navigationsleiste über dem neuesten Beleg. */
+  .bh-eingabe {
+    position: static;
+  }
+
   /* Platz für die Hilfe-Blase unten rechts (56 px + Rand), sonst liegt sie auf «Senden». */
   .bh-senden {
     padding-right: 64px;
   }
+}
+
+/* ── Verlauf ────────────────────────────────────────── */
+
+.bh-verlauf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.bh-historie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.15s;
+}
+
+.bh-historie.laedt {
+  opacity: 0.6;
+}
+
+.bh-historie > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.bh-historie-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bh-historie-zeile.offen {
+  border-color: var(--primary);
+}
+
+.bh-historie-kopf {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.bh-historie-meta {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  overflow-wrap: anywhere;
 }
 
 /* ── Regeln ─────────────────────────────────────────── */
