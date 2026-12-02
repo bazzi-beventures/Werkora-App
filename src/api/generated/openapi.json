@@ -1595,6 +1595,22 @@
         }
       }
     },
+    "/pwa/admin/quotes/{quote_id}/preview": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OffertenVorschau"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/quotes/{quote_id}/prospekte": {
       "get": {
         "responses": {

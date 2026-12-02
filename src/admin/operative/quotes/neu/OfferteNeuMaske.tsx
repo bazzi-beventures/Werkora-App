@@ -1,7 +1,8 @@
 // Maske «Offerte neu» (Beta `offerte_neu`, docs/specs/offerte-neu.md): die Positionen
 // in drei Blöcken und die Kalkulation daneben. Zustand, Entwurf und Speichern bleiben
 // in QuoteCreateForm — diese Maske ist nur eine andere Ansicht derselben Zeilen, damit
-// ein Zurückschalten auf die alte Maske nichts verliert.
+// ein Zurückschalten auf die alte Maske nichts verliert. Beim Bearbeiten:
+// OfferteNeuBearbeiten.tsx (§7).
 
 import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
@@ -13,11 +14,12 @@ import type {
 } from '../quoteTypes'
 import { ArbeitBlock } from './ArbeitBlock'
 import { KalkulationsBlock } from './Kalkulation'
+import { rabattHinweis } from './kalkulationText'
 import type { RabattFelder, SkontoFelder } from './Kalkulation'
 import { PauschalenBlock } from './PauschalenBlock'
 import type { OffertenVorschau } from './useOffertenVorschau'
 import { WarenBlock } from './WarenBlock'
-import type { PdfEinlesen } from './WarenBlock'
+import type { PdfEinlesen } from './WarenTeile'
 import './offerteNeu.css'
 
 export interface OfferteNeuProps {
@@ -39,13 +41,6 @@ export interface OfferteNeuProps {
   rabatte: RabattFelder
   skonto: SkontoFelder
   kalkulationRef: RefObject<HTMLElement | null>
-}
-
-function rabattHinweis(block: { rabatt_pct: number; rabatt_betrag: number } | undefined): string | undefined {
-  if (!block || block.rabatt_betrag <= 0) return undefined
-  // Beim Fixpreis ist der Satz 0 und der Betrag abgeleitet.
-  if (!block.rabatt_pct) return 'Rabatt aus dem Fixpreis, siehe Kalkulation'
-  return `Rabatt ${block.rabatt_pct} % in der Kalkulation`
 }
 
 export function OfferteNeuMaske(p: OfferteNeuProps) {
@@ -71,7 +66,7 @@ export function OfferteNeuMaske(p: OfferteNeuProps) {
 
   return (
     <div className="on-maske">
-      <ArbeitBlock labor={p.labor} roles={p.master.roles} montageEnabled={p.master.montageEnabled}
+      <ArbeitBlock modus="erstellen" labor={p.labor} roles={p.master.roles} montageEnabled={p.master.montageEnabled}
         summe={v?.arbeit.summe ?? null} rabattHinweis={rabattHinweis(v?.arbeit)} />
       <WarenBlock material={p.material} extraProducts={p.extraProducts} master={p.master}
         materialReorder={p.materialReorder} extraReorder={p.extraReorder} katalogPreise={katalogPreise}

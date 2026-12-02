@@ -28,3 +28,11 @@ export function fixpreisText(v: QuotePreview): { ok: boolean; text: string } | n
   }
   return { ok: false, text: `Zu tief: Arbeit und Pauschalen allein ergeben schon mehr. Das Total wäre ${fmtCHF(v.total)}.` }
 }
+
+/** Hinweis im Blockkopf, wenn auf den Block ein Rabatt wirkt. */
+export function rabattHinweis(block: { rabatt_pct: number; rabatt_betrag: number } | undefined): string | undefined {
+  if (!block || block.rabatt_betrag <= 0) return undefined
+  // Beim Fixpreis ist der Satz 0 und der Betrag abgeleitet.
+  if (!block.rabatt_pct) return 'Rabatt aus dem Fixpreis, siehe Kalkulation'
+  return `Rabatt ${block.rabatt_pct} % in der Kalkulation`
+}

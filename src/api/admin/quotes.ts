@@ -214,6 +214,16 @@ export async function previewQuote(payload: QuotePayload, signal?: AbortSignal):
   })
 }
 
+/** Dasselbe beim Bearbeiten (docs/specs/offerte-neu.md §7): Body wie `updateQuote`,
+ *  gerechnet wie das PATCH — samt Werkora Bonus, dessen Betrag hier schon feststeht. */
+export async function previewQuoteUpdate(quoteId: number, payload: QuotePayload, signal?: AbortSignal): Promise<QuotePreview> {
+  return apiFetch<QuotePreview>(`/pwa/admin/quotes/${quoteId}/preview`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
+  })
+}
+
 export async function updateQuote(quoteId: number, payload: QuotePayload): Promise<QuoteWriteResult> {
   return apiFetch<QuoteWriteResult>(`/pwa/admin/quotes/${quoteId}`, {
     method: 'PATCH',

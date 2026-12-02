@@ -4,8 +4,12 @@
 // trägt aufgelöste Zeilen ohne Artikelnummer. Dafür ist der Rechnungsempfänger
 // änderbar und Fahrtkosten sind eigene Zeilen. Ungespeicherte Änderungen hält ein
 // eigener localStorage-Entwurf je Offerte fest (quoteEditDraft.ts, seit WS-28).
+//
+// Beta «Offerte neu» (docs/specs/offerte-neu.md §7): mit dem Flag zeigt die Maske die
+// Positionen in der neuen Gliederung mit Live-Kalkulation (neu/OfferteNeuBearbeiten).
+// Zustand, Entwurf, Kunde und Speichern bleiben hier — nur die Ansicht wechselt.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { updateQuote } from '../../../api/admin/quotes'
 import type { QuoteDetail } from '../../../api/admin/quotes'
 import { useKundenstamm } from '../useKundenstamm'
@@ -24,6 +28,7 @@ import {
   SpecialPositionsFieldset,
 } from './QuoteFieldsets'
 import { buildEditQuotePayload, specialModeFromUnit } from './quotePayload'
+import type { EditQuoteInput } from './quotePayload'
 import {
   fingerprint, loadQuoteEditDraft, quoteEditDraftKey, removeQuoteEditDraft, saveQuoteEditDraft,
 } from './quoteEditDraft'
@@ -32,6 +37,9 @@ import { applyEkMargin } from './quoteRows'
 import { useQuoteMasterData } from './useQuoteMasterData'
 import { useQuotePdfImport } from './useQuotePdfImport'
 import { useRowList } from './useRowList'
+import { Summenleiste } from './neu/Kalkulation'
+import { OfferteNeuBearbeiten } from './neu/OfferteNeuBearbeiten'
+import { useOffertenVorschau } from './neu/useOffertenVorschau'
 import type {
   EditChargeRow, EditExtraRow, EditFreeRow, EditLaborRow, EditTravelRow, InstallationRow, SpecialRow,
 } from './quoteTypes'
@@ -229,6 +237,26 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
     })
   }
 
+  // Ein Payload für Speichern und Live-Kalkulation — sonst rechnete die Summenleiste
+  // mit etwas anderem, als dann gespeichert wird.
+  function payloadInput(): EditQuoteInput {
+    return {
+      laborRows: labor.rows,
+      materialRows: material.rows,
+      extraProducts: extraProducts.rows,
+      extraCharges: extraCharges.rows,
+      travelRows: travel.rows,
+      installationRows: installation.rows,
+      specialRows: special.rows,
+      laborDiscount, materialDiscount, fixedPrice,
+      skontoActive, skontoPct, skontoDays, notes, productDescription, customerId,
+      quoteType: typeSwitchable ? quoteType : undefined,
+    }
+  }
+  const neu = master.offerteNeu
+  const vorschau = useOffertenVorschau(neu ? vorschauPayload(buildEditQuotePayload(payloadInput())) : null, quote.id)
+  const kalkulationRef = useRef<HTMLElement>(null)
+
   async function handleSave() {
     // Wie im Erstell-Formular: angehaktes, aber leeres Skonto ist ein Fehler, kein
     // stilles "kein Skonto". Vor setSaving, damit der Knopf nicht kurz blockiert.
@@ -238,18 +266,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
     setSaving(true)
     setError('')
     try {
-      const updated = await updateQuote(quote.id, buildEditQuotePayload({
-        laborRows: labor.rows,
-        materialRows: material.rows,
-        extraProducts: extraProducts.rows,
-        extraCharges: extraCharges.rows,
-        travelRows: travel.rows,
-        installationRows: installation.rows,
-        specialRows: special.rows,
-        laborDiscount, materialDiscount, fixedPrice,
-        skontoActive, skontoPct, skontoDays, notes, productDescription, customerId,
-        quoteType: typeSwitchable ? quoteType : undefined,
-      }))
+      const updated = await updateQuote(quote.id, buildEditQuotePayload(payloadInput()))
       // Per OCR eingelesene Lieferanten-PDFs als Projekt-Datei ablegen (Kategorie
       // 'bestellungen'). Best-effort — die Offerte ist zu diesem Zeitpunkt gespeichert.
       if (quote.project_id && pdf.hasSupplierDocs) await pdf.fileSupplierDocs(quote.project_id)
@@ -331,6 +348,28 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         </div>
       </fieldset>
 
+      {neu ? (
+        <OfferteNeuBearbeiten
+          vorschau={vorschau}
+          master={master}
+          labor={labor} material={material} extraProducts={extraProducts}
+          extraCharges={extraCharges} travel={travel} installation={installation} special={special}
+          materialReorder={materialReorder} extraReorder={extraReorder}
+          pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
+          pdfFileRef={pdf.fileRef}
+          rabatte={{
+            lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
+            setLohn: setLaborDiscount, setWaren: setMaterialDiscount, setFixpreis: setFixedPrice,
+          }}
+          skonto={{
+            aktiv: skontoActive, pct: skontoPct, tage: skontoDays, fehler: skontoError,
+            setAktiv: v => { setSkontoActive(v); setSkontoError('') },
+            setPct: v => { setSkontoPct(v); setSkontoError('') },
+            setTage: v => { setSkontoDays(v); setSkontoError('') },
+          }}
+          kalkulationRef={kalkulationRef}
+        />
+      ) : (<>
       <LaborFieldset
         rows={labor.rows}
         roles={master.roles}
@@ -467,6 +506,8 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         onDaysChange={v => { setSkontoDays(v); setSkontoError('') }}
       />
 
+      </>)}
+
       <QuoteTextFields
         productDescription={productDescription}
         notes={notes}
@@ -482,6 +523,10 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         </button>
         <button className="admin-btn admin-btn-secondary" onClick={cancel} disabled={saving}>Abbrechen</button>
       </div>
+      {neu && (
+        <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
+          onZurKalkulation={() => kalkulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+      )}
 
       {pdf.pdfReview && (
         <PdfExtractionReviewModal
@@ -495,6 +540,13 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       )}
     </div>
   )
+}
+
+/** Was die Kalkulation braucht: ohne Texte, Kunde und Typ — sonst rechnete jeder
+ *  Tastendruck in den Bemerkungen die Vorschau neu, ohne dass sich eine Zahl ändert. */
+function vorschauPayload(payload: Record<string, unknown>): Record<string, unknown> {
+  const { notes: _n, product_description: _p, customer_id: _c, quote_type: _t, ...rest } = payload
+  return rest
 }
 
 function fmtDraftTime(savedAt: number): string {

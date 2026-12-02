@@ -34,7 +34,7 @@ export interface QuoteMasterData {
   optionalEnabled: boolean   // optionale_positionen: Eventualpositionen
   specialEnabled: boolean    // sonderpositionen: eigene Sektion
   richtoffAvailable: boolean // richtofferte: Typ-Umschalter (Erstellen; Bearbeiten nur im Entwurf)
-  offerteNeu: boolean        // offerte_neu (Beta): neue Erstell-Maske mit Live-Kalkulation
+  offerteNeu: boolean        // offerte_neu (Beta): neue Maske mit Live-Kalkulation (Erstellen + Bearbeiten)
   // Abgeleitet für die Material-Filter
   supplierMap: Record<string, string>
   supplierOptions: Supplier[]

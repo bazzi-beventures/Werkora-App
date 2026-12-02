@@ -2,7 +2,9 @@
 //
 // Gerechnet wird im Backend (`POST /admin/quotes/preview`) über denselben Weg wie
 // beim Speichern — ein zweiter Rechner im Browser liefe früher oder später neben dem
-// PDF her. Der Payload ist derselbe wie für `createQuote`; die Abfrage wartet, bis
+// PDF her. Der Payload ist derselbe wie für `createQuote` bzw. — mit `quoteId`, beim
+// Bearbeiten (§7) — wie für `updateQuote` (`POST /admin/quotes/{id}/preview`). Die
+// Abfrage wartet, bis
 // eine Weile nicht getippt wurde (`VERZOEGERUNG_MS`), und behält die letzte Antwort,
 // solange die nächste rechnet — die Summenleiste springt sonst bei jedem Tastendruck
 // auf «—».
@@ -11,7 +13,7 @@
 // «Datenzugriff im Frontend»).
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { previewQuote, type QuotePayload, type QuotePreview } from '../../../../api/admin/quotes'
+import { previewQuote, previewQuoteUpdate, type QuotePayload, type QuotePreview } from '../../../../api/admin/quotes'
 import { queryClient } from '../../../../shared/queryClient'
 
 export const VERZOEGERUNG_MS = 450
@@ -38,12 +40,15 @@ export function useVerzoegert<T>(wert: T, ms: number): T {
   return stand
 }
 
-/** `payload` null = noch kein Projekt gewählt, es wird nichts gerechnet. */
-export function useOffertenVorschau(payload: QuotePayload | null): OffertenVorschau {
+/** `payload` null = noch kein Projekt gewählt bzw. Maske aus, es wird nichts gerechnet.
+ *  `quoteId` gesetzt = bestehende Offerte bearbeiten. */
+export function useOffertenVorschau(payload: QuotePayload | null, quoteId?: number): OffertenVorschau {
   const stand = useVerzoegert(payload, VERZOEGERUNG_MS)
   const { data, isFetching, isError, isPlaceholderData } = useQuery({
-    queryKey: ['offerte-neu', 'vorschau', stand],
-    queryFn: ({ signal }) => previewQuote(stand as QuotePayload, signal),
+    queryKey: ['offerte-neu', 'vorschau', quoteId ?? 'neu', stand],
+    queryFn: ({ signal }) => quoteId == null
+      ? previewQuote(stand as QuotePayload, signal)
+      : previewQuoteUpdate(quoteId, stand as QuotePayload, signal),
     enabled: stand !== null,
     placeholderData: keepPreviousData,
     // Jede Eingabe ist ein eigener Schlüssel; alte Rechnungen braucht niemand mehr.

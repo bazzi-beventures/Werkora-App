@@ -41,13 +41,15 @@ function Zeile({ label, betrag, art }: { label: ReactNode; betrag: number; art?:
   )
 }
 
-export function KalkulationsBlock({ vorschau, rechnet, fehler, rabatte, skonto, blockRef }: {
+export function KalkulationsBlock({ vorschau, rechnet, fehler, rabatte, skonto, blockRef, bearbeiten = false }: {
   vorschau: QuotePreview | undefined
   rechnet: boolean
   fehler: boolean
   rabatte: RabattFelder
   skonto: SkontoFelder
   blockRef: RefObject<HTMLElement | null>
+  /** Bestehende Offerte: es gibt kein Projekt zu wählen, gespeichert statt erstellt. */
+  bearbeiten?: boolean
 }) {
   const v = vorschau
   const fix = v ? fixpreisText(v) : null
@@ -78,7 +80,11 @@ export function KalkulationsBlock({ vorschau, rechnet, fehler, rabatte, skonto, 
           )}
         </div>
       ) : (
-        <p className="on-leise">{fehler ? 'Die Kalkulation ist gerade nicht erreichbar. Erstellen geht trotzdem.' : 'Sobald ein Projekt gewählt ist, steht hier die Kalkulation.'}</p>
+        <p className="on-leise">
+          {fehler
+            ? `Die Kalkulation ist gerade nicht erreichbar. ${bearbeiten ? 'Speichern' : 'Erstellen'} geht trotzdem.`
+            : bearbeiten ? 'Die Kalkulation wird gerechnet…' : 'Sobald ein Projekt gewählt ist, steht hier die Kalkulation.'}
+        </p>
       )}
 
       <div className="on-felder on-felder-3">

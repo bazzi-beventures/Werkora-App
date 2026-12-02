@@ -2,12 +2,16 @@
 // Total geht — Montage, Sonderaufwände, Sonderpositionen und Fahrspesen. In der alten
 // Maske waren das vier Bereiche mit vier Eingabemustern. Gespeichert wird weiter in den
 // bisherigen Listen (das PDF gliedert danach), die Art steht als Marke an der Karte.
+//
+// Fahrspesen: beim Erstellen ein Häkchen (Betrag aus der Projektdistanz, `travel`),
+// beim Bearbeiten die gespeicherten Zeilen selbst (`fahrtZeilen`) — wie bisher in der
+// alten Bearbeiten-Maske, weil das PATCH sie so übernimmt (offerte-neu.md §7).
 
 import { fmtCHF } from '../../../utils/format'
 import { lineTotal, parseNum } from '../../../utils/quotePricing'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'
-import type { ExtraChargeRow, InstallationRow, SpecialMode, SpecialRow } from '../quoteTypes'
+import type { EditTravelRow, ExtraChargeRow, InstallationRow, SpecialMode, SpecialRow } from '../quoteTypes'
 import { BlockKopf, Feld, Marke, Rechenwert, ZeilenMenu } from './Bausteine'
 
 const MENGE_LABEL: Record<Exclude<SpecialMode, 'pauschal'>, string> = { stunden: 'Stunden', stueck: 'Stück' }
@@ -17,15 +21,16 @@ function sonderTotal(r: SpecialRow): number {
   return r.mode === 'pauschal' ? parseNum(r.unit_price) : lineTotal(parseNum(r.hours), parseNum(r.unit_price))
 }
 
-export function PauschalenBlock({ installation, extraCharges, special, master, travel, summe }: {
+export function PauschalenBlock({ installation, extraCharges, special, master, travel, fahrtZeilen, summe }: {
   installation: RowList<InstallationRow>
   extraCharges: RowList<ExtraChargeRow>
   special: RowList<SpecialRow>
   master: QuoteMasterData
-  travel: { distanceKm: number | null | undefined; amount: number; checked: boolean; onChange: (v: boolean) => void }
+  travel?: { distanceKm: number | null | undefined; amount: number; checked: boolean; onChange: (v: boolean) => void }
+  fahrtZeilen?: RowList<EditTravelRow>
   summe: number | null
 }) {
-  const hatDistanz = travel.distanceKm !== null && travel.distanceKm !== undefined
+  const hatDistanz = travel?.distanceKm !== null && travel?.distanceKm !== undefined
   return (
     <section className="on-block" aria-label="Pauschalen und Spesen">
       <BlockKopf titel="Pauschalen & Spesen" summe={summe} hinweis="ohne Rabatt" />
@@ -89,16 +94,32 @@ export function PauschalenBlock({ installation, extraCharges, special, master, t
         </div>
       ))}
 
-      <label className={`on-fahrt${hatDistanz ? '' : ' on-fahrt-aus'}`}>
-        <input type="checkbox" checked={travel.checked && hatDistanz} disabled={!hatDistanz}
-          onChange={e => travel.onChange(e.target.checked)} />
-        <span>
-          Fahrspesen
-          {hatDistanz
-            ? <> ({travel.distanceKm} km) <span className="on-zahl">{fmtCHF(travel.amount)}</span></>
-            : <span className="on-leise"> — Distanz beim Projekt fehlt, bitte zuerst dort eintragen</span>}
-        </span>
-      </label>
+      {travel && (
+        <label className={`on-fahrt${hatDistanz ? '' : ' on-fahrt-aus'}`}>
+          <input type="checkbox" checked={travel.checked && hatDistanz} disabled={!hatDistanz}
+            onChange={e => travel.onChange(e.target.checked)} />
+          <span>
+            Fahrspesen
+            {hatDistanz
+              ? <> ({travel.distanceKm} km) <span className="on-zahl">{fmtCHF(travel.amount)}</span></>
+              : <span className="on-leise"> — Distanz beim Projekt fehlt, bitte zuerst dort eintragen</span>}
+          </span>
+        </label>
+      )}
+
+      {fahrtZeilen?.rows.map((row, i) => (
+        <div key={`f${i}`} className="on-karte">
+          <div className="on-karte-kopf">
+            <input className="admin-form-input on-karte-haupt" aria-label="Bezeichnung" placeholder="Bezeichnung"
+              value={row.description} onChange={e => fahrtZeilen.update(i, { description: e.target.value })} />
+            <Marke>Fahrspesen</Marke>
+            <ZeilenMenu aktionen={[{ label: 'Entfernen', gefahr: true, onClick: () => fahrtZeilen.remove(i) }]} />
+          </div>
+          <div className="on-felder on-felder-3">
+            <Feld label="Betrag CHF" zahl value={row.total_price} onChange={v => fahrtZeilen.update(i, { total_price: v })} />
+          </div>
+        </div>
+      ))}
 
       <div className="on-knoepfe">
         {master.installationTemplates.map(tpl => (
@@ -120,6 +141,10 @@ export function PauschalenBlock({ installation, extraCharges, special, master, t
           onClick={() => installation.add({ description: '', unit_price: '' })}>+ Montage</button>
         <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
           onClick={() => extraCharges.add({ description: '', total_price: '' })}>+ Sonderaufwand</button>
+        {fahrtZeilen && (
+          <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
+            onClick={() => fahrtZeilen.add({ description: 'Fahrtpauschale', total_price: '' })}>+ Fahrspesen</button>
+        )}
         {master.specialEnabled && (
           <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
             onClick={() => special.add({ description: '', mode: 'pauschal', unit_price: '', hours: '' })}>+ Sonderposition</button>
