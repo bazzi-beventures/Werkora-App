@@ -16,9 +16,11 @@ interface Props {
   onOpen: (id: string) => void
   /** Buchhaltungsassistent an: es kommen auch Quittungen und Kassenbons, nicht nur Rechnungen. */
   belege?: boolean
+  /** Nur der Knopf (Eingabezeile des Buchhaltungs-Chats); Ablegen per Drag geht weiter. */
+  kompakt?: boolean
 }
 
-export default function KreditorUpload({ onUploaded, onOpen, belege = false }: Props) {
+export default function KreditorUpload({ onUploaded, onOpen, belege = false, kompakt = false }: Props) {
   const was = belege ? 'Belege' : 'Rechnungen'
   const inputRef = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
@@ -45,7 +47,7 @@ export default function KreditorUpload({ onUploaded, onOpen, belege = false }: P
   return (
     <>
       <div
-        className={`kred-upload${drag ? ' drag' : ''}${busy ? ' busy' : ''}`}
+        className={`kred-upload${kompakt ? ' kompakt' : ''}${drag ? ' drag' : ''}${busy ? ' busy' : ''}`}
         onClick={() => { if (!busy) inputRef.current?.click() }}
         onDragOver={e => { e.preventDefault(); if (!busy) setDrag(true) }}
         onDragLeave={() => setDrag(false)}
@@ -68,14 +70,14 @@ export default function KreditorUpload({ onUploaded, onOpen, belege = false }: P
             void hochladen(files)
           }}
         />
-        <span>
+        {!kompakt && <span>
           {busy ? 'Wird hochgeladen…' : drag ? `${was} hier ablegen`
             : belege ? 'Rechnungen, Quittungen, Tank- und Kassenbelege hierher ziehen oder klicken (PDF, JPG, PNG, HEIC)'
               : 'Rechnungen hierher ziehen oder klicken (PDF, JPG, PNG, HEIC)'}
-        </span>
+        </span>}
         <button type="button" className="admin-btn admin-btn-primary admin-btn-sm" disabled={busy}
                 onClick={e => { e.stopPropagation(); inputRef.current?.click() }}>
-          + {was} hochladen
+          {kompakt ? (busy ? 'Lädt…' : '+ Beleg') : `+ ${was} hochladen`}
         </button>
       </div>
       {(allgemein || fehler.length > 0) && (

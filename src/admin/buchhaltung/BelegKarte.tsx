@@ -107,30 +107,31 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
           </div>
 
           {k.zeilen.length > 0 && (
-            <table className="admin-table bh-zeilen">
-              <thead><tr><th>Position</th><th className="bh-zahl">Betrag</th><th>Konto</th></tr></thead>
-              <tbody>
-                {k.zeilen.map(z => (
-                  <tr key={z.id ?? z.pos}>
-                    <td>{z.text || '—'}{z.vat_rate !== null && z.vat_rate !== undefined && <span className="bh-muted"> · {z.vat_rate} %</span>}</td>
-                    <td className="bh-zahl">{zeilenBetrag(z)}</td>
-                    <td>
-                      <select className="admin-form-input bh-select" disabled={!darf} value={z.account_no ?? ''}
-                              aria-label={`Konto für ${z.text ?? `Zeile ${z.pos}`}`}
-                              onClick={e => e.stopPropagation()}
-                              onChange={e => void los('konto', () => waehle(k.id, 'konto', e.target.value, z.pos))}>
-                        {!z.account_no && <option value="">—</option>}
-                        {kontoOptionen(z.account_no).map(o => <option key={o.nr} value={o.nr}>{o.nr} {o.name}</option>)}
-                      </select>
-                      {z.herkunft && <span className={`bh-herkunft ${z.herkunft}`}>{herkunftLabel(z.herkunft)}</span>}
-                    </td>
-                  </tr>
-                ))}
-                {k.privatanteil !== null && k.privatanteil !== undefined && (
-                  <tr className="bh-privat"><td>Privatanteil — nicht gebucht</td><td className="bh-zahl">{fmtChf(k.privatanteil, '')}</td><td /></tr>
-                )}
-              </tbody>
-            </table>
+            <ul className="bh-zeilen">
+              {k.zeilen.map(z => (
+                <li key={z.id ?? z.pos} className="bh-pos">
+                  <div className="bh-pos-kopf">
+                    <span>{z.text || '—'}{z.vat_rate !== null && z.vat_rate !== undefined && <span className="bh-muted"> · {z.vat_rate} %</span>}</span>
+                    <span className="bh-zahl">{zeilenBetrag(z)}</span>
+                  </div>
+                  <div className="bh-zeile">
+                    <select className="admin-form-input bh-select" disabled={!darf} value={z.account_no ?? ''}
+                            aria-label={`Konto für ${z.text ?? `Zeile ${z.pos}`}`}
+                            onClick={e => e.stopPropagation()}
+                            onChange={e => void los('konto', () => waehle(k.id, 'konto', e.target.value, z.pos))}>
+                      {!z.account_no && <option value="">— Konto wählen —</option>}
+                      {kontoOptionen(z.account_no).map(o => <option key={o.nr} value={o.nr}>{o.nr} {o.name}</option>)}
+                    </select>
+                    {z.herkunft && <span className={`bh-herkunft ${z.herkunft}`}>{herkunftLabel(z.herkunft)}</span>}
+                  </div>
+                </li>
+              ))}
+              {k.privatanteil !== null && k.privatanteil !== undefined && (
+                <li className="bh-pos bh-privat">
+                  <div className="bh-pos-kopf"><span>Privatanteil — nicht gebucht</span><span className="bh-zahl">{fmtChf(k.privatanteil, '')}</span></div>
+                </li>
+              )}
+            </ul>
           )}
 
           {k.offene_rueckfragen.map(f => (

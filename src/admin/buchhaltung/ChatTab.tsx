@@ -67,7 +67,7 @@ export default function ChatTab({ showToast }: { showToast: ToastFn }) {
       <div className="bh-spur">
         {spur.length === 0 && (
           <div className="bh-leer">
-            Beleg hochladen — Rechnung, Quittung, Tank- oder Kassenbeleg. Der Assistent liest ihn, schlägt Konto
+            Mit «+ Beleg» unten (oder per Ziehen) eine Rechnung, Quittung, Tank- oder Kassenbeleg hochladen. Der Assistent liest ihn, schlägt Konto
             und Zahlungsweg vor, und du buchst ihn mit einem Klick nach bexio.
           </div>
         )}
@@ -87,12 +87,6 @@ export default function ChatTab({ showToast }: { showToast: ToastFn }) {
       </div>
 
       <div className="bh-eingabe">
-        <KreditorUpload belege onOpen={id => { setGewaehlt(id); setOhneBeleg(false) }}
-                        onUploaded={ids => {
-                          void verlaufNeuLaden()
-                          if (ids.length) { setGewaehlt(ids[ids.length - 1]); setOhneBeleg(false) }
-                          if (ids.length > 1) showToast(`${ids.length} Belege hochgeladen — sie werden gelesen.`, 'success')
-                        }} />
         <div className="bh-ziel">
           {ziel ? (
             <>
@@ -104,9 +98,15 @@ export default function ChatTab({ showToast }: { showToast: ToastFn }) {
           )}
         </div>
         <form className="bh-senden" onSubmit={e => { e.preventDefault(); void senden(text, ziel?.id ?? null) }}>
-          <textarea className="admin-form-input" rows={2} maxLength={1000} value={text} disabled={sendet}
+          <KreditorUpload belege kompakt onOpen={id => { setGewaehlt(id); setOhneBeleg(false) }}
+                          onUploaded={ids => {
+                            void verlaufNeuLaden()
+                            if (ids.length) { setGewaehlt(ids[ids.length - 1]); setOhneBeleg(false) }
+                            if (ids.length > 1) showToast(`${ids.length} Belege hochgeladen — sie werden gelesen.`, 'success')
+                          }} />
+          <textarea className="admin-form-input" rows={1} maxLength={1000} value={text} disabled={sendet}
                     aria-label="Nachricht an den Assistenten"
-                    placeholder={ziel ? '«das ist Werkzeug, nicht Material» · «privat bezahlt» · «gehört zu Projekt 2600515»'
+                    placeholder={ziel ? '«das ist Werkzeug» · «privat bezahlt» · «Projekt 2600515»'
                       : 'Frage oder Regel für den Assistenten'}
                     onChange={e => setText(e.target.value)}
                     onKeyDown={e => {
