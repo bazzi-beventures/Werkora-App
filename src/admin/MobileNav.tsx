@@ -208,7 +208,8 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     )}
                   </button>
                 )}
-                <button className={`admin-mobile-drawer-item${screen === 'staff' ? ' active' : ''}`} onClick={() => navigate('staff')}>
+                {/* Die Skill-Matrix (`staff-roles`) ist ein Reiter der Mitarbeiter. */}
+                <button className={`admin-mobile-drawer-item${screen === 'staff' || screen === 'staff-roles' ? ' active' : ''}`} onClick={() => navigate('staff')}>
                   <IconUsers /><span>Mitarbeiter</span>
                 </button>
                 {isManagement && has('timekeeping') && (
@@ -293,14 +294,6 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                 <button className={`admin-mobile-drawer-item${screen === 'materials' ? ' active' : ''}`} onClick={() => navigate('materials')}>
                   <IconBox /><span>Material / Lager</span>
                 </button>
-                {/* Skill-Matrix (bis 2026-11 «Personal» samt Stundensätzen — die sind
-                    jetzt ein Reiter der Einstellungen). Gleiches Management-Gate wie
-                    in der Sidebar. */}
-                {isManagement && (
-                  <button className={`admin-mobile-drawer-item${screen === 'staff-roles' ? ' active' : ''}`} onClick={() => navigate('staff-roles')}>
-                    <IconUsers /><span>Skill-Matrix</span>
-                  </button>
-                )}
                 {isManagement && (
                   <button className={`admin-mobile-drawer-item${screen === 'pricing-rules' ? ' active' : ''}`} onClick={() => navigate('pricing-rules')}>
                     <IconTag /><span>Lieferantenpreise</span>

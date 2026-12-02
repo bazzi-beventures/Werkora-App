@@ -5,6 +5,14 @@ import StaffDetailScreen from './StaffDetailScreen'
 import NewPersonScreen from './NewPersonScreen'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
+import { SkillMatrixPanel } from './SkillMatrixPanel'
+
+// Reiter des Screens «Mitarbeiter». Die Skill-Matrix war bis 2026-12 ein eigener
+// Punkt unter «Stammdaten» (davor «Personal»); als Reiter steht sie dort, wo man die
+// Leute ohnehin pflegt. Jeder Reiter ist eine eigene Route — `staff` bzw.
+// `staff-roles` —, damit Zurück-Knopf, Hilfe-Sprünge und die in Wünschen und
+// Support-Meldungen gespeicherten Routen weiter stimmen.
+export type StaffTab = 'liste' | 'skills'
 
 interface Props {
   // Rolle des eingeloggten Benutzers — begrenzt in der Anlage-Maske die
@@ -14,9 +22,13 @@ interface Props {
   filialen?: boolean
   // Feature `personalordner` (WW-106) — gereicht an das Mitarbeiter-Formular.
   personalordner?: boolean
+  // Reiter «Skill-Matrix» — nur Geschäftsführung/Verwaltung (Gate auch in AdminApp).
+  skillMatrix?: boolean
+  tab?: StaffTab
+  onTab?: (tab: StaffTab) => void
 }
 
-export default function StaffScreen({ actingRole, filialen = false, personalordner = false }: Props) {
+export default function StaffScreen({ actingRole, filialen = false, personalordner = false, skillMatrix = false, tab = 'liste', onTab }: Props) {
   const isMobile = useIsMobile()
   const [staff, setStaff] = useState<StaffMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -85,8 +97,31 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
     )
   }
 
+  const reiter = skillMatrix && (
+    <div className="kpi-admin-tabs" role="tablist" style={{ marginBottom: 20 }}>
+      <button type="button" role="tab" aria-selected={tab === 'liste'}
+        className={`kpi-admin-tab${tab === 'liste' ? ' active' : ''}`} onClick={() => onTab?.('liste')}>
+        Mitarbeiter
+      </button>
+      <button type="button" role="tab" aria-selected={tab === 'skills'}
+        className={`kpi-admin-tab${tab === 'skills' ? ' active' : ''}`} onClick={() => onTab?.('skills')}>
+        Skill-Matrix
+      </button>
+    </div>
+  )
+
+  if (skillMatrix && tab === 'skills') {
+    return (
+      <div className="admin-page">
+        {reiter}
+        <SkillMatrixPanel />
+      </div>
+    )
+  }
+
   return (
     <div className="admin-page">
+      {reiter}
       <div className="admin-page-header">
         <div>
           <div className="admin-page-title">Mitarbeiter</div>

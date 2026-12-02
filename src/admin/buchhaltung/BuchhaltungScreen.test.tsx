@@ -32,9 +32,11 @@ vi.mock('../../api/buchhaltung', () => ({
   getHistorie: (q: string) => getHistorie(q),
   getBeleg: (id: string) => getBeleg(id),
 }))
+const searchKreditorenProjekte = vi.fn()
 vi.mock('../../api/kreditoren', () => ({
   uploadKreditoren: vi.fn(),
   holeKreditorDatei: vi.fn(),
+  searchKreditorenProjekte: (q: string) => searchKreditorenProjekte(q),
 }))
 
 import BuchhaltungScreen from './BuchhaltungScreen'
@@ -114,6 +116,31 @@ describe('Chat', () => {
     await screen.findByRole('article', { name: /Coop Pronto/ })
     await user.type(screen.getByRole('textbox', { name: 'Nachricht an den Assistenten' }), 'privat bezahlt{Enter}')
     expect(sendeNachricht).toHaveBeenCalledWith('privat bezahlt', 'b1')
+  })
+})
+
+describe('Projekt', () => {
+  it('sucht das Projekt in der Rückfrage und zeigt es danach an der Zeile', async () => {
+    const offen = karte({
+      zahlungsweg: 'offen', buchbar: true, pruefung: [],
+      zeilen: [{ ...karte().zeilen[0], bucket: 'projekt', project_id: null, projekt: null }],
+      offene_rueckfragen: [{ schluessel: 'projekt', frage: 'Zu welchem Projekt gehört der Beleg? Projekt suchen — oder:',
+                             freitext: false, zeile: null,
+                             optionen: [{ wert: 'lager', label: 'Lager' }, { wert: 'gemeinkosten', label: 'Gemeinkosten' }] }],
+    })
+    getVerlauf.mockResolvedValue(verlauf([offen]))
+    searchKreditorenProjekte.mockResolvedValue([
+      { project_id: 'p7', number: '2600515', name: 'Bad Müller', customer: 'Müller', locality: 'Winterthur' }])
+    waehle.mockResolvedValue(karte({ ...offen, offene_rueckfragen: [],
+      zeilen: [{ ...offen.zeilen[0], project_id: 'p7', projekt: '2600515 Bad Müller' }] }))
+    const user = userEvent.setup()
+    render(<BuchhaltungScreen />)
+    const k = await screen.findByRole('article', { name: /Coop Pronto/ })
+    await user.type(within(k).getByRole('searchbox', { name: 'Projekt suchen' }), 'Müller')
+    await user.click(await within(k).findByRole('button', { name: /2600515 Bad Müller/ }))
+    expect(waehle).toHaveBeenCalledWith('b1', 'projekt', 'p7')
+    expect(await within(k).findByText(/Projekt 2600515 Bad Müller/)).toBeInTheDocument()
+    expect(within(k).queryByRole('searchbox', { name: 'Projekt suchen' })).toBeNull()
   })
 })
 

@@ -30,7 +30,6 @@ import PricingRulesScreen from './operative/PricingRulesScreen'
 import QuoteTemplatesScreen from './operative/QuoteTemplatesScreen'
 import SuppliersScreen from './masterdata/SuppliersScreen'
 import SupplierWikiScreen from './wiki/SupplierWikiScreen'
-import StaffRolesScreen from './masterdata/StaffRolesScreen'
 import UsersScreen from './system/UsersScreen'
 import DocumentBackupScreen from './system/DocumentBackupScreen'
 import SettingsScreen from './configuration/SettingsScreen'
@@ -304,8 +303,11 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
           />
         : <ComingSoon title="Kein Zugriff" />
       case 'my-time':      return guard('timekeeping', <MyTimeScreen user={user} onLoggedOut={onLoggedOut} />)
-      case 'staff':        return <StaffScreen actingRole={user.role} filialen={isFeatureEnabled(user, 'filialen')}
-                                                personalordner={isFeatureEnabled(user, 'personalordner')} />
+      case 'staff': // `staff-roles` = Reiter Skill-Matrix (Herleitung in StaffScreen)
+      case 'staff-roles':  return <StaffScreen actingRole={user.role} filialen={isFeatureEnabled(user, 'filialen')}
+                                                personalordner={isFeatureEnabled(user, 'personalordner')} skillMatrix={isManagement}
+                                                tab={screen === 'staff-roles' ? 'skills' : 'liste'}
+                                                onTab={t => guardedNav(t === 'skills' ? 'staff-roles' : 'staff')} />
       case 'bulk-clockin': return guard('timekeeping', <BulkClockInScreen />)
       case 'absences':     return guard('hr', (
         <AbsencesScreen
@@ -438,7 +440,6 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
           <Roadmap userId={user.authorized_user_id} role={user.role} appContext="admin" compact={isMobile} />
         </div>
       ))
-      case 'staff-roles':  return <StaffRolesScreen />
       case 'materials':    return (
         <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} />
       )

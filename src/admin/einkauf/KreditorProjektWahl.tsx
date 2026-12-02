@@ -16,15 +16,17 @@ interface Props {
   value: CompactProject | null
   kandidaten: CompactProject[]
   disabled?: boolean
+  /** Suchfeld gleich offen (Rückfrage im Buchhaltungs-Chat) statt erst «Projekt wählen». */
+  sofort?: boolean
   onChange: (p: CompactProject | null) => void
 }
 
 const SEARCH_DELAY_MS = 300
 const MIN_QUERY = 2
 
-export default function KreditorProjektWahl({ value, kandidaten, disabled, onChange }: Props) {
+export default function KreditorProjektWahl({ value, kandidaten, disabled, sofort = false, onChange }: Props) {
   const feldId = useId()
-  const [offen, setOffen] = useState(false)
+  const [offen, setOffen] = useState(sofort)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<CompactProject[] | null>(null)
   const [searching, setSearching] = useState(false)
@@ -100,7 +102,7 @@ export default function KreditorProjektWahl({ value, kandidaten, disabled, onCha
         type="search"
         className="admin-form-input"
         value={query}
-        autoFocus
+        autoFocus={!sofort}
         autoComplete="off"
         placeholder="Nummer, Name, Kunde, Ort"
         onChange={e => setQuery(e.target.value)}

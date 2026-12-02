@@ -3,6 +3,7 @@ import { ApiError } from '../../api/client'
 import { buche, verwirf, waehle, type BelegKarte as Karte, type BelegRueckfrage, type Konto } from '../../api/buchhaltung'
 import { holeKreditorDatei } from '../../api/kreditoren'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import KreditorProjektWahl from '../einkauf/KreditorProjektWahl'
 import type { ToastFn } from '../components/useToast'
 import { fmtDate, formatDateTime } from '../utils/format'
 import { fmtChf, herkunftLabel, standLabel, zeilenBetrag } from './buchhaltungLogik'
@@ -31,6 +32,7 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
   const [fehler, setFehler] = useState<string | null>(null)
   const [verwerfen, setVerwerfen] = useState(false)
   const [allesZeigen, setAllesZeigen] = useState(false)
+  const [projektSuche, setProjektSuche] = useState(false)
   const offen = !k.gebucht && k.lese_status !== 'laeuft'
 
   async function los(name: string, fn: () => Promise<Karte | void>, erfolg?: string) {
@@ -114,6 +116,14 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
                     <span>{z.text || '—'}{z.vat_rate !== null && z.vat_rate !== undefined && <span className="bh-muted"> · {z.vat_rate} %</span>}</span>
                     <span className="bh-zahl">{zeilenBetrag(z)}</span>
                   </div>
+                  {(z.projekt || z.bucket !== 'projekt') && (
+                    <div className="bh-muted" onClick={e => e.stopPropagation()}>
+                      {z.projekt ? `Projekt ${z.projekt}` : z.bucket === 'lager' ? 'Lager' : 'Gemeinkosten'}
+                      {darf && !projektSuche && (
+                        <>{' · '}<button type="button" className="bh-link" onClick={() => setProjektSuche(true)}>ändern</button></>
+                      )}
+                    </div>
+                  )}
                   <div className="bh-zeile">
                     <select className="admin-form-input bh-select" disabled={!darf} value={z.account_no ?? ''}
                             aria-label={`Konto für ${z.text ?? `Zeile ${z.pos}`}`}
@@ -134,6 +144,20 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
             </ul>
           )}
 
+          {projektSuche && (
+            <div className="bh-frage" onClick={e => e.stopPropagation()}>
+              <div className="bh-frage-text">
+                Anderes Projekt{' '}
+                <button type="button" className="bh-link" onClick={() => setProjektSuche(false)}>schliessen</button>
+              </div>
+              <KreditorProjektWahl value={null} kandidaten={[]} sofort disabled={!darf}
+                                   onChange={p => {
+                                     setProjektSuche(false)
+                                     if (p) void los('projekt', () => waehle(k.id, 'projekt', String(p.project_id)))
+                                   }} />
+            </div>
+          )}
+
           {k.offene_rueckfragen.map(f => (
             <div key={`${f.schluessel}-${f.frage}`} className="bh-frage" onClick={e => e.stopPropagation()}>
               <div className="bh-frage-text">{f.frage}</div>
@@ -146,6 +170,10 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
                 ))}
                 {f.freitext && <span className="bh-muted">… oder unten im Chat antworten</span>}
               </div>
+              {f.schluessel === 'projekt' && (
+                <KreditorProjektWahl value={null} kandidaten={[]} sofort disabled={!darf}
+                                     onChange={p => { if (p) void los('projekt', () => waehle(k.id, 'projekt', String(p.project_id))) }} />
+              )}
             </div>
           ))}
 

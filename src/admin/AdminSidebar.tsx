@@ -50,12 +50,15 @@ interface NavItemProps {
   icon: React.ReactNode
   /** «Beta»-Abzeichen am Einstieg (docs/specs/beta-tester.md §6.2). */
   beta?: boolean
+  /** Weitere Screens, die als Reiter zu diesem Eintrag gehören (Mitarbeiter → Skill-Matrix). */
+  also?: readonly AdminScreen[]
 }
 
-function NavItem({ label, target, current, onNav, badge, icon, beta }: NavItemProps) {
+function NavItem({ label, target, current, onNav, badge, icon, beta, also }: NavItemProps) {
+  const active = current === target || (also?.includes(current) ?? false)
   return (
     <button
-      className={`admin-nav-item${current === target ? ' active' : ''}`}
+      className={`admin-nav-item${active ? ' active' : ''}`}
       onClick={() => onNav(target)}
       title={label}
     >
@@ -102,7 +105,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         )}
 
         <div className="admin-nav-group-label">Personal</div>
-        <NavItem label="Mitarbeiter" target="staff" current={screen} onNav={onNav} icon={<IconUsers />} />
+        {/* Die Skill-Matrix (`staff-roles`) ist ein Reiter der Mitarbeiter — bis 2026-12
+            ein eigener Punkt unter «Stammdaten». */}
+        <NavItem label="Mitarbeiter" target="staff" also={['staff-roles']} current={screen} onNav={onNav} icon={<IconUsers />} />
         {isManagement && has('timekeeping') && (
           <NavItem label="Massen-Einstempeln" target="bulk-clockin" current={screen} onNav={onNav} icon={<IconClock />} />
         )}
@@ -168,11 +173,6 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
           <NavItem label="Lieferanten-Wiki" target="supplier-wiki" current={screen} onNav={onNav} icon={<IconDocument />} />
         )}
         <NavItem label="Material / Lager" target="materials" current={screen} onNav={onNav} icon={<IconBox />} />
-        {isManagement && (
-          // Hiess bis 2026-11 «Personal» (doppelt mit der Gruppe oben); die
-          // Stundensätze sind seither ein Reiter der Einstellungen.
-          <NavItem label="Skill-Matrix" target="staff-roles" current={screen} onNav={onNav} icon={<IconUsers />} />
-        )}
         {isManagement && (
           <NavItem label="Preisregeln" target="pricing-rules" current={screen} onNav={onNav} icon={<IconTag />} />
         )}

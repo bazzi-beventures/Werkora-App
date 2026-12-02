@@ -1,8 +1,8 @@
-// Stammdaten → Skill-Matrix. Spec docs/specs/mitarbeiterdisposition-faehigkeiten-routen.md §4, §13.
+// Mitarbeiter → Reiter «Skill-Matrix». Spec docs/specs/mitarbeiterdisposition-faehigkeiten-routen.md §4, §13.
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import StaffRolesScreen from './StaffRolesScreen'
+import { SkillMatrixPanel } from './SkillMatrixPanel'
 import { apiFetch } from '../../api/client'
 import type { SkillMatrix } from '../../api/admin'
 
@@ -34,7 +34,7 @@ function route(fn: Route) {
 }
 
 async function oeffneTab() {
-  render(<StaffRolesScreen />)
+  render(<SkillMatrixPanel />)
   return (await screen.findByText('Peter Muster')).closest('li') as HTMLElement
 }
 

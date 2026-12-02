@@ -5252,6 +5252,8 @@ export interface components {
             herkunft: ("regel" | "verlauf" | "ki" | "hand") | null;
             anteil_prozent: number | null;
             project_id: string | null;
+            /** @description «Nummer Name» des Projekts, wenn eines gewählt ist. */
+            projekt?: string | null;
             /** @enum {string} */
             bucket: "projekt" | "lager" | "gemeinkosten";
         };

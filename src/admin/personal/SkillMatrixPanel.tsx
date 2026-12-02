@@ -1,10 +1,10 @@
-// Personal → Tab «Skill-Matrix»: wer kann was — als Pillen je Mitarbeiter.
+// Mitarbeiter → Reiter «Skill-Matrix»: wer kann was — als Pillen je Mitarbeiter.
 // Spec: docs/specs/mitarbeiterdisposition-faehigkeiten-routen.md §4, §10.
 //
 // Eine Pille ist ein Lieferant (Griesser, Stobag …) oder eine Tätigkeit
 // (Insektenschutzgitter, Ausmessen …). Jede Pille speichert für sich, kein
 // Formular. Eine Pille sagt «kann das», nicht «ist gut»; das steht bewusst im
-// Kopf des Tabs und nicht nur in der Spec.
+// Kopf des Reiters und nicht nur in der Spec.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
