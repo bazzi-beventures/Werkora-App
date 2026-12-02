@@ -8,6 +8,7 @@ import {
   IconFolder, IconReceipt, IconCash, IconTag, IconKey, IconChart,
   IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconHail, IconMail,
 } from './AdminIcons'
+import { screenTitel } from './screenTitles'
 
 interface Props {
   screen: AdminScreen
@@ -152,7 +153,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
           <NavItem label="Lieferschein-Eingang" target="delivery-notes" current={screen} onNav={onNav} icon={<IconDocument />} badge={badges?.deliveryNotes} />
         )}
         {has('kreditoren') && (
-          <NavItem label="Lieferantenrechnungen" target="kreditoren" current={screen} onNav={onNav} icon={<IconReceipt />} badge={badges?.kreditoren} />
+          <NavItem label={screenTitel('kreditoren', enabledModules)} target="kreditoren" current={screen} onNav={onNav} icon={<IconReceipt />} badge={badges?.kreditoren} />
         )}
         {has('payment_matching') && (
           <NavItem label="Zahlungsabgleich" target="payment-reconciliation" current={screen} onNav={onNav} icon={<IconCash />} />

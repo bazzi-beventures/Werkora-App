@@ -1,7 +1,6 @@
 import type { KreditorSummary } from '../../api/kreditoren'
 import { AdminCardList } from '../components/AdminCardList'
 import { fmtDate } from '../utils/format'
-import { ZAHLUNGSWEG_KURZ } from './belegAssistentLogik'
 import { fmtBetrag, leseFehlerLabel, projektText, statusBadgeClass, statusLabel } from './kreditorenLogik'
 
 /**
@@ -21,12 +20,6 @@ function Marken({ b }: { b: KreditorSummary }) {
         <span className="kred-marke warnung" title={leseFehlerLabel(b.lese_fehler)}>nicht gelesen</span>
       )}
       {b.is_credit_note && <span className="kred-marke">Gutschrift</span>}
-      {b.zahlungsweg && ZAHLUNGSWEG_KURZ[b.zahlungsweg] && (
-        <span className={`kred-marke${b.zahlungsweg === 'unklar' ? ' warnung' : ''}`}
-              title={b.beleg_nr ? `Belegnummer ${b.beleg_nr}` : undefined}>
-          {ZAHLUNGSWEG_KURZ[b.zahlungsweg]}
-        </span>
-      )}
       {b.skonto_until && b.skonto_pct && (b.status === 'zu_pruefen' || b.status === 'zu_visieren' || b.status === 'neu') && (
         <span className="kred-marke warnung">{b.skonto_pct} % Skonto bis {fmtDate(b.skonto_until)}</span>
       )}

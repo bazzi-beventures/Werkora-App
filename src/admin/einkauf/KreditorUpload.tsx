@@ -14,9 +14,12 @@ interface Props {
   /** Nach dem Upload: Liste neu laden, ggf. die einzige neue Rechnung öffnen. */
   onUploaded: (neueIds: string[]) => void
   onOpen: (id: string) => void
+  /** Buchhaltungsassistent an: es kommen auch Quittungen und Kassenbons, nicht nur Rechnungen. */
+  belege?: boolean
 }
 
-export default function KreditorUpload({ onUploaded, onOpen }: Props) {
+export default function KreditorUpload({ onUploaded, onOpen, belege = false }: Props) {
+  const was = belege ? 'Belege' : 'Rechnungen'
   const inputRef = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -66,11 +69,13 @@ export default function KreditorUpload({ onUploaded, onOpen }: Props) {
           }}
         />
         <span>
-          {busy ? 'Wird hochgeladen…' : drag ? 'Rechnungen hier ablegen' : 'Rechnungen hierher ziehen oder klicken (PDF, JPG, PNG, HEIC)'}
+          {busy ? 'Wird hochgeladen…' : drag ? `${was} hier ablegen`
+            : belege ? 'Rechnungen, Quittungen, Tank- und Kassenbelege hierher ziehen oder klicken (PDF, JPG, PNG, HEIC)'
+              : 'Rechnungen hierher ziehen oder klicken (PDF, JPG, PNG, HEIC)'}
         </span>
         <button type="button" className="admin-btn admin-btn-primary admin-btn-sm" disabled={busy}
                 onClick={e => { e.stopPropagation(); inputRef.current?.click() }}>
-          + Rechnungen hochladen
+          + {was} hochladen
         </button>
       </div>
       {(allgemein || fehler.length > 0) && (

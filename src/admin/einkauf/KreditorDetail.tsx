@@ -10,8 +10,6 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import type { ToastFn } from '../components/useToast'
 import { useUnsavedChangesGuard } from '../unsavedChanges'
 import { fmtDate, formatDateTime } from '../utils/format'
-import { sperrGruende } from './belegAssistentLogik'
-import KreditorAssistent from './KreditorAssistent'
 import KreditorBeleg from './KreditorBeleg'
 import { AblehnenDialog, NeuerLieferantDialog, VisumDialog, type NeuerLieferant } from './KreditorDialoge'
 import KreditorKopf from './KreditorKopf'
@@ -20,7 +18,6 @@ import {
   POLL_MS, baueKreditorPatch, fmtBetrag, istGeaendert, kopfAus, leseFehlerLabel, parseZahl,
   statusBadgeClass, statusLabel, zeilenAus, type KopfEntwurf, type ZeilenEntwurf,
 } from './kreditorenLogik'
-import { assistentNeuLaden, useBelegAssistent } from './useBelegAssistent'
 
 /**
  * Eine Lieferantenrechnung — Spec §8.1: Beleg links, Felder rechts, Hinweise oben.
@@ -38,15 +35,11 @@ interface Props {
   onChanged: () => void
   /** Eine andere Rechnung öffnen (Link einer Dubletten-Sperre). */
   onOpen: (id: string) => void
-  /** Modul `beleg_assistent`: Assistent am Beleg, Visum an den Hash der Fassung gebunden (E2). */
-  assistent?: boolean
 }
 
 type Dialog = 'visum' | 'ablehnen' | 'verwerfen' | 'lieferant' | 'schliessen' | null
 
-export default function KreditorDetail({
-  billId, isMobile, showToast, onClose, onChanged, onOpen, assistent = false,
-}: Props) {
+export default function KreditorDetail({ billId, isMobile, showToast, onClose, onChanged, onOpen }: Props) {
   const [bill, setBill] = useState<Bill | null>(null)
   const [kopf, setKopf] = useState<KopfEntwurf | null>(null)
   const [zeilen, setZeilen] = useState<ZeilenEntwurf[]>([])
@@ -56,12 +49,6 @@ export default function KreditorDetail({
   const [dialog, setDialog] = useState<Dialog>(null)
   const [lieferantFehler, setLieferantFehler] = useState<string | null>(null)
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
-  const assistentDaten = useBelegAssistent(billId, assistent).data
-  // Jede neue Fassung der Rechnung (Speichern, Statuswechsel, Nachlesen): der
-  // Assistent (Prüfung, Hash fürs Visum) muss nachziehen.
-  useEffect(() => {
-    if (assistent && bill) void assistentNeuLaden(billId)
-  }, [assistent, bill, billId])
 
   const dirty = bill !== null && kopf !== null && istGeaendert(bill, kopf, zeilen)
   const dirtyRef = useRef(false)
@@ -187,24 +174,12 @@ export default function KreditorDetail({
 
   const a = bill.aktionen
   const editable = a.bearbeiten && busy === null
-  // Mit Assistent visiert man, was er geprüft hat: nicht mit ungespeichertem Formular,
-  // nicht vor dem Laden, nicht bei einer Sperre (offene Kontowahl, Zahlungsweg).
-  const assistentSperre = !assistent ? null
-    : dirty ? 'Erst speichern — visiert wird die gespeicherte Fassung.'
-      : !assistentDaten ? 'Der Assistent lädt noch…'
-        : sperrGruende(assistentDaten).join(' ') || null
-  const visumBlock = bill.visum_block ?? assistentSperre
   const skontoBetrag = bill.skonto_pct && bill.gross_total ? (bill.gross_total * bill.skonto_pct) / 100 : null
   const titel = [bill.supplier_name ?? bill.supplier_name_beleg ?? 'Unbekannter Lieferant', bill.bill_number]
     .filter(Boolean).join(' · ')
 
   const felder = (
     <div className="kred-felder">
-      {assistent && (
-        <KreditorAssistent billId={bill.id} editable={a.bearbeiten && !dirty} showToast={showToast}
-                           sperrHinweis={a.bearbeiten && dirty ? 'Erst die Änderungen im Formular speichern.' : null}
-                           onGeaendert={() => { void neuLaden(); onChanged() }} />
-      )}
       <KreditorKopf bill={bill} kopf={kopf} suppliers={suppliers} editable={editable}
                     onChange={teil => setKopf(k => (k ? { ...k, ...teil } : k))}
                     onNeuerLieferant={() => { setLieferantFehler(null); setDialog('lieferant') }} />
@@ -282,7 +257,7 @@ export default function KreditorDetail({
             </button>
           )}
           {a.visieren && (
-            <button type="button" className="admin-btn admin-btn-success" disabled={busy !== null || !!visumBlock}
+            <button type="button" className="admin-btn admin-btn-success" disabled={busy !== null || !!bill.visum_block}
                     onClick={() => setDialog('visum')}>
               Visieren
             </button>
@@ -311,7 +286,7 @@ export default function KreditorDetail({
               Verwerfen
             </button>
           )}
-          {a.visieren && visumBlock && <span className="kred-visum-block">{visumBlock}</span>}
+          {a.visieren && bill.visum_block && <span className="kred-visum-block">{bill.visum_block}</span>}
         </div>
       </div>
 
@@ -331,10 +306,7 @@ export default function KreditorDetail({
 
       {dialog === 'visum' && (
         <VisumDialog bill={bill} busy={busy === 'visieren'} onCancel={() => setDialog(null)}
-                     onConfirm={ok => void aktion('visieren',
-                       () => (assistent ? kreditorVisieren(bill.id, ok, assistentDaten?.kontierung_hash)
-                         : kreditorVisieren(bill.id, ok)),
-                       bill.zahlungsweg && bill.zahlungsweg !== 'offen' ? 'Beleg visiert' : 'Rechnung visiert', true)} />
+                     onConfirm={ok => void aktion('visieren', () => kreditorVisieren(bill.id, ok), 'Rechnung visiert', true)} />
       )}
       {dialog === 'ablehnen' && (
         <AblehnenDialog busy={busy === 'ablehnen'} onCancel={() => setDialog(null)}

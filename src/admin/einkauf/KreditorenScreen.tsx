@@ -6,7 +6,6 @@ import { useToast, ToastHost } from '../components/useToast'
 import { useIsMobile } from '../useIsMobile'
 import KreditorDetail from './KreditorDetail'
 import KreditorListe from './KreditorListe'
-import KreditorRegeln from './KreditorRegeln'
 import KreditorUpload from './KreditorUpload'
 import { ANSICHTEN, POLL_MS, filterMeine, liestNoch } from './kreditorenLogik'
 import './kreditoren.css'
@@ -25,8 +24,6 @@ interface Props {
   startZaehler?: KreditorZaehler | null
   /** Jede geladene Liste bringt die Zähler mit: Zahl am Navigationspunkt nachführen. */
   onZaehler?: (z: KreditorZaehler) => void
-  /** Modul `beleg_assistent` (docs/specs/buchhaltungs-chat-bexio.md): Assistent am Beleg und Regelliste. */
-  assistent?: boolean
 }
 
 const LEER: Record<KreditorAnsicht, string> = {
@@ -43,7 +40,7 @@ function startAnsicht(z: KreditorZaehler | null | undefined): KreditorAnsicht {
   return z && z.zu_pruefen === 0 && z.zu_visieren_meine > 0 ? 'zu_visieren' : 'zu_pruefen'
 }
 
-export default function KreditorenScreen({ startZaehler, onZaehler, assistent = false }: Props) {
+export default function KreditorenScreen({ startZaehler, onZaehler }: Props) {
   const isMobile = useIsMobile()
   const { toast, showToast } = useToast()
   const [ansicht, setAnsicht] = useState<KreditorAnsicht>(() => startAnsicht(startZaehler))
@@ -57,7 +54,6 @@ export default function KreditorenScreen({ startZaehler, onZaehler, assistent = 
   const [von, setVon] = useState('')
   const [bis, setBis] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
-  const [regeln, setRegeln] = useState(false)
   const [reload, setReload] = useState(0)
   const anfrage = useRef(0)
   // Als Ref, damit ein neu gebauter Callback des Aufrufers keinen neuen Ladelauf auslöst.
@@ -121,20 +117,14 @@ export default function KreditorenScreen({ startZaehler, onZaehler, assistent = 
               <button
                 key={a.key}
                 type="button"
-                className={`admin-btn ${!regeln && ansicht === a.key ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-                aria-pressed={!regeln && ansicht === a.key}
-                onClick={() => { setRegeln(false); wechsle(a.key) }}
+                className={`admin-btn ${ansicht === a.key ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                aria-pressed={ansicht === a.key}
+                onClick={() => wechsle(a.key)}
                 style={{ fontSize: 13 }}
               >
                 {a.label}
               </button>
             ))}
-            {assistent && (
-              <button type="button" className={`admin-btn ${regeln ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-                      aria-pressed={regeln} onClick={() => setRegeln(r => !r)} style={{ fontSize: 13 }}>
-                Regeln
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -148,10 +138,7 @@ export default function KreditorenScreen({ startZaehler, onZaehler, assistent = 
           onClose={() => { setOffen(null); neuLaden() }}
           onChanged={neuLaden}
           onOpen={setOffen}
-          assistent={assistent}
         />
-      ) : regeln ? (
-        <KreditorRegeln showToast={showToast} />
       ) : (
         <>
           {ansicht === 'zu_pruefen' && (

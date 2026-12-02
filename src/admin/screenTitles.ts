@@ -43,3 +43,15 @@ export const SCREEN_TITLES: Record<AdminScreen, string> = {
   'microsoft': 'Microsoft 365',
   'profile': 'Mein Profil',
 }
+
+/** Titel des Bereichs der Lieferantenrechnungen mit dem Buchhaltungsassistenten
+ *  (Modul `beleg_assistent`): dort landen auch Quittungen, Tank- und Kassenbelege,
+ *  also heisst er «Buchhaltung». Die Schlüssel `kreditoren`/`beleg_assistent` bleiben
+ *  (Spec buchhaltungs-chat-bexio.md §16). */
+export const BUCHHALTUNG_TITEL = 'Buchhaltung'
+
+export function screenTitel(screen: AdminScreen, enabledModules: readonly string[] | null | undefined): string {
+  if (screen === 'kreditoren' && enabledModules?.includes('beleg_assistent')) return BUCHHALTUNG_TITEL
+  return SCREEN_TITLES[screen]
+}
+

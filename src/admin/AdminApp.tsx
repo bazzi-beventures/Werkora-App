@@ -37,7 +37,7 @@ import SettingsScreen from './configuration/SettingsScreen'
 import KpiScreen from './kpis/KpiScreen'
 import HelpBubble from '../shared/HelpBubble'
 import { useWishAttention } from '../shared/useMyWishes'
-import { SCREEN_TITLES } from './screenTitles'
+import { SCREEN_TITLES, screenTitel } from './screenTitles'
 import Roadmap from '../shared/Roadmap'
 import EasterEggs from './eastereggs/EasterEggs'
 import { trackNav } from '../shared/breadcrumbs'
@@ -67,6 +67,7 @@ const MailEingangScreen = lazy(() => import('./eingang/MailEingangScreen'))
 const FerienplanungScreen = lazy(() => import('./ferienplanung/FerienplanungScreen'))
 const MicrosoftScreen = lazy(() => import('./configuration/MicrosoftScreen'))
 const KreditorenScreen = lazy(() => import('./einkauf/KreditorenScreen'))
+const BuchhaltungScreen = lazy(() => import('./buchhaltung/BuchhaltungScreen'))
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -353,7 +354,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
             ? () => navMitAbfrage(previous.screen) : undefined}
           // Der Zurück-Knopf nennt das Ziel («← Einsatzplanung», WW-105).
           returnLabel={previous && RUECKSPRUNG_ZIELE.has(previous.screen)
-            ? SCREEN_TITLES[previous.screen] : undefined}
+            ? screenTitel(previous.screen, user.enabled_modules) : undefined}
           // Gegenrichtung: Kachel «Termine» → Einsatzplanung auf der Woche des
           // Termins und auf dessen Team (WW-62). Datum und Team gehen über die
           // gemerkte Ansicht der Planung (scheduleViewState.ts), nicht über
@@ -393,9 +394,10 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
         <DeliveryNotesScreen onChanged={loadDashboard} />
       ))
       // Lieferantenrechnungen (docs/specs/lieferantenrechnung-bexio.md §8.1).
-      case 'kreditoren': return guard('kreditoren', (
-        <KreditorenScreen startZaehler={kreditorenZaehler} onZaehler={setKreditorenZaehler}
-                          assistent={hasModule(user, 'beleg_assistent')} />
+      // Mit dem Buchhaltungsassistenten wird der Bereich zum Chat (Spec
+      // buchhaltungs-chat-bexio.md Teil A); ohne bleibt die Lieferantenrechnungs-Liste.
+      case 'kreditoren': return guard('kreditoren', hasModule(user, 'beleg_assistent') ? <BuchhaltungScreen /> : (
+        <KreditorenScreen startZaehler={kreditorenZaehler} onZaehler={setKreditorenZaehler} />
       ))
       // Mail-Eingang (docs/specs/mail-eingang-triage.md §10): Vorschläge aus
       // weitergeleiteten Mails. Büro-Oberfläche — die Monteur-App kennt ihn nicht.
@@ -527,7 +529,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       <main className={isMobile ? 'admin-content admin-content-mobile' : 'admin-content'}>
         <div className="admin-content-inner">
           <div className={isMobile ? 'admin-content-topbar admin-content-topbar--mobile' : 'admin-content-topbar'}>
-            {isMobile && <div className="admin-mobile-topbar-title">{SCREEN_TITLES[screen]}</div>}
+            {isMobile && <div className="admin-mobile-topbar-title">{screenTitel(screen, user.enabled_modules)}</div>}
             {themeToggle}
             {logoUrl && !logoError && (
               <img

@@ -10,6 +10,7 @@ import {
   IconDocument, IconBox, IconTag, IconChart, IconKey, IconLogout, IconSettings,
   IconAftersales, IconTasks, IconBulb, IconHail, IconMail,
 } from './AdminIcons'
+import { screenTitel } from './screenTitles'
 
 interface Props {
   screen: AdminScreen
@@ -249,7 +250,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                 )}
                 {has('kreditoren') && (
                   <button className={`admin-mobile-drawer-item${screen === 'kreditoren' ? ' active' : ''}`} onClick={() => navigate('kreditoren')}>
-                    <IconReceipt /><span>Lieferantenrechnungen</span>
+                    <IconReceipt /><span>{screenTitel('kreditoren', enabledModules)}</span>
                     {(badges?.kreditoren ?? 0) > 0 && (
                       <span className="admin-mobile-drawer-item-badge">{badges!.kreditoren}</span>
                     )}
