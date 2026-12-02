@@ -5,7 +5,8 @@ import {
 
 /**
  * Mehrere Gerüstfächer je Projekt (Feature «geruestfach»): Chips mit ×, dazu ein
- * Eingabefeld. Übernommen wird mit Enter, Komma oder beim Verlassen des Felds —
+ * Eingabefeld. Ein Fach darf Leerzeichen enthalten («Garage 1», WW-118), deshalb
+ * trennen nur Komma und Semikolon. Übernommen wird mit Enter, Komma oder beim Verlassen des Felds —
  * Letzteres, damit ein getipptes, aber nicht bestätigtes «2C» beim Speichern
  * nicht verloren geht (der Blur feuert vor dem Klick auf «Speichern»).
  */
@@ -22,8 +23,8 @@ export default function GeruestfaecherInput({ value, onChange }: {
     const next = addGeruestfaecher(value, valid)
     if (next.length !== value.length) onChange(next)
     if (invalid.length > 0) {
-      setError(`Ungültig: ${invalid.join(', ')} — erlaubt sind Ziffern und Buchstaben, z. B. 2C.`)
-      setDraft(invalid.join(' '))
+      setError(`Ungültig: ${invalid.join(', ')} — erlaubt sind Buchstaben, Ziffern, Leerzeichen und - . / (höchstens 30 Zeichen), z. B. 2C oder Garage 1.`)
+      setDraft(invalid.join(', '))
     } else if (value.length + valid.length > MAX_GERUESTFAECHER && next.length === MAX_GERUESTFAECHER) {
       setError(`Höchstens ${MAX_GERUESTFAECHER} Gerüstfächer je Projekt.`)
       setDraft('')
@@ -56,7 +57,7 @@ export default function GeruestfaecherInput({ value, onChange }: {
         id="project-geruestfaecher"
         className="admin-form-input"
         type="text"
-        autoCapitalize="characters"
+        autoCapitalize="sentences"
         autoComplete="off"
         value={draft}
         onChange={e => { setDraft(e.target.value); setError(null) }}
@@ -69,7 +70,7 @@ export default function GeruestfaecherInput({ value, onChange }: {
           }
         }}
         onBlur={commit}
-        placeholder={value.length ? 'weiteres Fach, z. B. 14' : 'z. B. 2C'}
+        placeholder={value.length ? 'weiteres Fach, z. B. 14' : 'z. B. 2C oder Garage 1 — mehrere mit Komma trennen'}
       />
       {error && (
         <p role="alert" style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--danger, #dc2626)' }}>

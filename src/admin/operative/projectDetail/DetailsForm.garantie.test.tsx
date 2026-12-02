@@ -42,6 +42,7 @@ function formStub(over: Partial<UseProjectForm> = {}): UseProjectForm {
     wartungLastAt: '', setWartungLastAt: vi.fn(),
     wartungNextDueAt: '', setWartungNextDueAt: vi.fn(),
     parentProjectId: '', parentProjectLabel: '', pickReferenceProject: vi.fn(),
+    takeOverFromProject: vi.fn(), takenOverFrom: '',
     completedAt: '', setCompletedAt: vi.fn(),
     isWarranty: false, setIsWarranty: vi.fn(),
     saving: false, error: '', setError: vi.fn(), isDirty: false,
@@ -49,7 +50,7 @@ function formStub(over: Partial<UseProjectForm> = {}): UseProjectForm {
   } as unknown as UseProjectForm
 }
 
-function setup(over: Partial<UseProjectForm> = {}, showAbnahme = false) {
+function setup(over: Partial<UseProjectForm> = {}, showAbnahme = false, projectId: string | null = null) {
   const form = formStub(over)
   render(
     <DetailsForm
@@ -61,6 +62,7 @@ function setup(over: Partial<UseProjectForm> = {}, showAbnahme = false) {
       showAbnahme={showAbnahme}
       onSubmit={vi.fn()}
       onCancel={vi.fn()}
+      projectId={projectId}
     />,
   )
   return form
@@ -104,6 +106,33 @@ describe('Garantie-Häkchen', () => {
     // Herkunft des Auftrags (Spec §3.9).
     setup({ parentProjectId: 'p-alt', parentProjectLabel: 'Storen Meier' })
     expect((screen.getByLabelText(GARANTIE) as HTMLInputElement).checked).toBe(false)
+  })
+})
+
+// WW-117: Folgeauftrag vor Ort — Daten übernehmen wie bei der Reparatur, ohne Verweis.
+describe('Daten aus Projekt übernehmen', () => {
+  const UEBERNAHME = /Daten aus Projekt übernehmen/
+
+  it('steht im neuen Projekt jeder Leistungsart', () => {
+    setup({ artDerArbeit: ['Neumontage'] })
+    expect(screen.getByLabelText(UEBERNAHME)).toBeTruthy()
+    expect(screen.queryByLabelText(/Bezieht sich auf Projekt/)).toBeNull()
+  })
+
+  it('weicht bei der Reparatur dem Referenzprojekt', () => {
+    setup({ artDerArbeit: ['Reparatur'] })
+    expect(screen.queryByLabelText(UEBERNAHME)).toBeNull()
+    expect(screen.getByLabelText(/Bezieht sich auf Projekt/)).toBeTruthy()
+  })
+
+  it('fehlt an einem bestehenden Projekt', () => {
+    setup({}, false, 'p-1')
+    expect(screen.queryByLabelText(UEBERNAHME)).toBeNull()
+  })
+
+  it('nennt nach der Wahl, woher die Daten kommen', () => {
+    setup({ takenOverFrom: '2601101 — Luchsinger' })
+    expect(screen.getByText(/Übernommen aus 2601101 — Luchsinger/)).toBeTruthy()
   })
 })
 

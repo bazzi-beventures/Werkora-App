@@ -6,7 +6,9 @@ import { referenceLabel } from './useProjectForm'
 
 // Das Feld «Bezieht sich auf Projekt» (Spec docs/specs/garantiefall.md §3.9).
 //
-// Sichtbar, sobald die Leistungsart «Reparatur» gewaehlt ist. Es beantwortet die
+// Sichtbar, sobald die Leistungsart «Reparatur» gewaehlt ist (bei jeder anderen
+// Leistungsart dient er im neuen Projekt als «Daten aus Projekt uebernehmen»,
+// ohne Verweis — WW-117). Es beantwortet die
 // Frage, die bei jeder Reparatur zuerst kommt: zu welchem Auftrag gehoert sie?
 // Bis hierher gab es darauf genau eine Antwort — das alte Projekt
 // wiedereroeffnen —, und die faerbte den abgeschlossenen Auftrag rueckwirkend
@@ -21,7 +23,7 @@ const TIPP_DELAY_MS = 300
 const MAX_TREFFER = 8
 
 export function ReferenceProjectPicker({
-  value, label, onPick, disabled,
+  value, label, onPick, disabled, titel = 'Bezieht sich auf Projekt', hinweis,
 }: {
   /** Gesetzter Verweis (Projekt-id) oder '' . */
   value: string
@@ -29,6 +31,10 @@ export function ReferenceProjectPicker({
   label: string
   onPick: (project: Project | null) => void
   disabled?: boolean
+  /** Beschriftung; die Übernahme ohne Verweis (WW-117) nennt das Feld anders. */
+  titel?: string
+  /** Ersetzt den Reparatur-Hinweis unter dem Suchfeld. */
+  hinweis?: string
 }) {
   const [query, setQuery] = useState('')
   const [treffer, setTreffer] = useState<Project[]>([])
@@ -111,7 +117,7 @@ export function ReferenceProjectPicker({
   return (
     <div className="admin-form-group">
       <label className="admin-form-label" htmlFor="reference-project">
-        Bezieht sich auf Projekt
+        {titel}
         <span style={{ fontWeight: 400, color: 'var(--muted)', marginLeft: 6 }}>(optional)</span>
       </label>
       <input
@@ -159,8 +165,8 @@ export function ReferenceProjectPicker({
         </div>
       )}
       <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--muted)' }}>
-        Bei einer Reparatur an einem früheren Auftrag: Kunde, Objekt und
-        Ansprechpersonen werden übernommen, und der alte Auftrag behält seine Kennzahlen.
+        {hinweis ?? `Bei einer Reparatur an einem früheren Auftrag: Kunde, Objekt und
+        Ansprechpersonen werden übernommen, und der alte Auftrag behält seine Kennzahlen.`}
       </p>
     </div>
   )

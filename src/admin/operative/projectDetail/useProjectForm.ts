@@ -174,6 +174,14 @@ export interface UseProjectForm {
    */
   pickReferenceProject: (p: Project | null) => void
   /**
+   * Nur die Daten eines bestehenden Projekts uebernehmen, ohne Verweis (WW-117):
+   * Folgeauftrag beim selben Kunden, keine Reparatur. Fuellt dieselben Felder wie
+   * `pickReferenceProject` und merkt sich den Namen fuer den Hinweis im Feld.
+   */
+  takeOverFromProject: (p: Project) => void
+  /** Name/Nummer des Projekts, aus dem zuletzt uebernommen wurde; '' = keins. */
+  takenOverFrom: string
+  /**
    * Garantiefall — das Projekt wird nicht oder nur reduziert verrechnet.
    *
    * Bis 20260922 war dieses Feld nur über den Reopen-Dialog erreichbar («Grund:
@@ -305,6 +313,7 @@ export function useProjectForm(opts: {
   // den Namen traegt das Kopfteil nach (project.parent_project_name gibt es nicht,
   // der Rueckverweis steht im Kopf). Leer heisst: noch kein Label bekannt.
   const [parentProjectLabel, setParentProjectLabel] = useState('')
+  const [takenOverFrom, setTakenOverFrom] = useState('')
   const [completedAt, setCompletedAt] = useState(baseline.completedAt)
   const [isWarranty, setIsWarranty] = useState(baseline.isWarranty)
 
@@ -488,7 +497,15 @@ export function useProjectForm(opts: {
     }
     setParentProjectId(ref.id)
     setParentProjectLabel(referenceLabel(ref))
+    fillFromProject(ref)
+  }
 
+  function takeOverFromProject(ref: Project) {
+    setTakenOverFrom(referenceLabel(ref))
+    fillFromProject(ref)
+  }
+
+  function fillFromProject(ref: Project) {
     if (!customerId && ref.customer_id) setCustomerId(ref.customer_id)
     if (!objectName.trim() && ref.object_name) setObjectName(ref.object_name)
     // Abweichende Rechnungsadresse mitnehmen — sie steht in REFERENCE_FIELDS und
@@ -817,6 +834,7 @@ export function useProjectForm(opts: {
   function removeKontaktNow(i: number) { immediate.current = true; removeKontakt(i) }
   function toggleSiteContactNow(i: number) { immediate.current = true; toggleSiteContact(i) }
   function pickReferenceProjectNow(p: Project | null) { immediate.current = true; pickReferenceProject(p) }
+  function takeOverFromProjectNow(p: Project) { immediate.current = true; takeOverFromProject(p) }
   function setIsWarrantyNow(v: boolean) { immediate.current = true; setIsWarranty(v) }
   function setProjektleiterIdNow(v: string) { void changeProjektleiter(v) }
   function releaseAddressHold() { addressHold.current = false }
@@ -1027,6 +1045,7 @@ export function useProjectForm(opts: {
     wartungLastAt, setWartungLastAt,
     wartungNextDueAt, setWartungNextDueAt,
     parentProjectId, parentProjectLabel, pickReferenceProject: pickReferenceProjectNow,
+    takeOverFromProject: takeOverFromProjectNow, takenOverFrom,
     completedAt, setCompletedAt,
     isWarranty, setIsWarranty: setIsWarrantyNow,
     saving, error, setError,

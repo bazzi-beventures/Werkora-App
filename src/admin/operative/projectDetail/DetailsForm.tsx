@@ -96,7 +96,7 @@ export function DetailsForm({
     wartungInterval, setWartungInterval,
     wartungLastAt, setWartungLastAt,
     wartungNextDueAt, setWartungNextDueAt,
-    parentProjectId, parentProjectLabel, pickReferenceProject,
+    parentProjectId, parentProjectLabel, pickReferenceProject, takeOverFromProject, takenOverFrom,
     completedAt, setCompletedAt,
     isWarranty, setIsWarranty,
     saving, error,
@@ -177,6 +177,16 @@ export function DetailsForm({
                     </p>
                   </div>
                 </>
+              )}
+              {/* WW-117: Folgeauftrag beim selben Kunden — Daten übernehmen, ohne Verweis. */}
+              {!projectId && !(artDerArbeit.includes('Reparatur') || !!parentProjectId || isWarranty) && (
+                <ReferenceProjectPicker
+                  value="" label="" onPick={p => { if (p) takeOverFromProject(p) }}
+                  titel="Daten aus Projekt übernehmen"
+                  hinweis={takenOverFrom
+                    ? `Übernommen aus ${takenOverFrom}: Kunde, Objekt, Ansprechpersonen und Projektleiter, soweit noch leer.`
+                    : 'Für einen Folgeauftrag beim selben Kunden: Kunde, Objekt und Ansprechpersonen werden übernommen.'}
+                />
               )}
               <div className="admin-form-group">
                 <label className="admin-form-label">

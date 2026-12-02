@@ -11,27 +11,27 @@ function setup(value: string[] = []) {
 }
 
 describe('GeruestfaecherInput', () => {
-  it('übernimmt «2c» mit Enter als «2C»', () => {
+  it('übernimmt «Garage 1» mit Enter so, wie es getippt ist (WW-118)', () => {
     const { onChange, input } = setup(['14'])
-    fireEvent.change(input, { target: { value: '2c' } })
+    fireEvent.change(input, { target: { value: 'Garage 1' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(onChange).toHaveBeenCalledWith(['14', '2C'])
+    expect(onChange).toHaveBeenCalledWith(['14', 'Garage 1'])
   })
 
   it('übernimmt beim Verlassen des Felds — nichts geht beim Speichern verloren', () => {
     const { onChange, input } = setup()
-    fireEvent.change(input, { target: { value: '2C, 3a' } })
+    fireEvent.change(input, { target: { value: '2C, Garage Palette' } })
     fireEvent.blur(input)
-    expect(onChange).toHaveBeenCalledWith(['2C', '3A'])
+    expect(onChange).toHaveBeenCalledWith(['2C', 'Garage Palette'])
   })
 
   it('zeigt ungültige Eingaben an und lässt sie im Feld stehen', () => {
     const { onChange, input } = setup()
-    fireEvent.change(input, { target: { value: '2-C' } })
+    fireEvent.change(input, { target: { value: 'Fach#3' } })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').textContent).toContain('2-C')
-    expect((input as HTMLInputElement).value).toBe('2-C')
+    expect(screen.getByRole('alert').textContent).toContain('Fach#3')
+    expect((input as HTMLInputElement).value).toBe('Fach#3')
   })
 
   it('entfernt ein Fach über das ×', () => {
