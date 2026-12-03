@@ -207,6 +207,14 @@ export async function submitCorrectionRequest(payload: CorrectionPayload): Promi
   })
 }
 
+// Die eigenen Stempel eines Tages und die Vorbefüllung des Korrekturantrags
+// (WW-122) — PWA und Admin «Meine Zeit» über shared/useKorrekturVorbelegung.ts.
+export type ZeitTag = Antwort<'ZeitTag'>
+
+export async function getZeitTag(date: string): Promise<ZeitTag> {
+  return apiFetch<ZeitTag>(`/pwa/zeit/tag?date=${encodeURIComponent(date)}`, { method: 'GET' })
+}
+
 // Stand eines Korrekturantrags — die PWA pollt ihn nach dem Absenden.
 export interface CorrectionStatus {
   status: string

@@ -71,3 +71,28 @@ export function correctionError(f: CorrectionFormFields): string | null {
   }
   return null
 }
+
+/** Zeiten, mit denen der Korrekturantrag vorbefüllt wird (WW-122, `GET /pwa/zeit/tag`). */
+export interface KorrekturZeiten {
+  clock_in: string
+  clock_out: string
+  break_minutes: number
+}
+
+/**
+ * Formular mit den Stempeln des gewählten Tages vorbefüllen — aber nur, solange
+ * niemand die Zeiten angefasst hat: leer, oder noch genau die Vorbefüllung des
+ * vorher gewählten Tages (`vorher`). Wer selbst etwas eingetippt hat, behält es;
+ * ebenso die Vorbefüllung «Keine Pause gemacht» (Pause 0 statt der gestempelten).
+ * Ohne Stempel am neuen Tag wird eine alte Vorbefüllung wieder geleert.
+ */
+export function vorbelegen<F extends KorrekturZeiten>(
+  form: F, vorschlag: KorrekturZeiten | null | undefined, vorher: KorrekturZeiten | null,
+): F {
+  const leer = !form.clock_in && !form.clock_out && !form.break_minutes
+  const unberuehrt = !!vorher && form.clock_in === vorher.clock_in
+    && form.clock_out === vorher.clock_out && form.break_minutes === vorher.break_minutes
+  if (!leer && !unberuehrt) return form
+  const z = vorschlag ?? { clock_in: '', clock_out: '', break_minutes: 0 }
+  return { ...form, clock_in: z.clock_in, clock_out: z.clock_out, break_minutes: z.break_minutes }
+}

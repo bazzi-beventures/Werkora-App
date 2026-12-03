@@ -12,6 +12,8 @@ import { hasModule, rapportFormularOffen } from '../api/modules'
 import { prefetchOfflinePackage } from '../api/offlineStore'
 import { syncOfflineRapporte } from '../api/rapportSync'
 import { BerichtType } from './BerichtScreen'
+import { useKorrekturVorbelegung } from '../shared/useKorrekturVorbelegung'
+import { StempelDesTages } from '../shared/StempelDesTages'
 
 interface Props {
   displayName: string
@@ -171,6 +173,8 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
   // Einstempel). Muss vor dem Absenden greifen: das Backend würde daraus bei
   // der Genehmigung still 0 Arbeitsminuten machen.
   const corrError = correctionError(corrForm)
+  // Stempel des gewählten Tages zeigen und die Felder damit vorbefüllen (WW-122).
+  const zeitTag = useKorrekturVorbelegung(showCorrection, corrForm.date, setCorrForm)
   const [pendingCorrection, setPendingCorrection] = useState<{ id: string; date: string } | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -545,6 +549,7 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
                 onChange={e => setCorrForm(f => ({ ...f, date: e.target.value }))}
               />
             </div>
+            <StempelDesTages tag={zeitTag} className="corr-hint" />
             <div className="corr-row">
               <label className="corr-label">Einstempel</label>
               <input

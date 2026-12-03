@@ -2437,6 +2437,22 @@
           }
         }
       }
+    },
+    "/pwa/zeit/tag": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZeitTag"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5859,6 +5875,27 @@
           "gesetz"
         ]
       },
+      "KorrekturVorschlag": {
+        "properties": {
+          "clock_in": {
+            "type": "string",
+            "description": "HH:MM der letzten Sitzung des Tages."
+          },
+          "clock_out": {
+            "type": "string",
+            "description": "HH:MM; leer, solange die Sitzung offen ist."
+          },
+          "break_minutes": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clock_in",
+          "clock_out",
+          "break_minutes"
+        ]
+      },
       "Kundenlink": {
         "properties": {
           "url": {
@@ -9126,6 +9163,23 @@
           "quelle"
         ]
       },
+      "Stempel": {
+        "properties": {
+          "zeit": {
+            "type": "string",
+            "description": "HH:MM, Schweizer Zeit."
+          },
+          "art": {
+            "type": "string",
+            "description": "'ein', 'pause', 'weiter' oder 'aus'."
+          }
+        },
+        "type": "object",
+        "required": [
+          "zeit",
+          "art"
+        ]
+      },
       "Termin": {
         "properties": {
           "id": {
@@ -10665,6 +10719,41 @@
           "date",
           "short",
           "entries"
+        ]
+      },
+      "ZeitTag": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "stempel": {
+            "items": {
+              "$ref": "#/components/schemas/Stempel"
+            },
+            "type": "array"
+          },
+          "vorschlag": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KorrekturVorschlag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zeiten der letzten Sitzung — an sie hängt der Korrekturantrag. None ohne Stempel."
+          },
+          "sitzungen": {
+            "type": "integer",
+            "description": "Ab 2 ersetzt die Korrektur nur die letzte Sitzung."
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "stempel",
+          "vorschlag",
+          "sitzungen"
         ]
       },
       "ZuschlagZeile": {

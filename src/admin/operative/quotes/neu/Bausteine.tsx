@@ -57,14 +57,31 @@ export interface MenuAktion {
   label: string
   onClick: () => void
   disabled?: boolean
+  /** Entfernen: steht als ✕ direkt an der Zeile, nicht im Menü (WW-123). */
   gefahr?: boolean
   /** Häkchen-Aktion (Option, verstecken): zeigt ✓, wenn an. */
   an?: boolean
 }
 
-/** «⋯» am Zeilenende: Verschieben, Option, Entfernen. Hält die Zeile frei von
- *  Knöpfen, die am Handy je eine eigene Zeile brauchten. */
+/** Zeilenende: «⋯» für Verschieben und Option, daneben ✕ zum Entfernen. Das
+ *  Entfernen (die `gefahr`-Aktion) steht direkt an der Zeile statt im Menü —
+ *  zwei Klicks fürs Häufigste waren zu viel (WW-123). Ohne Rückfrage, wie in der
+ *  alten Maske: die Offerte ist erst nach «Speichern» geändert. */
 export function ZeilenMenu({ aktionen, label = 'Aktionen zur Position' }: { aktionen: MenuAktion[]; label?: string }) {
+  const entfernen = aktionen.find(a => a.gefahr)
+  const imMenu = aktionen.filter(a => a !== entfernen)
+  return (
+    <>
+      {imMenu.length > 0 && <MenuKnopf aktionen={imMenu} label={label} />}
+      {entfernen && (
+        <button type="button" className="on-entfernen" aria-label="Position entfernen" title={entfernen.label}
+          disabled={entfernen.disabled} onClick={entfernen.onClick}>✕</button>
+      )}
+    </>
+  )
+}
+
+function MenuKnopf({ aktionen, label }: { aktionen: MenuAktion[]; label: string }) {
   const [offen, setOffen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -85,7 +102,6 @@ export function ZeilenMenu({ aktionen, label = 'Aktionen zur Position' }: { akti
       window.removeEventListener('keydown', esc, true)
     }
   }, [offen])
-  if (aktionen.length === 0) return null
   return (
     <div className="on-menu" ref={ref}>
       <button type="button" className="on-menu-knopf" aria-label={label} aria-haspopup="menu"
@@ -94,7 +110,6 @@ export function ZeilenMenu({ aktionen, label = 'Aktionen zur Position' }: { akti
         <div className="on-menu-liste" role="menu">
           {aktionen.map(a => (
             <button key={a.label} type="button" role="menuitem" disabled={a.disabled}
-              className={a.gefahr ? 'on-menu-gefahr' : undefined}
               onClick={() => { a.onClick(); setOffen(false) }}>
               {a.an !== undefined && <span className="on-menu-haken" aria-hidden>{a.an ? '✓' : ''}</span>}
               {a.label}

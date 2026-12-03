@@ -17,6 +17,8 @@ import BerichtScreen, { BerichtType } from '../../screens/BerichtScreen'
 import { useToast, ToastHost } from '../components/useToast'
 import { halberTagFuer } from '../../shared/halberTag'
 import { HalberTagWahl } from '../../shared/HalberTagWahl'
+import { useKorrekturVorbelegung } from '../../shared/useKorrekturVorbelegung'
+import { StempelDesTages } from '../../shared/StempelDesTages'
 
 interface SessionStatus {
   status: 'active' | 'inactive' | 'on_break'
@@ -211,6 +213,8 @@ export default function MyTimeScreen({ user = null, onLoggedOut }: Props) {
   // Siehe api/correction.ts: eine Pause länger als die Anwesenheit landet sonst
   // als 0-Minuten-Tag in der Session, ohne Fehlermeldung.
   const corrError = correctionError(corrForm)
+  // Stempel des gewählten Tages zeigen und die Felder damit vorbefüllen (WW-122).
+  const zeitTag = useKorrekturVorbelegung(showCorrection, corrForm.date, setCorrForm)
   const [pendingCorrection, setPendingCorrection] = useState<{ id: string; date: string } | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -554,6 +558,7 @@ export default function MyTimeScreen({ user = null, onLoggedOut }: Props) {
                 onChange={e => setCorrForm(f => ({ ...f, date: e.target.value }))}
               />
             </div>
+            <StempelDesTages tag={zeitTag} className="admin-form-hint" />
             <div className="admin-form-row">
               <div className="admin-form-group">
                 <label className="admin-form-label">Einstempel</label>

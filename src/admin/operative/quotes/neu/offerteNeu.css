@@ -234,7 +234,22 @@
   opacity: 0.5;
 }
 
-.on-menu-liste .on-menu-gefahr {
+/* Entfernen direkt an der Zeile (WW-123), gleich gross wie «⋯». */
+.on-entfernen {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 var(--s-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  line-height: 1;
+}
+
+.on-entfernen:hover:not(:disabled) {
+  border-color: var(--danger);
   color: var(--danger);
 }
 

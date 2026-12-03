@@ -4974,6 +4974,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/zeit/tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ZeitTag"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5699,6 +5734,13 @@ export interface components {
             /** @description P8: die Ferien-Absenz, die gekürzt werden kann. */
             absence_id?: string;
         };
+        KorrekturVorschlag: {
+            /** @description HH:MM der letzten Sitzung des Tages. */
+            clock_in: string;
+            /** @description HH:MM; leer, solange die Sitzung offen ist. */
+            clock_out: string;
+            break_minutes: number;
+        };
         Kundenlink: {
             url: string;
         };
@@ -6362,6 +6404,12 @@ export interface components {
             status: string;
             quelle: string;
         };
+        Stempel: {
+            /** @description HH:MM, Schweizer Zeit. */
+            zeit: string;
+            /** @description 'ein', 'pause', 'weiter' oder 'aus'. */
+            art: string;
+        };
         /** @description Ein Termin (``project_appointments``, die ganze Zeile). */
         Termin: {
             id: string;
@@ -6666,6 +6714,14 @@ export interface components {
             /** @description '24.08.' */
             short: string;
             entries: components["schemas"]["Einsatz"][];
+        };
+        ZeitTag: {
+            date: string;
+            stempel: components["schemas"]["Stempel"][];
+            /** @description Zeiten der letzten Sitzung — an sie hängt der Korrekturantrag. None ohne Stempel. */
+            vorschlag: components["schemas"]["KorrekturVorschlag"] | null;
+            /** @description Ab 2 ersetzt die Korrektur nur die letzte Sitzung. */
+            sitzungen: number;
         };
         ZuschlagZeile: {
             description: string;

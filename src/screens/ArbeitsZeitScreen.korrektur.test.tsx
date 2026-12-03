@@ -14,6 +14,8 @@ vi.mock('../api/chat', () => ({
   zeitAction: vi.fn(),
   submitCorrectionRequest: vi.fn(),
   getCorrectionStatus: vi.fn(),
+  // Vorbefüllung (WW-122) hier aus: getestet in ArbeitsZeitScreen.vorbelegung.test.tsx.
+  getZeitTag: vi.fn(() => Promise.reject(new Error('offline'))),
 }))
 
 function openForm() {

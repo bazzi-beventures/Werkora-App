@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import {
   breakInputValue,
   correctionError,
+  vorbelegen,
   correctionIncomplete,
   parseBreakMinutes,
   toMinutes,
@@ -87,5 +88,37 @@ describe('correctionError', () => {
     expect(correctionError(form({ clock_out: '18:02', break_minutes: 695 }))).toMatch(/kürzer/)
     expect(correctionError(form({ clock_out: '18:02', break_minutes: 662 }))).toMatch(/kürzer/)
     expect(correctionError(form({ clock_out: '18:02', break_minutes: 661 }))).toBeNull()
+  })
+})
+
+describe('vorbelegen (WW-122)', () => {
+  const leer = { date: '2026-12-03', clock_in: '', clock_out: '', break_minutes: 0, reason: '' }
+  const tag1 = { clock_in: '07:02', clock_out: '17:10', break_minutes: 44 }
+  const tag2 = { clock_in: '06:30', clock_out: '16:00', break_minutes: 30 }
+
+  it('füllt ein leeres Formular mit den Stempeln', () => {
+    expect(vorbelegen(leer, tag1, null)).toEqual({ ...leer, ...tag1 })
+  })
+
+  it('ersetzt beim Tageswechsel die eigene Vorbefüllung', () => {
+    expect(vorbelegen({ ...leer, ...tag1 }, tag2, tag1)).toEqual({ ...leer, ...tag2 })
+  })
+
+  it('lässt angefasste Zeiten stehen', () => {
+    const getippt = { ...leer, ...tag1, clock_out: '18:00' }
+    expect(vorbelegen(getippt, tag2, tag1)).toBe(getippt)
+  })
+
+  it('lässt die Vorbefüllung «Keine Pause gemacht» stehen', () => {
+    const keinePause = { ...leer, ...tag1, break_minutes: 0, reason: 'Keine Pause gemacht' }
+    expect(vorbelegen(keinePause, tag1, null)).toBe(keinePause)
+  })
+
+  it('leert die alte Vorbefüllung an einem Tag ohne Stempel', () => {
+    expect(vorbelegen({ ...leer, ...tag1 }, null, tag1)).toEqual(leer)
+  })
+
+  it('behält den Grund', () => {
+    expect(vorbelegen({ ...leer, reason: 'Vergessen' }, tag1, null).reason).toBe('Vergessen')
   })
 })

@@ -4,7 +4,7 @@
 import type { Reorder } from '../../QuoteRowControls'
 import type { MenuAktion } from './Bausteine'
 
-/** Verschieben + Option + Entfernen als Menü-Aktionen einer Zeile. */
+/** Verschieben + Option (im «⋯») und Entfernen (als ✕ daneben) einer Zeile. */
 export function zeilenAktionen(i: number, anzahl: number, reorder: Reorder, opts: {
   optionalEnabled: boolean; optional: boolean; onOptional: (v: boolean) => void; onRemove: () => void
 }): MenuAktion[] {
