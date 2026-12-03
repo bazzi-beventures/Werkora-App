@@ -246,6 +246,25 @@ export function internalFormTitle(kind: ProjectKind, blockerCategories: string[]
   return PROJECT_KIND_LABELS[kind]
 }
 
+// Team eines internen Einsatzes (Blocker, Teamsitzung, Werkstatt …, WW-119).
+// Dort gibt es keine Termin-Teamwahl — der Termin-Editor zeigt sie nur bei
+// Kundenprojekten —, es gilt das Projekt-Team aus den Chips. Ein Termin-Team
+// kam nur aus einem aufgezogenen Slot (die Person der Zeile) und überstimmte
+// still jede weitere Auswahl: der Blocker stand bei einer Person statt bei
+// allen gewählten. Deshalb wandert es ins Projekt-Team (sichtbar, abwählbar),
+// und der Termin erbt. Altbestand heilt beim nächsten Speichern, weil
+// `draftPayload` ohne eigenes Team `monteur_ids: []` schickt.
+export function internesTeam<A extends { ownTeam: boolean; monteurIds: string[] }>(
+  form: FormState, appt: A | null,
+): { form: FormState; appt: A | null } {
+  if (form.kind === 'project' || !appt?.ownTeam) return { form, appt }
+  const dazu = appt.monteurIds.filter(id => !form.monteurIds.includes(id))
+  return {
+    form: { ...form, monteurIds: [...form.monteurIds, ...dazu] },
+    appt: { ...appt, ownTeam: false, monteurIds: [] },
+  }
+}
+
 // Ein geleertes Feld muss beim Ändern als `''` ankommen: der PATCH filtert `null`
 // weg (agents/routers/admin_projects.py, `_LEERBAR`), der Eintrag bliebe stehen,
 // während die Planung «Eintrag aktualisiert» meldet. Beim Anlegen dagegen `null`

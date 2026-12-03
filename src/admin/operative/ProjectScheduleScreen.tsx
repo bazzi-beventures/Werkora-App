@@ -59,6 +59,7 @@ import {
   fmtSlotDate,
   leerbar,
   emptyInternalForm,
+  internesTeam,
   APPT_WINDOW_BACK_DAYS,
   APPT_WINDOW_AHEAD_DAYS,
   LIVE_REFRESH_MS,
@@ -283,24 +284,27 @@ export default function ProjectScheduleScreen({
   }
 
   function selectProject(p: ScheduleProject, appt?: ProjectAppointment) {
-    setForm(projectToForm(p))
     // Aus einem aufgezogenen Termin: neuen Termin mit den Zeiten vorbelegen;
     // sonst den geklickten Termin in den Editor laden (oder keinen).
+    let termin: ApptFormState | null
     if (pendingSlot) {
       // Termin-Typ aus der Art der Arbeit des Projekts (WW-67) statt immer «Montage».
       const kind = p.kind === 'project'
         ? suggestAppointmentKind(p, appointments.filter(a => a.project_id === p.id).map(a => a.kind))
         : 'sonstiges'
-      setApptForm(slotToApptForm(pendingSlot, kind))
+      termin = slotToApptForm(pendingSlot, kind)
       setPendingSlot(null)
     } else if (appt) {
-      setApptForm(apptToForm(appt))
+      termin = apptToForm(appt)
     } else {
       // Projekt ohne konkreten Termin gewählt (Picker): den nächsten Termin in
       // den Editor laden. Sonst bliebe der Termin-Typ (Ausmass/Montage/Service …)
       // unerreichbar, obwohl er Symbol und Badge im Kalender bestimmt.
-      setApptForm(nextAppointment(p.id))
+      termin = nextAppointment(p.id)
     }
+    const team = internesTeam(projectToForm(p), termin)
+    setForm(team.form)
+    setApptForm(team.appt)
     setError(null)
     setPickerSearch('')
     setPickerOpen(false)
@@ -793,9 +797,12 @@ export default function ProjectScheduleScreen({
   }
 
   function handleNewInternal(kind: ProjectKind) {
-    setForm(emptyInternalForm(kind, blockerCategories))
-    // Aus einem aufgezogenen Termin: Zeiten + vorausgewählten Monteur übernehmen.
-    setApptForm(pendingSlot ? slotToApptForm(pendingSlot, 'sonstiges') : emptyApptForm('sonstiges'))
+    // Aus einem aufgezogenen Termin: Zeiten + vorausgewählten Monteur übernehmen
+    // — der Monteur als Teil des Teams, nicht als Termin-Team (WW-119).
+    const team = internesTeam(emptyInternalForm(kind, blockerCategories),
+      pendingSlot ? slotToApptForm(pendingSlot, 'sonstiges') : emptyApptForm('sonstiges'))
+    setForm(team.form)
+    setApptForm(team.appt)
     setPendingSlot(null)
     setPickerSearch('')
     setPickerOpen(false)
