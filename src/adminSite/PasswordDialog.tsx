@@ -16,9 +16,10 @@
  * als rohe Codes und werden hier übersetzt (`FEHLER_TEXT`). Beides schlägt ein
  * generisches «Fehler beim Speichern», das aus einer Korrektur ein Raten macht.
  */
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ConfirmDialog } from '../admin/components/ConfirmDialog'
 import { ApiError } from '../api/client'
+import { EyeIcon } from '../shared/EyeIcon'
 
 /** Spiegelt `services/password_policy.py`. Die volle Prüfung macht das Backend;
  *  hier geht es nur darum, den offensichtlichen Fall ohne Rundreise zu melden. */
@@ -77,6 +78,12 @@ export function PasswordDialog({ titel, requireCurrent = false, onSave, onClose,
   const [wiederholung, setWiederholung] = useState('')
   const [fehler, setFehler] = useState('')
   const [speichert, setSpeichert] = useState(false)
+  // Gilt für beide neuen Felder zugleich: wer das Passwort sehen will, will
+  // auch die Wiederholung vergleichen. Das alte Passwort bleibt verborgen.
+  const [sichtbar, setSichtbar] = useState(false)
+  // Der Augen-Knopf steht neben dem Label, nicht darin: ein umschliessendes
+  // Label beschriftete beide, und «Neues Passwort» hiesse auch der Knopf.
+  const neuId = useId()
 
   const zuKurz = neu !== '' && neu.length < MIN_PASSWORD_LENGTH
   const ungleich = wiederholung !== '' && neu !== wiederholung
@@ -133,25 +140,41 @@ export function PasswordDialog({ titel, requireCurrent = false, onSave, onClose,
           </label>
         )}
 
-        <label className="admin-form-group">
-          <span className="admin-form-label">Neues Passwort</span>
-          <input
-            className="admin-form-input"
-            type="password"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            autoComplete="new-password"
-            value={neu}
-            onChange={(e) => setNeu(e.target.value)}
-          />
-        </label>
+        <div className="admin-form-group">
+          <label className="admin-form-label" htmlFor={neuId}>Neues Passwort</label>
+          {/* Das Auge ist der einzige Weg, ein Passwort aus dem Dialog zu
+              kopieren: Android und iOS bieten in einem `type="password"`-Feld
+              kein «Kopieren» an — auch nicht für den Vorschlag des
+              Passwort-Managers. Beim Setzen eines fremden Kontos muss der
+              Betreiber das Passwort aber weitergeben können. */}
+          <div className="adminsite-password">
+            <input
+              id={neuId}
+              className="admin-form-input"
+              type={sichtbar ? 'text' : 'password'}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="new-password"
+              value={neu}
+              onChange={(e) => setNeu(e.target.value)}
+            />
+            <button
+              type="button"
+              className="adminsite-password-toggle"
+              onClick={() => setSichtbar((v) => !v)}
+              aria-label={sichtbar ? 'Passwort verbergen' : 'Passwort anzeigen'}
+            >
+              <EyeIcon open={sichtbar} />
+            </button>
+          </div>
+        </div>
 
         <label className="admin-form-group">
           <span className="admin-form-label">Neues Passwort wiederholen</span>
           <input
             className="admin-form-input"
-            type="password"
+            type={sichtbar ? 'text' : 'password'}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}

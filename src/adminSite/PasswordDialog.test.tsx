@@ -57,6 +57,26 @@ describe('PasswordDialog', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('zeigt auf Wunsch beide neuen Felder im Klartext, das alte nie', async () => {
+    // Ohne Klartext lässt sich am Handy nichts kopieren: Android und iOS
+    // bieten in einem Passwortfeld kein «Kopieren» an. Beim fremden Konto
+    // muss der Betreiber das Passwort aber weitergeben.
+    zeige({ requireCurrent: true })
+    const neu = screen.getByLabelText('Neues Passwort') as HTMLInputElement
+    const wdh = screen.getByLabelText('Neues Passwort wiederholen') as HTMLInputElement
+    const alt = screen.getByLabelText('Aktuelles Passwort') as HTMLInputElement
+    expect(neu.type).toBe('password')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Passwort anzeigen' }))
+    expect(neu.type).toBe('text')
+    expect(wdh.type).toBe('text')
+    expect(alt.type).toBe('password')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Passwort verbergen' }))
+    expect(neu.type).toBe('password')
+    expect(wdh.type).toBe('password')
+  })
+
   it('sendet das neue Passwort, wenn beide Eingaben stimmen', async () => {
     const { onSave, onDone } = zeige()
     await userEvent.type(screen.getByLabelText('Neues Passwort'), GUT)
