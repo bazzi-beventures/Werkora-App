@@ -4,6 +4,7 @@ import { resetConnectionHealth } from './connectionHealth'
 import { clearApiCache } from './swCache'
 import { setClientUpdateUrgent } from './reloadGuard'
 import { clearStartSnapshots } from './startSnapshot'
+import { merkeKonto } from './sitzungsKonto'
 
 export interface UserInfo {
   authorized_user_id: string
@@ -57,6 +58,8 @@ export interface UserInfo {
   /** Werkzeuge der Servicebegleitung, die dieses Konto sieht — Modul, Betatest und
    *  Schalter des Werkzeugs schon verrechnet (docs/specs/servicebegleitung.md §4.2). */
   service_werkzeuge?: string[]
+  /** Server prüft das mitgeschickte Konto (X-Werkora-Konto, api/sitzungsKonto.ts). */
+  konto_pruefung?: boolean
 }
 
 export async function getMe(): Promise<UserInfo> {
@@ -64,6 +67,9 @@ export async function getMe(): Promise<UserInfo> {
   // Dringendes App-Update (docs/specs/pwa-neuladen.md §3.1) — hier, weil jede
   // App ihr /pwa/me über diese eine Funktion holt.
   setClientUpdateUrgent(me?.client_update_urgent === true)
+  // Ab hier schickt der Client dieses Konto mit; ein anderes Cookie (Anmeldung
+  // im Nachbar-Tab) lehnt der Server mit 409 ab (api/sitzungsKonto.ts).
+  merkeKonto(me?.authorized_user_id, me?.konto_pruefung === true, () => { void getMe().catch(() => {}) })
   return me
 }
 

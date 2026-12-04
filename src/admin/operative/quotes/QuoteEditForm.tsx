@@ -22,6 +22,7 @@ import { PdfExtractionReviewModal } from '../PdfExtractionReviewModal'
 import type { ConfirmedExtraProduct } from '../PdfExtractionReviewModal'
 import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset, skontoValidationError } from '../QuoteFormParts'
 import { AutoGrowTextarea, RowReorder, useReorder } from '../QuoteRowControls'
+import { ZeilenFeld } from '../ZeilenFeld'
 import {
   BonusBaseHint, CHECKBOX_LABEL_STYLE, ExtraProductsFieldset, FIELDSET_STYLE, InstallationFieldset,
   LaborFieldset, LEGEND_STYLE, MaterialFilters, MaterialLegend, OPTIONAL_HINT, QuoteTextFields,
@@ -385,8 +386,10 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         onRemove={labor.remove}
         onAdd={() => labor.add({ description: '', quantity: '', unit_price: '', hidden: false })}
         rateField={(row, i) => (
-          <input className="admin-form-input" style={{ flex: 1 }} placeholder="CHF/h" value={row.unit_price}
-            onChange={e => labor.update(i, { unit_price: e.target.value })} />
+          <ZeilenFeld titel="CHF/h" kopf={i === 0} style={{ flex: 1 }}>
+            <input className="admin-form-input" placeholder="CHF/h" aria-label="CHF/h" value={row.unit_price}
+              onChange={e => labor.update(i, { unit_price: e.target.value })} />
+          </ZeilenFeld>
         )}
       />
 
@@ -397,14 +400,22 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         {material.rows.map((row, i) => (
           <div key={i} className="quote-row" {...materialReorder.rowProps(i)}>
             <RowReorder index={i} count={material.rows.length} moveRow={materialReorder.moveRow} handleProps={materialReorder.handleProps} />
-            <AutoGrowTextarea className="admin-form-input quote-main" style={{ flex: 3, minWidth: 180 }} placeholder="Bezeichnung" value={row.description}
-              onChange={v => material.update(i, { description: v })} />
-            <input className="admin-form-input" style={{ flex: 1, minWidth: 60 }} placeholder="Menge" value={row.quantity}
-              onChange={e => material.update(i, { quantity: e.target.value })} />
-            <input className="admin-form-input" style={{ flex: 1, minWidth: 60 }} placeholder="Einheit" value={row.unit}
-              onChange={e => material.update(i, { unit: e.target.value })} />
-            <input className="admin-form-input" style={{ flex: 1, minWidth: 80 }} placeholder="CHF/Stk" value={row.unit_price}
-              onChange={e => material.update(i, { unit_price: e.target.value })} />
+            <ZeilenFeld titel="Bezeichnung" kopf={i === 0} className="quote-main" style={{ flex: 3, minWidth: 180 }}>
+              <AutoGrowTextarea className="admin-form-input" placeholder="Bezeichnung" value={row.description}
+                onChange={v => material.update(i, { description: v })} />
+            </ZeilenFeld>
+            <ZeilenFeld titel="Menge" kopf={i === 0} style={{ flex: 1, minWidth: 60 }}>
+              <input className="admin-form-input" placeholder="Menge" aria-label="Menge" value={row.quantity}
+                onChange={e => material.update(i, { quantity: e.target.value })} />
+            </ZeilenFeld>
+            <ZeilenFeld titel="Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 60 }}>
+              <input className="admin-form-input" placeholder="Einheit" aria-label="Einheit" value={row.unit}
+                onChange={e => material.update(i, { unit: e.target.value })} />
+            </ZeilenFeld>
+            <ZeilenFeld titel="Preis/Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 80 }}>
+              <input className="admin-form-input" placeholder="CHF/Stk" aria-label="Preis/Einheit" value={row.unit_price}
+                onChange={e => material.update(i, { unit_price: e.target.value })} />
+            </ZeilenFeld>
             <BonusBaseHint base={row.bonusBaseUnitPrice} />
             {master.optionalEnabled && (
               <label style={CHECKBOX_LABEL_STYLE} title={OPTIONAL_HINT}>

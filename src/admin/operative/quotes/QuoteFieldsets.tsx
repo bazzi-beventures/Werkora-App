@@ -16,6 +16,7 @@ import { RichTextField } from '../../components/RichTextField'
 import { SpellcheckTextarea } from '../SpellcheckTextarea'
 import { MaterialCombobox } from '../MaterialCombobox'
 import { AutoGrowTextarea, RowReorder } from '../QuoteRowControls'
+import { ZeilenFeld } from '../ZeilenFeld'
 import type { Reorder } from '../QuoteRowControls'
 import type { QuoteMasterData } from './useQuoteMasterData'
 import type { InstallationTpl, InstallationRow, MaterialRow, SpecialMode, SpecialRow, SpecialTpl, StaffRole, Supplier } from './quoteTypes'
@@ -85,9 +86,10 @@ export function LaborFieldset<T extends LaborRowView>({
       <legend style={LEGEND_STYLE}>Lohnpositionen</legend>
       {rows.map((row, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+          <ZeilenFeld titel="Funktion" kopf={i === 0} style={{ flex: 2 }}>
           <select
             className="admin-form-select"
-            style={{ flex: 2 }}
+            aria-label="Funktion"
             value={row.description}
             onChange={e => onRoleChange(i, e.target.value)}
           >
@@ -98,13 +100,16 @@ export function LaborFieldset<T extends LaborRowView>({
               </option>
             ))}
           </select>
-          <input
-            className="admin-form-input"
-            style={{ flex: 1 }}
-            placeholder="Stunden"
-            value={row.quantity}
-            onChange={e => onQuantityChange(i, e.target.value)}
-          />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Stunden" kopf={i === 0} style={{ flex: 1 }}>
+            <input
+              className="admin-form-input"
+              placeholder="Stunden"
+              aria-label="Stunden"
+              value={row.quantity}
+              onChange={e => onQuantityChange(i, e.target.value)}
+            />
+          </ZeilenFeld>
           {rateField?.(row, i)}
           {montageEnabled && (
             <label style={CHECKBOX_LABEL_STYLE} title="Dem Kunden nicht als eigene Zeile zeigen — in die Produktpreise einrechnen">
@@ -192,11 +197,15 @@ export function KatalogMaterialFieldset({ rows, master, reorder, supplierFilter,
       {rows.map((row, i) => (
         <div key={i} className="quote-row" {...reorder.rowProps(i)}>
           <RowReorder index={i} count={rows.length} moveRow={reorder.moveRow} handleProps={reorder.handleProps} />
-          <MaterialCombobox materials={master.materials} supplierMap={master.supplierMap}
-            supplierFilter={supplierFilter} categoryFilter={categoryFilter}
-            value={row.art_nr} onChange={artNr => onUpdate(i, { art_nr: artNr })} className="quote-main" />
-          <input className="admin-form-input" style={{ flex: 1 }} placeholder="Menge" value={row.quantity}
-            onChange={e => onUpdate(i, { quantity: e.target.value })} />
+          <ZeilenFeld titel="Material" kopf={i === 0} className="quote-main" style={{ flex: 2 }}>
+            <MaterialCombobox materials={master.materials} supplierMap={master.supplierMap}
+              supplierFilter={supplierFilter} categoryFilter={categoryFilter}
+              value={row.art_nr} onChange={artNr => onUpdate(i, { art_nr: artNr })} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Menge" kopf={i === 0} style={{ flex: 1 }}>
+            <input className="admin-form-input" placeholder="Menge" aria-label="Menge" value={row.quantity}
+              onChange={e => onUpdate(i, { quantity: e.target.value })} />
+          </ZeilenFeld>
           {master.optionalEnabled && (
             <label style={CHECKBOX_LABEL_STYLE} title={OPTIONAL_HINT}>
               <input type="checkbox" checked={!!row.optional} onChange={e => onUpdate(i, { optional: e.target.checked })} />
@@ -257,21 +266,33 @@ export function ExtraProductsFieldset<T extends ExtraRowView>({
       {rows.map((row, i) => (
         <div key={i} className="quote-row" {...reorder.rowProps(i)}>
           <RowReorder index={i} count={rows.length} moveRow={reorder.moveRow} handleProps={reorder.handleProps} />
-          <AutoGrowTextarea className="admin-form-input quote-main" style={{ flex: 3, minWidth: 160 }} placeholder="Beschreibung"
-            value={row.description} onChange={v => onUpdate(i, { description: v } as Partial<T>)} />
-          <input className="admin-form-input" style={{ flex: 1, minWidth: 55 }} placeholder="Menge" value={row.quantity}
-            onChange={e => onUpdate(i, { quantity: e.target.value } as Partial<T>)} />
-          <input className="admin-form-input" style={{ flex: 1, minWidth: 55 }} placeholder="Einheit" value={row.unit}
-            onChange={e => onUpdate(i, { unit: e.target.value } as Partial<T>)} />
-          <input className="admin-form-input" style={{ flex: 1, minWidth: 65 }} placeholder="EK" value={row.ek ?? ''}
-            title="Einkaufspreis (optional) — füllt mit dem Aufschlag den Preis automatisch"
-            onChange={e => onUpdate(i, { ek: e.target.value } as Partial<T>)} />
-          <input className="admin-form-input" style={{ flex: 1, minWidth: 55 }} placeholder="Auf. %" value={row.margin_pct ?? ''}
-            title="Aufschlag in % auf den EK"
-            onChange={e => onUpdate(i, { margin_pct: e.target.value } as Partial<T>)} />
-          <input className="admin-form-input" style={{ flex: 1, minWidth: 75 }} placeholder="Preis/Stk" value={row.unit_price}
-            title={row.ek?.trim() ? 'Verkaufspreis (aus EK × Aufschlag; überschreibbar)' : 'Verkaufspreis pro Stück'}
-            onChange={e => onUpdate(i, { unit_price: e.target.value } as Partial<T>)} />
+          <ZeilenFeld titel="Beschreibung" kopf={i === 0} className="quote-main" style={{ flex: 3, minWidth: 160 }}>
+            <AutoGrowTextarea className="admin-form-input" placeholder="Beschreibung"
+              value={row.description} onChange={v => onUpdate(i, { description: v } as Partial<T>)} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Menge" kopf={i === 0} style={{ flex: 1, minWidth: 55 }}>
+            <input className="admin-form-input" placeholder="Menge" aria-label="Menge" value={row.quantity}
+              onChange={e => onUpdate(i, { quantity: e.target.value } as Partial<T>)} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 55 }}>
+            <input className="admin-form-input" placeholder="Einheit" aria-label="Einheit" value={row.unit}
+              onChange={e => onUpdate(i, { unit: e.target.value } as Partial<T>)} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="EK" kopf={i === 0} style={{ flex: 1, minWidth: 65 }}>
+            <input className="admin-form-input" placeholder="EK" aria-label="EK" value={row.ek ?? ''}
+              title="Einkaufspreis (optional) — füllt mit dem Aufschlag den Preis automatisch"
+              onChange={e => onUpdate(i, { ek: e.target.value } as Partial<T>)} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Aufschlag %" kopf={i === 0} style={{ flex: 1, minWidth: 55 }}>
+            <input className="admin-form-input" placeholder="Auf. %" aria-label="Aufschlag %" value={row.margin_pct ?? ''}
+              title="Aufschlag in % auf den EK"
+              onChange={e => onUpdate(i, { margin_pct: e.target.value } as Partial<T>)} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Preis/Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 75 }}>
+            <input className="admin-form-input" placeholder="Preis/Einheit" aria-label="Preis/Einheit" value={row.unit_price}
+              title={row.ek?.trim() ? 'Verkaufspreis (aus EK × Aufschlag; überschreibbar)' : 'Verkaufspreis pro Einheit'}
+              onChange={e => onUpdate(i, { unit_price: e.target.value } as Partial<T>)} />
+          </ZeilenFeld>
           <BonusBaseHint base={row.bonusBaseUnitPrice} />
           {optionalEnabled && (
             <label style={CHECKBOX_LABEL_STYLE} title={OPTIONAL_HINT}>
@@ -313,10 +334,14 @@ export function InstallationFieldset({ rows, templates, onChange }: {
       <legend style={LEGEND_STYLE}>Montagepositionen</legend>
       {rows.map((row, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
-          <input className="admin-form-input" style={{ flex: 3 }} placeholder="Beschreibung" value={row.description}
-            onChange={e => update(i, { description: e.target.value })} />
-          <input className="admin-form-input" style={{ flex: 1 }} placeholder="Betrag CHF" value={row.unit_price}
-            onChange={e => update(i, { unit_price: e.target.value })} />
+          <ZeilenFeld titel="Beschreibung" kopf={i === 0} style={{ flex: 3 }}>
+            <input className="admin-form-input" placeholder="Beschreibung" aria-label="Beschreibung" value={row.description}
+              onChange={e => update(i, { description: e.target.value })} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Betrag CHF" kopf={i === 0} style={{ flex: 1 }}>
+            <input className="admin-form-input" placeholder="Betrag CHF" aria-label="Betrag CHF" value={row.unit_price}
+              onChange={e => update(i, { unit_price: e.target.value })} />
+          </ZeilenFeld>
           <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => onChange(rows.filter((_, j) => j !== i))} title="Entfernen">✕</button>
         </div>
       ))}
@@ -369,31 +394,42 @@ export function SpecialPositionsFieldset({ rows, templates, onChange }: {
       <legend style={LEGEND_STYLE}>Sonderpositionen</legend>
       {rows.map((row, i) => (
         <div key={i} className="quote-row">
-          <input className="admin-form-input" style={{ flex: 3, minWidth: 160 }} placeholder="Beschreibung" value={row.description}
-            onChange={e => update(i, { description: e.target.value })} />
-          <select className="admin-form-select" style={{ flex: 1, minWidth: 120 }} value={row.mode}
-            onChange={e => update(i, { mode: e.target.value as SpecialMode })}>
-            <option value="pauschal">Pauschale</option>
-            <option value="stunden">Stundenansatz</option>
-            <option value="stueck">Stückpreis</option>
-          </select>
+          {/* Die Felder hängen am Preismodell der Zeile — Titel daher auf jeder Zeile. */}
+          <ZeilenFeld titel="Beschreibung" kopf className="quote-main" style={{ flex: 3, minWidth: 160 }}>
+            <input className="admin-form-input" placeholder="Beschreibung" aria-label="Beschreibung" value={row.description}
+              onChange={e => update(i, { description: e.target.value })} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Preismodell" kopf style={{ flex: 1, minWidth: 120 }}>
+            <select className="admin-form-select" aria-label="Preismodell" value={row.mode}
+              onChange={e => update(i, { mode: e.target.value as SpecialMode })}>
+              <option value="pauschal">Pauschale</option>
+              <option value="stunden">Stundenansatz</option>
+              <option value="stueck">Stückpreis</option>
+            </select>
+          </ZeilenFeld>
           {row.mode === 'pauschal' ? (
-            <input className="admin-form-input" style={{ flex: 1, minWidth: 90 }} placeholder="Betrag CHF" value={row.unit_price}
-              onChange={e => update(i, { unit_price: e.target.value })} />
+            <ZeilenFeld titel="Betrag CHF" kopf style={{ flex: 1, minWidth: 90 }}>
+              <input className="admin-form-input" placeholder="Betrag CHF" aria-label="Betrag CHF" value={row.unit_price}
+                onChange={e => update(i, { unit_price: e.target.value })} />
+            </ZeilenFeld>
           ) : (
             /* Stunden und Stück teilen sich dieselbe Mengenspalte (SpecialRow.hours) —
                nur Beschriftung und Einheit unterscheiden sich. */
             <>
-              <input className="admin-form-input" style={{ flex: 1, minWidth: 70 }}
-                placeholder={SPECIAL_QUANTITY_LABEL[row.mode]}
-                aria-label={SPECIAL_QUANTITY_LABEL[row.mode]}
-                value={row.hours}
-                onChange={e => update(i, { hours: e.target.value })} />
-              <input className="admin-form-input" style={{ flex: 1, minWidth: 80 }}
-                placeholder={SPECIAL_RATE_LABEL[row.mode]}
-                aria-label={SPECIAL_RATE_LABEL[row.mode]}
-                value={row.unit_price}
-                onChange={e => update(i, { unit_price: e.target.value })} />
+              <ZeilenFeld titel={SPECIAL_QUANTITY_LABEL[row.mode]} kopf style={{ flex: 1, minWidth: 70 }}>
+                <input className="admin-form-input"
+                  placeholder={SPECIAL_QUANTITY_LABEL[row.mode]}
+                  aria-label={SPECIAL_QUANTITY_LABEL[row.mode]}
+                  value={row.hours}
+                  onChange={e => update(i, { hours: e.target.value })} />
+              </ZeilenFeld>
+              <ZeilenFeld titel={SPECIAL_RATE_LABEL[row.mode]} kopf style={{ flex: 1, minWidth: 80 }}>
+                <input className="admin-form-input"
+                  placeholder={SPECIAL_RATE_LABEL[row.mode]}
+                  aria-label={SPECIAL_RATE_LABEL[row.mode]}
+                  value={row.unit_price}
+                  onChange={e => update(i, { unit_price: e.target.value })} />
+              </ZeilenFeld>
             </>
           )}
           <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => onChange(rows.filter((_, j) => j !== i))} title="Entfernen">✕</button>

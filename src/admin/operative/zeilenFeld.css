@@ -1,0 +1,25 @@
+/* Spaltentitel über den Feldern einer Positionszeile (ZeilenFeld.tsx). */
+.zeilen-feld {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.zeilen-feld-titel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Folgezeilen stehen am Desktop unter dem Kopf der ersten Zeile. */
+.zeilen-feld-titel-folge {
+  display: none;
+}
+/* Am Handy stapeln sich die Felder (mobile.css) — jede Zeile braucht ihre Titel. */
+@media (max-width: 767px) {
+  .zeilen-feld-titel-folge {
+    display: block;
+  }
+}

@@ -1,6 +1,7 @@
 import { trackApiError } from '../shared/breadcrumbs'
 import { noteNetworkFailure, noteRequestSuccess } from './connectionHealth'
 import { beginMutation, endMutation } from './reloadGuard'
+import { kontoHeader, meldeKontoWechsel, vergissKonto } from './sitzungsKonto'
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
 // Absolute URL für direkte Browser-Navigation (z.B. <a href> in neuem Tab).
@@ -68,10 +69,13 @@ function handleExpiredSession(status: number, detail: string, path: string): boo
 // Die Sitzung eines Betreiber-Kontos ist gültig, aber noch nicht mit zweitem
 // Faktor bestätigt (docs/specs/betreiber-mfa.md §6.2). Kein «abgelaufen»: die
 // Betreiber-Seite zeigt daraufhin «Anmeldung bestätigen».
-function meldeFehlendeBestaetigung(status: number, code: string | undefined) {
+// Dazu 409 `konto_gewechselt`: das Cookie gehört inzwischen einem anderen Konto
+// (Anmeldung im Nachbar-Tab) — der Tab lädt neu (api/sitzungsKonto.ts).
+function meldeFehlendeBestaetigung(status: number, code: string | undefined, text?: string) {
   if (status === 403 && code === 'mfa_required') {
     window.dispatchEvent(new CustomEvent('auth:mfa-required'))
   }
+  meldeKontoWechsel(status, code, text)
 }
 
 async function parseErrorDetail(res: Response): Promise<{ text: string; code?: string }> {
@@ -151,6 +155,9 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
   // Ein schreibender Request läuft: solange darf ein App-Update nicht neu
   // laden (api/reloadGuard.ts) — sonst bricht Speichern oder Upload mittendrin ab.
   const mutating = (init.method ?? 'GET').toUpperCase() !== 'GET'
+  // Anmelden/Abmelden in DIESEM Tab: das Konto wechselt gleich selbst, der
+  // Abgleich ruht bis zum nächsten /pwa/me (api/sitzungsKonto.ts).
+  if (mutating && path.startsWith('/pwa/auth/')) vergissKonto()
   if (mutating) beginMutation()
   const controller = timeoutMs !== undefined ? new AbortController() : null
   const timer = controller !== null ? setTimeout(() => controller.abort(), timeoutMs) : null
@@ -161,6 +168,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
+        ...kontoHeader(path),
         ...(init.headers ?? {}),
       },
     })
@@ -192,7 +200,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
       if (handleExpiredSession(res.status, text, path)) {
         throw new ApiError(res.status, 'Sitzung abgelaufen')
       }
-      meldeFehlendeBestaetigung(res.status, code)
+      meldeFehlendeBestaetigung(res.status, code, text)
       throw new ApiError(res.status, text, code)
     }
 
@@ -235,9 +243,12 @@ export async function apiBlobFetch(
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
       credentials: 'include',
+      headers: {
+        ...kontoHeader(path),
+        ...(jsonBody === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       ...(jsonBody === undefined ? {} : {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(jsonBody),
       }),
     })
@@ -247,7 +258,7 @@ export async function apiBlobFetch(
       if (handleExpiredSession(res.status, text, path)) {
         throw new ApiError(res.status, 'Sitzung abgelaufen')
       }
-      meldeFehlendeBestaetigung(res.status, code)
+      meldeFehlendeBestaetigung(res.status, code, text)
       throw new ApiError(res.status, text, code)
     }
 
@@ -274,13 +285,13 @@ export async function apiBlobFetch(
  */
 export async function apiTextFetch(path: string): Promise<string> {
   try {
-    const res = await fetch(`${BASE_URL}${path}`, { credentials: 'include' })
+    const res = await fetch(`${BASE_URL}${path}`, { credentials: 'include', headers: kontoHeader(path) })
     if (!res.ok) {
       const { text, code } = await parseErrorDetail(res)
       if (handleExpiredSession(res.status, text, path)) {
         throw new ApiError(res.status, 'Sitzung abgelaufen')
       }
-      meldeFehlendeBestaetigung(res.status, code)
+      meldeFehlendeBestaetigung(res.status, code, text)
       throw new ApiError(res.status, text, code)
     }
     return await res.text()
@@ -309,6 +320,7 @@ export async function* apiStreamFetch(
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
+        ...kontoHeader(path),
       },
       body: JSON.stringify(body),
     })
@@ -321,7 +333,7 @@ export async function* apiStreamFetch(
     if (handleExpiredSession(res.status, text, path)) {
       throw new ApiError(res.status, 'Sitzung abgelaufen')
     }
-    meldeFehlendeBestaetigung(res.status, code)
+    meldeFehlendeBestaetigung(res.status, code, text)
     throw new ApiError(res.status, text, code)
   }
 
@@ -375,6 +387,7 @@ export async function apiFormFetch<T = unknown>(path: string, form: FormData): P
     const res = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
       credentials: 'include',
+      headers: kontoHeader(path),
       body: form,
     })
 
@@ -383,7 +396,7 @@ export async function apiFormFetch<T = unknown>(path: string, form: FormData): P
       if (handleExpiredSession(res.status, text, path)) {
         throw new ApiError(res.status, 'Sitzung abgelaufen')
       }
-      meldeFehlendeBestaetigung(res.status, code)
+      meldeFehlendeBestaetigung(res.status, code, text)
       throw new ApiError(res.status, text, code)
     }
 

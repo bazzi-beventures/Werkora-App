@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/client'
+import { ZeilenFeld } from './ZeilenFeld'
 
 type DescPriceRow = { description: string; total_price: string }
 
@@ -45,10 +46,14 @@ export function DescPriceFieldset<T extends DescPriceRow>({
       <legend style={{ fontWeight: 600, padding: '0 8px' }}>{title}</legend>
       {rows.map((row, i) => (
         <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
-          <input className="admin-form-input" style={{ flex: 3 }} placeholder="Beschreibung" value={row.description}
-            onChange={e => update(i, { description: e.target.value })} />
-          <input className="admin-form-input" style={{ flex: 1 }} placeholder="Betrag CHF" value={row.total_price}
-            onChange={e => update(i, { total_price: e.target.value })} />
+          <ZeilenFeld titel="Beschreibung" kopf={i === 0} style={{ flex: 3 }}>
+            <input className="admin-form-input" placeholder="Beschreibung" aria-label="Beschreibung" value={row.description}
+              onChange={e => update(i, { description: e.target.value })} />
+          </ZeilenFeld>
+          <ZeilenFeld titel="Betrag CHF" kopf={i === 0} style={{ flex: 1 }}>
+            <input className="admin-form-input" placeholder="Betrag CHF" aria-label="Betrag CHF" value={row.total_price}
+              onChange={e => update(i, { total_price: e.target.value })} />
+          </ZeilenFeld>
           <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(i)} title="Entfernen">✕</button>
         </div>
       ))}

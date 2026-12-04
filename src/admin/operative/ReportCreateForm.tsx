@@ -10,6 +10,7 @@ import { QUOTE_STATUS_LABELS } from '../constants/statuses'
 import { InfoHint } from '../components/InfoHint'
 import { useBackButton } from '../../shared/backButton'
 import { MaterialCombobox, type MaterialOption } from './MaterialCombobox'
+import { ZeilenFeld } from './ZeilenFeld'
 import type { ProjectQuote } from './projectDetail/tabs'
 import { getQuoteDetail } from '../../api/admin/quotes'
 
@@ -1094,40 +1095,46 @@ export function ReportCreateForm({
                   {quoteNumberById.get(row.fromQuoteId) ?? 'Offerte'}
                 </span>
               )}
-              <input
-                className="admin-form-input quote-main"
-                style={{ flex: '3 1 200px', minWidth: 0 }}
-                placeholder="Bezeichnung"
-                aria-label={`Fixposition Bezeichnung ${i + 1}`}
-                value={row.itemName}
-                onChange={e => updateFixedRow(i, { itemName: e.target.value })}
-              />
-              <input
-                className="admin-form-input"
-                style={{ flex: '1 1 90px', minWidth: 0 }}
-                inputMode="decimal"
-                placeholder="Menge"
-                aria-label={`Fixposition Menge ${i + 1}`}
-                value={row.amount}
-                onChange={e => updateFixedRow(i, { amount: e.target.value })}
-              />
-              <input
-                className="admin-form-input"
-                style={{ flex: '1 1 80px', minWidth: 0 }}
-                placeholder="Einheit"
-                aria-label={`Fixposition Einheit ${i + 1}`}
-                value={row.unit}
-                onChange={e => updateFixedRow(i, { unit: e.target.value })}
-              />
-              <input
-                className="admin-form-input"
-                style={{ flex: '1 1 120px', minWidth: 0 }}
-                inputMode="decimal"
-                placeholder="Preis/Einheit"
-                aria-label={`Fixposition Preis ${i + 1}`}
-                value={row.unitPrice}
-                onChange={e => updateFixedRow(i, { unitPrice: e.target.value })}
-              />
+              {/* Titel auf jeder Zeile: übernommene Zeilen tragen vorne die Offerten-Marke,
+                  die Spalten stehen darum nicht bündig unter einem Kopf. */}
+              <ZeilenFeld titel="Bezeichnung" kopf className="quote-main" style={{ flex: '3 1 200px' }}>
+                <input
+                  className="admin-form-input"
+                  placeholder="Bezeichnung"
+                  aria-label={`Fixposition Bezeichnung ${i + 1}`}
+                  value={row.itemName}
+                  onChange={e => updateFixedRow(i, { itemName: e.target.value })}
+                />
+              </ZeilenFeld>
+              <ZeilenFeld titel="Menge" kopf style={{ flex: '1 1 90px' }}>
+                <input
+                  className="admin-form-input"
+                  inputMode="decimal"
+                  placeholder="Menge"
+                  aria-label={`Fixposition Menge ${i + 1}`}
+                  value={row.amount}
+                  onChange={e => updateFixedRow(i, { amount: e.target.value })}
+                />
+              </ZeilenFeld>
+              <ZeilenFeld titel="Einheit" kopf style={{ flex: '1 1 80px' }}>
+                <input
+                  className="admin-form-input"
+                  placeholder="Einheit"
+                  aria-label={`Fixposition Einheit ${i + 1}`}
+                  value={row.unit}
+                  onChange={e => updateFixedRow(i, { unit: e.target.value })}
+                />
+              </ZeilenFeld>
+              <ZeilenFeld titel="Preis/Einheit" kopf style={{ flex: '1 1 120px' }}>
+                <input
+                  className="admin-form-input"
+                  inputMode="decimal"
+                  placeholder="Preis/Einheit"
+                  aria-label={`Fixposition Preis ${i + 1}`}
+                  value={row.unitPrice}
+                  onChange={e => updateFixedRow(i, { unitPrice: e.target.value })}
+                />
+              </ZeilenFeld>
               {/* Zeilensumme (Menge × Preis) — erst sobald eine Menge erfasst ist. */}
               {parseNum(row.amount) > 0 && (
                 <span

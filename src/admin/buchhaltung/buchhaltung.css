@@ -2,13 +2,20 @@
    Eigenes Stylesheet (admin.css und kreditoren.css wachsen nicht).
    Nur Tokens, keine eigenen Farben. */
 
+/* Der Chat füllt das Fenster: die Spur wächst, die Eingabe steht unten (sticky,
+   wenn die Spur länger wird). Vorher hing die Eingabe direkt unter dem leeren
+   Hinweis mitten auf der Seite. Höhe über --app-vh, nie 100 % (CLAUDE.md);
+   172px = Topbar + Seitenkopf mit Reitern + Innenabstand unten — gemessen, wie
+   admin.css die Plantafel rechnet. Die Shell scrollt weiter selbst. */
 .bh-chat {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+  min-height: calc(var(--app-vh, 100dvh) - 172px);
 }
 
 .bh-spur {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -302,15 +309,20 @@
 
 /* ── Eingabe ────────────────────────────────────────── */
 
+/* Eingabe als Karte statt als randloser weisser Streifen. Innen rechts Luft für
+   die Hilfe-Blase (Standardecke unten rechts, 56px), damit sie «Senden» nicht
+   deckt — als Padding, damit die klebende Karte die Spur dahinter ganz verdeckt. */
 .bh-eingabe {
   position: sticky;
   bottom: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  padding: var(--s-3) 0;
+  padding: var(--s-3) 72px var(--s-3) var(--s-3);
   background: var(--surface);
-  border-top: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 
 .bh-senden .kred-upload.kompakt {
@@ -344,7 +356,7 @@
 .bh-senden {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--s-2);
 }
 
@@ -360,20 +372,33 @@
     padding: var(--s-3);
   }
 
+  /* Am Handy: 324px = Topbar + Seitenkopf (zweizeilig) mit Reitern + 72px Platz
+     der Hilfe-Blase (Padding der Shell) + Tab-Leiste. Die Blase steht damit
+     unter der Eingabe, nicht neben «Senden» — rechts braucht es keine Luft mehr. */
+  .bh-chat {
+    min-height: calc(var(--app-vh, 100dvh) - 324px - env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Und sie steht unter den Karten statt zu kleben — sonst lag sie zwischen
+     Karten und Navigationsleiste über dem neuesten Beleg. */
+  .bh-eingabe {
+    position: static;
+    padding-right: var(--s-3);
+  }
+
+  /* Eingabefeld über die ganze Breite, «+ Beleg» und «Senden» darunter. */
+  .bh-senden textarea {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .bh-senden button[type='submit'] {
+    margin-left: auto;
+  }
+
   /* Regeln am Handy: Lieferant und «zuletzt» stehen ohnehin im Satz bzw. sind Nebensache. */
   .bh-breit-nur {
     display: none;
-  }
-
-  /* Am Handy steht die Eingabe unter den Karten statt zu kleben — sonst lag sie
-     zwischen Karten und Navigationsleiste über dem neuesten Beleg. */
-  .bh-eingabe {
-    position: static;
-  }
-
-  /* Platz für die Hilfe-Blase unten rechts (56 px + Rand), sonst liegt sie auf «Senden». */
-  .bh-senden {
-    padding-right: 64px;
   }
 }
 
