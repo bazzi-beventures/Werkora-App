@@ -4,6 +4,11 @@
 // PATCH erwartet aufgelöste Zeilen. Material steht darum als Karte mit eigenem Preis
 // da (wie eine freie Position, ohne EK), und ein Katalog-Artikel wird beim Hinzufügen
 // mit Name und Verkaufspreis aufgelöst — wie in der alten Bearbeiten-Maske.
+//
+// «+ Materialposition» öffnet die Katalogsuche gleich als neue Karte (WW-128) — wie
+// «+ Katalog-Artikel» beim Erstellen. Vorher hängte der Knopf eine leere Karte an, und
+// der Katalog stand als eigenes Suchfeld darüber, das man übersah. Wer ein Material
+// ohne Katalog braucht, nimmt in der Karte «Ohne Katalog erfassen».
 
 import { useState } from 'react'
 import { MaterialCombobox } from '../../MaterialCombobox'
@@ -11,7 +16,7 @@ import type { Reorder } from '../../QuoteRowControls'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'
 import type { EditExtraRow, EditFreeRow } from '../quoteTypes'
-import { BlockKopf } from './Bausteine'
+import { BlockKopf, Marke } from './Bausteine'
 import { FreiePositionKarte, KatalogFilter, WarenKnoepfe } from './WarenTeile'
 import type { PdfEinlesen } from './WarenTeile'
 
@@ -34,6 +39,7 @@ export function WarenBlockBearbeiten({
   const [filterOffen, setFilterOffen] = useState(false)
   const [lieferant, setLieferant] = useState('')
   const [gruppe, setGruppe] = useState('')
+  const [katalogWahl, setKatalogWahl] = useState(false)
 
   // Katalog-Artikel als aufgelöste Zeile anhängen: VK (calc_vk, sonst unit_price) und
   // Name client-seitig, weil das PATCH keine art_nr kennt.
@@ -59,21 +65,36 @@ export function WarenBlockBearbeiten({
           onUpdate={p => extraProducts.update(i, p)} onRemove={() => extraProducts.remove(i)} />
       ))}
 
-      <div className="on-katalog-wahl">
-        <MaterialCombobox
-          materials={master.materials}
-          supplierMap={master.supplierMap}
-          supplierFilter={lieferant}
-          categoryFilter={gruppe}
-          value=""
-          onChange={artNr => { if (artNr) katalogArtikel(artNr) }}
-        />
-      </div>
+      {katalogWahl && (
+        <div className="on-karte" role="group" aria-label="Neue Materialposition">
+          <div className="on-karte-kopf">
+            <MaterialCombobox
+              materials={master.materials}
+              supplierMap={master.supplierMap}
+              supplierFilter={lieferant}
+              categoryFilter={gruppe}
+              value=""
+              autoFocus
+              onChange={artNr => { if (artNr) { katalogArtikel(artNr); setKatalogWahl(false) } }}
+              className="on-karte-haupt"
+            />
+            <Marke>Katalog</Marke>
+          </div>
+          <div className="on-knoepfe">
+            <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm on-knopf-leise"
+              onClick={() => { material.add({ ...LEERE_MATERIALZEILE }); setKatalogWahl(false) }}>
+              Ohne Katalog erfassen
+            </button>
+            <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm on-knopf-leise"
+              onClick={() => setKatalogWahl(false)}>Abbrechen</button>
+          </div>
+        </div>
+      )}
       <WarenKnoepfe pdf={pdf} pdfFileRef={pdfFileRef} filterOffen={filterOffen}
         filterAktiv={!!(lieferant || gruppe)} onFilter={() => setFilterOffen(o => !o)}
         vorne={<>
           <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
-            onClick={() => material.add({ ...LEERE_MATERIALZEILE })}>+ Materialposition</button>
+            onClick={() => setKatalogWahl(true)}>+ Materialposition</button>
           <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
             onClick={() => extraProducts.add({ ...LEERE_FREIE_ZEILE })}>+ Freie Position</button>
         </>} />

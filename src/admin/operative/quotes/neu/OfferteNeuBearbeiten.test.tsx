@@ -134,6 +134,42 @@ describe('Offerte neu — Bearbeiten', () => {
     expect(body.labor_items[0]).toMatchObject({ description: 'Montage', quantity: 6, unit_price: 95 })
   })
 
+  it('«+ Materialposition» öffnet gleich die Katalogsuche und löst den Artikel auf (WW-128)', async () => {
+    mockFetch.mockImplementation(async (path: string) => {
+      if (path === '/pwa/admin/quotes/7/preview') return VORSCHAU
+      if (path === '/pwa/admin/materials') {
+        return [{ art_nr: 'K-1', name: 'Kurbelgetriebe', unit: 'Stk', unit_price: 40, calc_vk: 45 }]
+      }
+      return []
+    })
+    render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)
+    const waren = await screen.findByRole('region', { name: 'Waren' })
+    // Kein loses Suchfeld mehr über den Knöpfen.
+    expect(within(waren).queryByPlaceholderText('Material wählen oder suchen…')).toBeNull()
+
+    await userEvent.click(within(waren).getByRole('button', { name: '+ Materialposition' }))
+    const karte = within(waren).getByRole('group', { name: 'Neue Materialposition' })
+    const suche = within(karte).getByPlaceholderText('Material wählen oder suchen…')
+    await waitFor(() => expect(document.activeElement).toBe(suche))
+
+    await userEvent.click(await screen.findByText(/K-1 — Kurbelgetriebe/))
+    expect(within(waren).queryByRole('group', { name: 'Neue Materialposition' })).toBeNull()
+    expect(within(waren).getByDisplayValue('Kurbelgetriebe')).toBeTruthy()
+    expect(within(waren).getByDisplayValue('45')).toBeTruthy()
+  })
+
+  it('«Ohne Katalog erfassen» hängt eine leere Materialkarte an', async () => {
+    render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)
+    const waren = await screen.findByRole('region', { name: 'Waren' })
+    expect(within(waren).getAllByText('Material')).toHaveLength(1)
+
+    await userEvent.click(within(waren).getByRole('button', { name: '+ Materialposition' }))
+    await userEvent.click(within(waren).getByRole('button', { name: 'Ohne Katalog erfassen' }))
+
+    expect(within(waren).queryByRole('group', { name: 'Neue Materialposition' })).toBeNull()
+    expect(within(waren).getAllByText('Material')).toHaveLength(2)
+  })
+
   it('ohne Beta-Häkchen bleibt die alte Maske, und es wird nichts vorgerechnet', async () => {
     flags.neu = false
     render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)

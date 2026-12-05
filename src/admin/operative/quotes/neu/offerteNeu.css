@@ -455,8 +455,3 @@
     padding-right: 16px;
   }
 }
-
-/* Bearbeiten: Katalog-Artikel als aufgelöste Zeile anhängen (WarenBlockBearbeiten). */
-.on-katalog-wahl {
-  display: flex;
-}

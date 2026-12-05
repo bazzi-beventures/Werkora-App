@@ -31,6 +31,9 @@ interface Props {
   value: string            // gewählte art_nr
   onChange: (artNr: string) => void
   className?: string       // optionale Zusatzklasse am Wurzel-Element (z.B. quote-main)
+  /** Beim Erscheinen fokussieren und die Liste öffnen — für eine Auswahl, die ein Knopf
+   *  eben erst aufgemacht hat (WW-128: «+ Materialposition» beim Bearbeiten). */
+  autoFocus?: boolean
 }
 
 const MAX_VISIBLE = 80
@@ -45,7 +48,7 @@ function labelOf(m: MaterialOption): string {
   return `${m.art_nr} — ${m.name} (${fmtCHF(m.calc_vk ?? m.unit_price ?? 0)}/${m.unit ?? ''})`
 }
 
-export function MaterialCombobox({ materials, supplierMap, supplierFilter, categoryFilter, value, onChange, className }: Props) {
+export function MaterialCombobox({ materials, supplierMap, supplierFilter, categoryFilter, value, onChange, className, autoFocus }: Props) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
@@ -56,6 +59,9 @@ export function MaterialCombobox({ materials, supplierMap, supplierFilter, categ
 
   const selected = useMemo(() => materials.find(m => m.art_nr === value) ?? null, [materials, value])
   const selectedLabel = selected ? labelOf(selected) : ''
+
+  // focus() löst onFocus aus, das die Liste öffnet — nur einmal beim Erscheinen.
+  useEffect(() => { if (autoFocus) inputRef.current?.focus() }, [autoFocus])
 
   // Eingabefeld zeigt die Auswahl, solange der Nutzer nicht aktiv tippt.
   useEffect(() => { setQuery(selectedLabel) }, [selectedLabel])
