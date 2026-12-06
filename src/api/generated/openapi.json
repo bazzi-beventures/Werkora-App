@@ -7590,7 +7590,15 @@
             "type": "array"
           },
           "marge": {
-            "$ref": "#/components/schemas/VorschauMarge"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VorschauMarge"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nur für Manager und Manager light (ROHERTRAG_ROLES); sonst null."
           },
           "endziffern_aufrundung": {
             "type": "boolean",

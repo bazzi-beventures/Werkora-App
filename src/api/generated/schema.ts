@@ -6249,7 +6249,8 @@ export interface components {
             fixpreis: components["schemas"]["VorschauFixpreis"] | null;
             projekt_rabatt: components["schemas"]["VorschauProjektRabatt"];
             katalog_preise: components["schemas"]["VorschauKatalogPreis"][];
-            marge: components["schemas"]["VorschauMarge"];
+            /** @description Nur für Manager und Manager light (ROHERTRAG_ROLES); sonst null. */
+            marge: components["schemas"]["VorschauMarge"] | null;
             /** @description Beim Speichern wird das Total auf die Endziffern aufgerundet; der Betrag hängt an der Offertennummer und steht erst dann fest. */
             endziffern_aufrundung: boolean;
         };

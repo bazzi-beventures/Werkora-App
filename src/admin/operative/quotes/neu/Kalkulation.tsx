@@ -115,7 +115,8 @@ export function KalkulationsBlock({ vorschau, rechnet, fehler, rabatte, skonto, 
         {skonto.fehler && <p role="alert" className="on-hinweis on-hinweis-warn">{skonto.fehler}</p>}
       </div>
 
-      {v && (
+      {/* «Nur intern» liefert der Server nur an Manager und Manager light (ROHERTRAG_ROLES). */}
+      {v?.marge && (
         <div className="on-intern">
           <span className="on-intern-titel">Nur intern</span>
           {v.marge.prozent == null ? (
@@ -142,7 +143,7 @@ export function Summenleiste({ vorschau, rechnet, onZurKalkulation }: {
   rechnet: boolean
   onZurKalkulation: () => void
 }) {
-  const marge = vorschau?.marge.prozent
+  const marge = vorschau?.marge?.prozent
   return (
     <div className="on-leiste">
       <button type="button" className="on-leiste-total" onClick={onZurKalkulation} aria-label="Zur Kalkulation">

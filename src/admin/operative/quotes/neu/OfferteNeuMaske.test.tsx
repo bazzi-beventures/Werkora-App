@@ -72,6 +72,20 @@ describe('Offerte neu — Maske', () => {
     expect(screen.getByText('Rohertrag Waren 22 %')).toBeTruthy()
   })
 
+  it('blendet «Nur intern» aus, wenn der Server keinen Rohertrag liefert (Büro-Rolle)', async () => {
+    mockFetch.mockImplementation(async (path: string) => {
+      if (path === '/pwa/admin/quotes/preview') return { ...VORSCHAU, marge: null }
+      if (path === '/pwa/admin/quote-skonto-defaults') return { pct: null, days: null }
+      if (path === '/pwa/admin/quote-standard-notes') return { notes: '' }
+      return []
+    })
+    render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} lockedProjectName="Projekt A" lockedProjectId="p-1" />)
+    expect((await screen.findAllByText(/4.604\.95/)).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Nur intern')).toBeNull()
+    expect(screen.queryByText(/Rohertrag Waren/)).toBeNull()
+    expect(screen.queryByText('Waren EK')).toBeNull()
+  })
+
   it('legt den Rabatt des Projekts sichtbar ins Feld und speichert ihn ausdrücklich', async () => {
     const user = userEvent.setup()
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} lockedProjectName="Projekt A" lockedProjectId="p-1" />)
