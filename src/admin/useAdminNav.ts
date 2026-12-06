@@ -28,6 +28,7 @@ export type AdminScreen =
   | 'suppliers'
   | 'supplier-wiki'
   | 'roadmap'
+  | 'news'
   | 'staff-roles'
   | 'materials'
   | 'pricing-rules'

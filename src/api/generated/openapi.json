@@ -2199,6 +2199,38 @@
         }
       }
     },
+    "/pwa/news": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsUebersicht"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/news/gelesen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsGelesen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/projects/{project_id}/reports": {
       "get": {
         "responses": {
@@ -6897,6 +6929,118 @@
           "hinweis_kunde"
         ],
         "description": "Anfrage ohne Termin, die das Büro anrufen muss."
+      },
+      "NewsAusgabe": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "freigegeben_am": {
+            "type": "string",
+            "description": "ISO-Datum der Freigabe."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "outro": {
+            "type": "string"
+          },
+          "ungelesen": {
+            "type": "boolean"
+          },
+          "bereiche": {
+            "items": {
+              "$ref": "#/components/schemas/NewsBereich"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "freigegeben_am",
+          "subject",
+          "intro",
+          "outro",
+          "ungelesen",
+          "bereiche"
+        ]
+      },
+      "NewsBereich": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NewsItem"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "NewsGelesen": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ]
+      },
+      "NewsItem": {
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "description": "Ziel von «Zeig mir das»: Admin-Screen oder `pwa:<screen>`; leer = kein Knopf."
+          },
+          "aktiv": {
+            "type": "boolean",
+            "description": "False = Modul beim Betrieb nicht aktiv (nur mit `alle=1`)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "link",
+          "aktiv"
+        ]
+      },
+      "NewsUebersicht": {
+        "properties": {
+          "ungelesen": {
+            "type": "integer",
+            "description": "Anzahl ungelesener Ausgaben."
+          },
+          "ausgaben": {
+            "items": {
+              "$ref": "#/components/schemas/NewsAusgabe"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ungelesen",
+          "ausgaben"
+        ]
       },
       "OffeneAnzahlung": {
         "properties": {

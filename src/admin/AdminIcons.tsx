@@ -121,3 +121,8 @@ export function IconPercent() {
   // Werkora Bonus: die Zusatzmarge aus der Endziffern-Aufrundung.
   return <svg viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M15.7 4.3a1 1 0 0 1 0 1.4l-10 10a1 1 0 1 1-1.4-1.4l10-10a1 1 0 0 1 1.4 0zM6.5 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1.8a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4zM13.5 12a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1.8a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4z" clipRule="evenodd"/></svg>
 }
+
+export function IconNews() {
+  // Werkora News: Zeitung — was neu ist, nicht der Versand (dafür IconMail).
+  return <svg viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v11a1 1 0 0 0 2 0V7a1 1 0 0 1 1 1v7a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2V4zm3 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H6zm0 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H6zm0 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1H6z" clipRule="evenodd"/></svg>
+}

@@ -33,6 +33,7 @@ export const SCREEN_TITLES: Record<AdminScreen, string> = {
   'suppliers': 'Lieferanten',
   'supplier-wiki': 'Lieferanten-Wiki',
   'roadmap': 'Wünsche & Roadmap',
+  'news': 'Werkora News',
   'staff-roles': 'Mitarbeiter · Skill-Matrix',
   'materials': 'Material / Lager',
   'pricing-rules': 'Preisregeln',

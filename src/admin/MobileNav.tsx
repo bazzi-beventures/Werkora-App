@@ -8,7 +8,7 @@ import {
   IconDashboard, IconFolder, IconClock, IconCash,
   IconUsers, IconAddressBook, IconReceipt, IconCalendar,
   IconDocument, IconBox, IconTag, IconChart, IconKey, IconLogout, IconSettings,
-  IconAftersales, IconTasks, IconBulb, IconHail, IconMail, IconChat,
+  IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -33,6 +33,8 @@ interface Props {
     tasks?: number
     /** Wünsche & Roadmap: ungelesene Nachrichten plus offene Rückfragen. */
     wishes?: number
+    /** Werkora News: ungelesene Ausgaben. */
+    news?: number
     /** Lieferschein-Eingang: offene, noch keinem Projekt zugeordnete Lieferscheine. */
     deliveryNotes?: number
     /** Eingang: weitergeleitete Mails mit offenen Vorschlägen. */
@@ -323,6 +325,12 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     {(badges?.wishes ?? 0) > 0 && (
                       <span className="admin-mobile-drawer-item-badge">{badges!.wishes}</span>
                     )}
+                  </button>
+                )}
+                {has('newsletter') && (
+                  <button className={`admin-mobile-drawer-item${screen === 'news' ? ' active' : ''}`} onClick={() => navigate('news')}>
+                    <IconNews /><span>Werkora News</span>
+                    {(badges?.news ?? 0) > 0 && <span className="admin-mobile-drawer-item-badge">{badges!.news}</span>}
                   </button>
                 )}
                 {isManagement && has('document_backup') && (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { logout } from '../api/auth'
 import { Theme, loadTheme, applyTheme, toggleTheme } from '../theme'
 import { PushState, getPushState, enablePush, disablePush } from '../api/push'
+import { useNewsUngelesen } from '../shared/news/useNews'
 
 interface Props {
   displayName: string
@@ -14,6 +15,8 @@ interface Props {
   /** «Wünsche & Roadmap» — nur gesetzt, wenn das Modul für dieses Konto da ist
    *  (docs/specs/feature-anfragen.md §5.4). */
   onOpenRoadmap?: () => void
+  /** «Werkora News» — nur mit Modul `newsletter` (docs/specs/werkora-news.md §7). */
+  onOpenNews?: () => void
 }
 
 // Anzeigenamen der sechs Rollen (agents/routers/admin_users.py ALL_ROLES,
@@ -47,9 +50,10 @@ function pushLabel(state: PushState | 'loading', busy: boolean): string {
 }
 
 export default function ProfileScreen({
-  displayName, email, role, tenantName, logoUrl, onBack, onLoggedOut, onOpenRoadmap,
+  displayName, email, role, tenantName, logoUrl, onBack, onLoggedOut, onOpenRoadmap, onOpenNews,
 }: Props) {
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
+  const newsUngelesen = useNewsUngelesen(!!onOpenNews)
   const [pushState, setPushState] = useState<PushState | 'loading'>('loading')
   const [pushBusy, setPushBusy] = useState(false)
 
@@ -169,6 +173,21 @@ export default function ProfileScreen({
             <div className="menu-text">
               <div className="menu-sub">Was ist geplant, was wünscht ihr?</div>
               <div className="menu-label">Wünsche &amp; Roadmap</div>
+            </div>
+          </div>
+        )}
+
+        {/* Werkora News (docs/specs/werkora-news.md §7) */}
+        {onOpenNews && (
+          <div className="menu-item" onClick={onOpenNews}>
+            <div className="menu-icon menu-icon-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8">
+                <path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5zM17 9h3v9a2 2 0 0 1-4 0M8 9h5M8 13h5M8 17h3"/>
+              </svg>
+            </div>
+            <div className="menu-text">
+              <div className="menu-sub">{newsUngelesen > 0 ? `${newsUngelesen} neue Ausgabe${newsUngelesen > 1 ? 'n' : ''}` : 'Was ist neu in Werkora?'}</div>
+              <div className="menu-label">Werkora News</div>
             </div>
           </div>
         )}

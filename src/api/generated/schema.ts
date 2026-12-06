@@ -4481,6 +4481,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NewsUebersicht"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/news/gelesen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NewsGelesen"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/projects/{project_id}/reports": {
         parameters: {
             query?: never;
@@ -6115,6 +6185,36 @@ export interface components {
             status: "offen" | "gewaehlt" | "keiner_passt" | "abgelaufen" | "zurueckgezogen";
             titel: string;
             hinweis_kunde: string;
+        };
+        NewsAusgabe: {
+            key: string;
+            /** @description ISO-Datum der Freigabe. */
+            freigegeben_am: string;
+            subject: string;
+            intro: string;
+            outro: string;
+            ungelesen: boolean;
+            bereiche: components["schemas"]["NewsBereich"][];
+        };
+        NewsBereich: {
+            name: string;
+            items: components["schemas"]["NewsItem"][];
+        };
+        NewsGelesen: {
+            ok: boolean;
+        };
+        NewsItem: {
+            title: string;
+            text: string;
+            /** @description Ziel von «Zeig mir das»: Admin-Screen oder `pwa:<screen>`; leer = kein Knopf. */
+            link: string;
+            /** @description False = Modul beim Betrieb nicht aktiv (nur mit `alle=1`). */
+            aktiv: boolean;
+        };
+        NewsUebersicht: {
+            /** @description Anzahl ungelesener Ausgaben. */
+            ungelesen: number;
+            ausgaben: components["schemas"]["NewsAusgabe"][];
         };
         /** @description Eine Anzahlungsrechnung, die eine neue Rechnung abziehen kann (WW-47). */
         OffeneAnzahlung: {

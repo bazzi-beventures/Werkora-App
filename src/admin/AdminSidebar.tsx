@@ -6,7 +6,7 @@ import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconUsers, IconCalendar, IconClock, IconDocument, IconBox,
   IconFolder, IconReceipt, IconCash, IconTag, IconKey, IconChart,
-  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconHail, IconMail, IconChat,
+  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -32,6 +32,8 @@ interface Props {
     tasks?: number
     /** Wünsche & Roadmap: ungelesene Nachrichten plus offene Rückfragen. */
     wishes?: number
+    /** Werkora News: ungelesene Ausgaben. */
+    news?: number
     /** Lieferschein-Eingang: offene, noch keinem Projekt zugeordnete Lieferscheine. */
     deliveryNotes?: number
     /** Eingang: weitergeleitete Mails mit offenen Vorschlägen. */
@@ -198,6 +200,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         <NavItem label="Benutzerverwaltung" target="users" current={screen} onNav={onNav} icon={<IconKey />} />
         {has('feature_requests') && (
           <NavItem label="Wünsche & Roadmap" target="roadmap" current={screen} onNav={onNav} icon={<IconBulb />} badge={badges?.wishes} />
+        )}
+        {has('newsletter') && (
+          <NavItem label="Werkora News" target="news" current={screen} onNav={onNav} icon={<IconNews />} badge={badges?.news} />
         )}
         {isManagement && has('document_backup') && (
           <NavItem label="Datensicherung" target="document-backup" current={screen} onNav={onNav} icon={<IconDocument />} />

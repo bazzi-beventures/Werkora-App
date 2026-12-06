@@ -67,6 +67,7 @@ export const HELP_TARGETS: readonly HelpTarget[] = [
   { app: 'admin', screen: 'kpis', module: 'kpis', kpiOnly: true },
   { app: 'admin', screen: 'users' },
   { app: 'admin', screen: 'roadmap', module: 'feature_requests' },
+  { app: 'admin', screen: 'news', module: 'newsletter' },
   { app: 'admin', screen: 'document-backup', module: 'document_backup', managementOnly: true },
   { app: 'admin', screen: 'profile' },
   { app: 'pwa', screen: 'home' },
@@ -77,6 +78,7 @@ export const HELP_TARGETS: readonly HelpTarget[] = [
   { app: 'pwa', screen: 'projektEntwurf', noLight: true },
   { app: 'pwa', screen: 'profile' },
   { app: 'pwa', screen: 'roadmap', module: 'feature_requests', noLight: true },
+  { app: 'pwa', screen: 'news', module: 'newsletter' },
   { app: 'pwa', screen: 'lieferschein', module: 'lieferschein_erfassung' },
 ]
 

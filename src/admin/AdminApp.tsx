@@ -36,6 +36,7 @@ import SettingsScreen from './configuration/SettingsScreen'
 import KpiScreen from './kpis/KpiScreen'
 import HelpBubble from '../shared/HelpBubble'
 import { useWishAttention } from '../shared/useMyWishes'
+import { useNewsUngelesen } from '../shared/news/useNews'
 import { SCREEN_TITLES, screenTitel } from './screenTitles'
 import EasterEggs from './eastereggs/EasterEggs'
 import { trackNav } from '../shared/breadcrumbs'
@@ -68,6 +69,7 @@ const KreditorenScreen = lazy(() => import('./einkauf/KreditorenScreen'))
 const BuchhaltungScreen = lazy(() => import('./buchhaltung/BuchhaltungScreen'))
 const AssistentScreen = lazy(() => import('./assistent/AssistentScreen'))
 const RoadmapSeite = lazy(() => import('./RoadmapSeite'))
+const NewsSeite = lazy(() => import('./NewsSeite'))
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -226,6 +228,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
   // ungelesene Nachrichten plus offene Rückfragen (feature-anfragen.md §7.1a).
   // Geladen von der Hilfe-Blase bzw. der Roadmap, hier nur abgelesen.
   const wishAttention = useWishAttention()
+  const newsUngelesen = useNewsUngelesen(hasModule(user, 'newsletter'))
 
   const badges = {
     corrections: dashboard?.pending_corrections ?? 0,
@@ -234,6 +237,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
     drafts: dashboard?.pending_drafts ?? 0,
     tasks: dashboard?.my_open_tasks ?? 0,
     wishes: hasModule(user, 'feature_requests') ? wishAttention : 0,
+    news: newsUngelesen,
     deliveryNotes: dashboard?.pending_delivery_notes ?? 0,
     mailEingang: dashboard?.pending_mail_eingang ?? 0,
     kreditoren: kreditorenZaehler?.badge ?? 0,
@@ -433,6 +437,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'roadmap':      return guard('feature_requests', (
         <RoadmapSeite userId={user.authorized_user_id} role={user.role} compact={isMobile} />
       ))
+      case 'news':         return guard('newsletter', <NewsSeite onNav={s => sprung('link')(s)} />)
       case 'materials':    return (
         <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} />
       )

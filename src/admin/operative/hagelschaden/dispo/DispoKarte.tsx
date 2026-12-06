@@ -7,7 +7,7 @@
 // Karte zeigt Reihenfolge und Gegend, keine Strassenroute.
 
 import { useEffect, useRef, useState } from 'react'
-import * as maplibregl from 'maplibre-gl'
+import { maplibregl } from '../../maplibre'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { DispoPlan, DispoTour } from '../../../../api/admin/hagelschadenDispo'

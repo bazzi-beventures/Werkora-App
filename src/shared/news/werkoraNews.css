@@ -1,0 +1,80 @@
+/* ── Werkora News (docs/specs/werkora-news.md §7) ───────────────────────────
+   Läuft in BEIDEN Apps wie wishes.css: Mitarbeiter-PWA (index.css: --accent) und
+   Admin (tokens.css: --primary); die Akzentfarbe wählt `.is-admin`. */
+
+.news-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text, #111);
+  font-size: 14px;
+  max-width: 760px;
+}
+
+.news-schalter { display: flex; align-items: center; gap: 8px; color: var(--muted, #6b7280); font-size: 13px; }
+.news-leer { color: var(--muted, #6b7280); padding: 12px 0; }
+
+.news-ausgabe {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.news-kopf {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.news-datum { color: var(--muted, #6b7280); font-size: 12px; white-space: nowrap; }
+.news-betreff { flex: 1; font-weight: 600; }
+.news-neu {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent, #9A6716);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.news-root.is-admin .news-neu { background: var(--primary, #3081AB); }
+
+.news-inhalt { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.news-intro { margin: 0; color: var(--muted, #6b7280); }
+
+.news-bereich { display: flex; flex-direction: column; gap: 8px; }
+.news-bereich-name {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent, #9A6716);
+}
+.news-root.is-admin .news-bereich-name { color: var(--primary, #3081AB); }
+
+.news-item { border-left: 3px solid var(--border, #e5e7eb); padding: 2px 0 2px 10px; }
+.news-item.is-inaktiv { opacity: 0.55; }
+.news-item-titel { font-weight: 600; }
+.news-item-text { margin: 2px 0 0; line-height: 1.45; }
+.news-hinweis { margin-top: 4px; font-size: 12px; color: var(--muted, #6b7280); }
+
+.news-link {
+  margin-top: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent, #9A6716);
+  cursor: pointer;
+}
+.news-root.is-admin .news-link { color: var(--primary, #3081AB); }

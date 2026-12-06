@@ -15,6 +15,7 @@ import ChatScreen from './chat/ChatScreen'
 import ArbeitsZeitScreen from './screens/ArbeitsZeitScreen'
 import ProfileScreen from './screens/ProfileScreen'
 import RoadmapScreen from './screens/RoadmapScreen'
+import NewsScreen from './screens/NewsScreen'
 import BerichtScreen, { BerichtType } from './screens/BerichtScreen'
 import ProjekteScreen from './screens/ProjekteScreen'
 import OffertenScreen from './screens/OffertenScreen'
@@ -62,7 +63,7 @@ declare global {
   }
 }
 
-type Screen = 'loading' | 'login' | 'pin' | 'consent' | 'home' | 'rapport' | 'rapportOffline' | 'arbeitszeit' | 'profile' | 'bericht' | 'projekte' | 'offerten' | 'projektEntwurf' | 'admin' | 'absenzen' | 'inventur' | 'roadmap' | 'ferienantraege' | 'lieferschein'
+type Screen = 'loading' | 'login' | 'pin' | 'consent' | 'home' | 'rapport' | 'rapportOffline' | 'arbeitszeit' | 'profile' | 'bericht' | 'projekte' | 'offerten' | 'projektEntwurf' | 'admin' | 'absenzen' | 'inventur' | 'roadmap' | 'news' | 'ferienantraege' | 'lieferschein'
 
 // Die Wahl der Schrift auf der Akzentfläche wohnt jetzt in brand/palette.ts,
 // zusammen mit der übrigen Farbableitung. Der Re-Export hält die Funktion an
@@ -785,6 +786,7 @@ export default function App() {
             ? () => go('roadmap')
             : undefined
         }
+        onOpenNews={hasModule(user, 'newsletter') ? () => go('news') : undefined}
       />
     )
   } else if (screen === 'roadmap' && user) {
@@ -798,6 +800,10 @@ export default function App() {
         onBack={() => go('home')}
       />
     )
+  } else if (screen === 'news' && user) {
+    // Werkora News (docs/specs/werkora-news.md §7): Modul `newsletter` wie am Server.
+    if (!hasModule(user, 'newsletter')) { resetTo('home'); return null }
+    inner = <NewsScreen logoUrl={effectiveLogo} onBack={() => go('profile')} onZiel={go} />
   } else if (screen === 'rapport' && user) {
     if (user.role === 'user_light') { resetTo('home'); return null }
     if (!user.enabled_modules?.includes('ai')) { resetTo('home'); return null }

@@ -14,7 +14,7 @@
 // Spec: docs/specs/einsatzplanung-auftragskarte.md §7
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import * as maplibregl from 'maplibre-gl'
+import { maplibregl } from './maplibre'
 import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
