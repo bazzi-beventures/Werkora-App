@@ -12,7 +12,7 @@ import {
   getQuoteDetail, markQuoteSentByPost, sendQuoteRejection, setQuoteStatus,
 } from '../../../api/admin/quotes'
 import { getMe } from '../../../api/auth'
-import { getFeature, isFeatureEnabled } from '../../../api/modules'
+import { getFeature } from '../../../api/modules'
 import { QUOTE_STATUS_LABELS } from '../../constants/statuses'
 import { fmtCHF, todayISO } from '../../utils/format'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -44,17 +44,18 @@ export function useQuoteActions({ reload, showToast }: Options) {
   // nachtragbar — erfasst wird der Versand oft erst Tage später.
   const [postalQuote, setPostalQuote] = useState<Quote | null>(null)
   const [postalDate, setPostalDate] = useState('')
-  // Feature-Flags: «Dankeschön senden» (offerte_dank_mail), «Absage senden»
-  // (offerte_absage_mail) und die Kennzeichnung «Kein Feedback»
-  // (offerte_kein_feedback_meldung; 0 = aus).
+  // «Dankeschön senden» und «Absage senden» gibt es bei jedem Betrieb — die Flags
+  // offerte_dank_mail/offerte_absage_mail schalten nur noch den Auto-Versand
+  // (docs/specs/workflow-bereinigung.md §5.5). Die Kennzeichnung «Kein Feedback»
+  // hängt weiter an offerte_kein_feedback_meldung (0 = aus).
   const [flags, setFlags] = useState<QuoteListFlags>({ dankEnabled: false, absageEnabled: false, feedbackWaitHours: 0 })
 
   useEffect(() => {
     getMe().then(me => {
       const fb = getFeature<{ enabled?: boolean; stunden?: number }>(me, 'offerte_kein_feedback_meldung')
       setFlags({
-        dankEnabled: isFeatureEnabled(me, 'offerte_dank_mail'),
-        absageEnabled: isFeatureEnabled(me, 'offerte_absage_mail'),
+        dankEnabled: true,
+        absageEnabled: true,
         feedbackWaitHours: fb?.enabled ? quoteWaitHours(fb) : 0,
       })
     }).catch(() => {})

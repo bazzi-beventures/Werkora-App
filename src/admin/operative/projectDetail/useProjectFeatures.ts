@@ -18,9 +18,10 @@ export interface ProjectFeatures {
   scheduling: boolean
   /** Feature «geruestfach» — Gerüstfächer nur bei Mandanten mit Gerüstbau. */
   geruestfach: boolean
-  /** Feature «offerte_dank_mail» — „Dankeschön senden" bei angenommenen Offerten. */
+  /** „Dankeschön senden" bei angenommenen Offerten — immer an; das Feature
+   *  «offerte_dank_mail» schaltet nur den Auto-Versand (workflow-bereinigung §5.5). */
   dankMail: boolean
-  /** Feature «offerte_absage_mail» — „Absage senden" bei abgelehnten Offerten. */
+  /** „Absage senden" bei abgelehnten Offerten — immer an, wie «dankMail». */
   absageMail: boolean
   /** Feature «teilrapport» — Teilrapport-Checkbox und Bündeln-Knopf im Rapport-Reiter. */
   teilrapport: boolean
@@ -130,8 +131,8 @@ export function useProjectFeatures(): ProjectFeatures {
       setFeatures({
         scheduling: hasModule(me, 'scheduling'),
         geruestfach: isFeatureEnabled(me, 'geruestfach'),
-        dankMail: isFeatureEnabled(me, 'offerte_dank_mail'),
-        absageMail: isFeatureEnabled(me, 'offerte_absage_mail'),
+        dankMail: true,
+        absageMail: true,
         teilrapport: isFeatureEnabled(me, 'teilrapport'),
         beschaffungSteps: isFeatureEnabled(me, 'beschaffungsstatus')
           ? enabledBeschaffungSteps(getFeature(me, 'beschaffungsstatus'))

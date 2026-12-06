@@ -77,8 +77,8 @@ export function QuotePdfTextSettings({ stdNotes, disc, discR, skontoText, richto
   )
 }
 
-// Danke-/Absage-Text: immer pflegbar (kein Feature-Flag am Editor, damit man die
-// Texte vor dem Aktivieren der Mail-Features vorbereiten kann).
+// Danke-/Absage-Text: immer pflegbar — die Knöpfe «Dankeschön senden» und «Absage
+// senden» gibt es bei jedem Betrieb (workflow-bereinigung §5.5).
 export function QuoteMailTextSettings({ thankyou, rejection, orderConfirmation }: {
   thankyou: UseTenantTextResult
   rejection: UseTenantTextResult
@@ -91,8 +91,8 @@ export function QuoteMailTextSettings({ thankyou, rejection, orderConfirmation }
         subtitle={
           <>
             Inhalt der Dankesmail, die dem Kunden nach Annahme einer Offerte zugeht —
-            sobald das Feature „Danke-Mail bei Offerten-Annahme" aktiv ist (unter
-            Konfiguration). Platzhalter <code>{'{kunde}'}</code>, <code>{'{offerte}'}</code>{' '}
+            per Knopf „Dankeschön senden" oder automatisch, wenn das so eingestellt ist
+            (unter Konfiguration). Platzhalter <code>{'{kunde}'}</code>, <code>{'{offerte}'}</code>{' '}
             und <code>{'{projekt}'}</code> werden beim Versand aus der Offerte gefüllt.
             Anrede und Grussformel gehören in den Text.
           </>
@@ -110,8 +110,8 @@ export function QuoteMailTextSettings({ thankyou, rejection, orderConfirmation }
         subtitle={
           <>
             Inhalt der Mail, die dem Kunden nach der Ablehnung einer Offerte zugeht —
-            sobald das Feature „Absage-Mail bei Offerten-Ablehnung" aktiv ist (unter
-            Konfiguration). Platzhalter <code>{'{kunde}'}</code>, <code>{'{offerte}'}</code>{' '}
+            per Knopf „Absage senden" oder automatisch, wenn das so eingestellt ist
+            (unter Konfiguration). Platzhalter <code>{'{kunde}'}</code>, <code>{'{offerte}'}</code>{' '}
             und <code>{'{projekt}'}</code> werden beim Versand aus der Offerte gefüllt.
             Anrede und Grussformel gehören in den Text.
           </>
