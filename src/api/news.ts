@@ -10,8 +10,8 @@ export type NewsAusgabe = Antwort<'NewsAusgabe'>
 export type NewsBereich = Antwort<'NewsBereich'>
 export type NewsItem = Antwort<'NewsItem'>
 
-export function getNews(alle = false): Promise<NewsUebersicht> {
-  return apiFetch<NewsUebersicht>(`/pwa/news?alle=${alle ? 1 : 0}`)
+export function getNews(): Promise<NewsUebersicht> {
+  return apiFetch<NewsUebersicht>('/pwa/news')
 }
 
 export function markNewsGelesen(): Promise<Antwort<'NewsGelesen'>> {

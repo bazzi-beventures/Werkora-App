@@ -6208,8 +6208,6 @@ export interface components {
             text: string;
             /** @description Ziel von «Zeig mir das»: Admin-Screen oder `pwa:<screen>`; leer = kein Knopf. */
             link: string;
-            /** @description False = Modul beim Betrieb nicht aktiv (nur mit `alle=1`). */
-            aktiv: boolean;
         };
         NewsUebersicht: {
             /** @description Anzahl ungelesener Ausgaben. */

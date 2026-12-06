@@ -7009,18 +7009,13 @@
           "link": {
             "type": "string",
             "description": "Ziel von «Zeig mir das»: Admin-Screen oder `pwa:<screen>`; leer = kein Knopf."
-          },
-          "aktiv": {
-            "type": "boolean",
-            "description": "False = Modul beim Betrieb nicht aktiv (nur mit `alle=1`)."
           }
         },
         "type": "object",
         "required": [
           "title",
           "text",
-          "link",
-          "aktiv"
+          "link"
         ]
       },
       "NewsUebersicht": {

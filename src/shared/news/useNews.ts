@@ -15,15 +15,15 @@ export const NEWS_ZAEHLER_KEY = ['news', 'zaehler'] as const
 export function useNewsUngelesen(aktiv: boolean): number {
   const { data } = useQuery({
     queryKey: NEWS_ZAEHLER_KEY,
-    queryFn: async () => (await getNews(false)).ungelesen,
+    queryFn: async () => (await getNews()).ungelesen,
     enabled: aktiv,
     staleTime: 10 * 60_000,
   }, queryClient)
   return aktiv ? data ?? 0 : 0
 }
 
-export function useNewsSeite(alle: boolean) {
-  return useQuery({ queryKey: ['news', 'seite', alle], queryFn: () => getNews(alle) }, queryClient)
+export function useNewsSeite() {
+  return useQuery({ queryKey: ['news', 'seite'], queryFn: () => getNews() }, queryClient)
 }
 
 /** Quittiert die geöffnete Seite. Ein Fehler bleibt still: der Punkt kommt dann eben wieder. */

@@ -11,7 +11,6 @@ export default function NewsSeite({ onNav }: { onNav: (screen: AdminScreen) => v
       <div className="admin-page-header">
         <div>
           <div className="admin-page-title">Werkora News</div>
-          <div className="admin-page-subtitle">Was in Werkora neu ist — nur das, was euch betrifft.</div>
         </div>
       </div>
       <WerkoraNews app="admin" adminScreens={ADMIN_SCREENS} onZiel={z => onNav(z.screen as AdminScreen)} />
