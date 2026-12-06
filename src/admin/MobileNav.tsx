@@ -8,7 +8,7 @@ import {
   IconDashboard, IconFolder, IconClock, IconCash,
   IconUsers, IconAddressBook, IconReceipt, IconCalendar,
   IconDocument, IconBox, IconTag, IconChart, IconKey, IconLogout, IconSettings,
-  IconAftersales, IconTasks, IconBulb, IconHail, IconMail,
+  IconAftersales, IconTasks, IconBulb, IconHail, IconMail, IconChat,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -182,6 +182,11 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     {(badges?.mailEingang ?? 0) > 0 && (
                       <span className="admin-mobile-drawer-item-badge">{badges!.mailEingang}</span>
                     )}
+                  </button>
+                )}
+                {has('buero_assistent') && (
+                  <button className={`admin-mobile-drawer-item${screen === 'assistent' ? ' active' : ''}`} onClick={() => navigate('assistent')}>
+                    <IconChat /><span>Assistent <BetaBadge /></span>
                   </button>
                 )}
                 {showTaskBoard && (

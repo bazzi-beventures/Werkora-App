@@ -6,6 +6,7 @@ import type {
 import { useToast, ToastHost } from '../../../admin/components/useToast'
 import { BetaBadge } from '../../../shared/BetaBadge'
 import { matchesWorkflowSearch } from './workflowSearch'
+import { fehlendesModul, gruppiereWorkflows } from './workflowGruppen'
 
 // ─── Workflows-Tab: konfigurierbare Feature-Flags pro Tenant ─────────────────
 //
@@ -96,13 +97,9 @@ export function WorkflowsTab({ tenantId }: { tenantId: string }) {
   // Antwort wie die Registry (Spec §6.5) — 0, solange niemand markiert ist.
   const betaTesterCount = data.beta_tester_count ?? 0
 
-  // gruppiere Einträge nach category in der Reihenfolge data.categories
-  const byCategory = new Map<string, FeatureRegistryEntry[]>()
-  for (const cat of data.categories) byCategory.set(cat, [])
-  for (const entry of data.registry) {
-    if (!byCategory.has(entry.category)) byCategory.set(entry.category, [])
-    byCategory.get(entry.category)!.push(entry)
-  }
+  // Betriebsregeln nach Kategorie, Einstellungen und Betreiber-Schalter am Ende
+  // (docs/specs/workflow-bereinigung.md §7).
+  const gruppen = gruppiereWorkflows(data.registry, data.categories)
 
   // Die Suche blendet nur aus — Entwürfe, offene Zeilen und «x von y aktiv»
   // beziehen sich weiter auf die ganze Kategorie, sonst änderte das Tippen
@@ -144,8 +141,7 @@ export function WorkflowsTab({ tenantId }: { tenantId: string }) {
         </div>
       )}
 
-      {Array.from(byCategory.entries()).map(([cat, entries]) => {
-        if (entries.length === 0) return null
+      {gruppen.map(([cat, entries]) => {
         const visible = searching ? entries.filter(e => matchesWorkflowSearch(e, query)) : entries
         if (visible.length === 0) return null
         // "x von y aktiv" zählt nur Einträge mit Aktiv-Schalter — reine
@@ -176,6 +172,7 @@ export function WorkflowsTab({ tenantId }: { tenantId: string }) {
                 const enabled = !!current.enabled
                 const dirty = isDirty(entry.key)
                 const isOpen = openKeys.has(entry.key)
+                const modulAus = fehlendesModul(entry, data.enabled_modules)
                 return (
                   <div
                     key={entry.key}
@@ -215,6 +212,11 @@ export function WorkflowsTab({ tenantId }: { tenantId: string }) {
                         </span>
                         {entry.stage === 'beta' && <> <BetaBadge /></>}
                       </span>
+                      {modulAus && (
+                        <span style={{ fontSize: 11, color: 'var(--muted)', flexShrink: 0 }}>
+                          wirkungslos — Modul {modulAus} ist aus
+                        </span>
+                      )}
                       {dirty && (
                         <span style={{ fontSize: 11, color: 'var(--warning, #d97706)', flexShrink: 0 }}>
                           ungespeichert

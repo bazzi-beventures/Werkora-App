@@ -147,10 +147,15 @@ function showFerienantraege(u: UserInfo): boolean {
   return !!u.absence_approver && !isAdminRole(u.role) && hasModule(u, 'hr')
 }
 
+/** Startseite nach Login bzw. nach der Datenschutz-Zustimmung: Admin-Rollen
+ *  landen im Admin-Dashboard, alle anderen in der Mitarbeiter-App. */
+function startScreen(u: UserInfo): Screen {
+  return isAdminRole(u.role) ? 'admin' : 'home'
+}
+
 function nextScreenAfterLogin(u: UserInfo): Screen {
   if (u.consent_required) return 'consent'
-  if (isAdminRole(u.role)) return 'admin'
-  return 'home'
+  return startScreen(u)
 }
 
 export default function App() {
@@ -709,7 +714,9 @@ export default function App() {
         displayName={user.display_name}
         user={user}
         onAccepted={() => {
-          getMe().then(u => { setUser(u); resetTo('home') }).catch(() => resetTo('home'))
+          // Erster Login: nach der Zustimmung dieselbe Startseite wie sonst —
+          // ein Admin gehört ins Dashboard, nicht auf die Monteur-Startseite.
+          getMe().then(u => { setUser(u); resetTo(startScreen(u)) }).catch(() => resetTo(startScreen(user)))
         }}
       />
     )

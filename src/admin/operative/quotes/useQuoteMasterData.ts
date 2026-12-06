@@ -32,7 +32,7 @@ export interface QuoteMasterData {
   // Feature-Flags des Mandanten
   montageEnabled: boolean    // montage_in_produktpreis: Lohnzeile verstecken
   optionalEnabled: boolean   // optionale_positionen: Eventualpositionen
-  specialEnabled: boolean    // sonderpositionen: eigene Sektion
+  specialEnabled: boolean    // sonderpositionen: eigene Sektion, sobald Vorlagen da sind
   richtoffAvailable: boolean // richtofferte: Typ-Umschalter (Erstellen; Bearbeiten nur im Entwurf)
   offerteNeu: boolean        // offerte_neu (Beta): neue Maske mit Live-Kalkulation (Erstellen + Bearbeiten)
   // Abgeleitet für die Material-Filter
@@ -67,10 +67,13 @@ export function useQuoteMasterData(): QuoteMasterData {
       setOptionalEnabled(isFeatureEnabled(me, 'optionale_positionen'))
       setRichtoffAvailable(isFeatureEnabled(me, 'richtofferte'))
       setOfferteNeu(isFeatureEnabled(me, 'offerte_neu'))
-      // Sonderpositionen sind tenant-spezifisch; Vorlagen nur laden wenn aktiv.
+      // Sonderpositionen sind fest im Produkt (docs/specs/workflow-bereinigung.md §5.4):
+      // die Sektion erscheint, sobald der Betrieb Vorlagen hat — ohne Vorlagen
+      // bleibt das Formular, wie es ist. Die Flag-Abfrage fällt in Stufe 2.
       if (!isFeatureEnabled(me, 'sonderpositionen')) return
-      setSpecialEnabled(true)
-      listSpecialPositionTemplates().then(setSpecialTemplates).catch(() => {})
+      listSpecialPositionTemplates()
+        .then(t => { setSpecialTemplates(t); setSpecialEnabled(t.length > 0) })
+        .catch(() => {})
     }).catch(() => {})
   }, [])
 

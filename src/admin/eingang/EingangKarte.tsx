@@ -33,6 +33,8 @@ interface Props {
   onNav?: (screen: AdminScreen, detailId?: string, tab?: ProjectTab) => void
   /** Beta: darf dieses Konto Antworten aus Werkora senden? */
   antwortenSenden?: boolean
+  /** Büro-Assistent (Beta) an: «Mit Assistent antworten» öffnet ein Gespräch zu dieser Mail. */
+  onAssistent?: (itemId: string) => void
   /** Katalog der Aufgaben (mail-eingang-zustaendigkeiten.md §4) — leer bei einem älteren Server. */
   aufgaben?: readonly EingangAufgabe[]
   /** Aufgabe der Mail umstellen; wirft bei einem Fehler. */
@@ -111,7 +113,7 @@ const IconUmschlag = () => (
 )
 
 export default function EingangKarte({
-  item, busy, onEntschieden, onFehler, onDismiss, onNav, antwortenSenden = false, aufgaben = [], onAufgabe,
+  item, busy, onEntschieden, onFehler, onDismiss, onNav, antwortenSenden = false, aufgaben = [], onAufgabe, onAssistent,
   zustaendig = null,
 }: Props) {
   const [offen, setOffen] = useState(false)
@@ -212,6 +214,11 @@ export default function EingangKarte({
           <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
                   disabled={busy} onClick={() => onDismiss(item)}>
             Nicht für Werkora
+          </button>
+        )}
+        {onAssistent && (
+          <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => onAssistent(item.id)}>
+            Mit Assistent antworten
           </button>
         )}
       </div>

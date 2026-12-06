@@ -21,6 +21,7 @@ export type AdminScreen =
   | 'hagelschaden'
   | 'delivery-notes'
   | 'eingang'
+  | 'assistent'
   | 'kreditoren'
   | 'aftersales'
   | 'payment-reconciliation'

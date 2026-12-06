@@ -6,7 +6,7 @@ import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconUsers, IconCalendar, IconClock, IconDocument, IconBox,
   IconFolder, IconReceipt, IconCash, IconTag, IconKey, IconChart,
-  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconHail, IconMail,
+  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconHail, IconMail, IconChat,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -96,6 +96,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
             Tages — nicht ein Bereich unter vielen weiter unten in «Operativ». */}
         {has('mail_eingang') && (
           <NavItem label="Eingang" target="eingang" current={screen} onNav={onNav} icon={<IconMail />} badge={badges?.mailEingang} beta />
+        )}
+        {has('buero_assistent') && (
+          <NavItem label="Assistent" target="assistent" current={screen} onNav={onNav} icon={<IconChat />} beta />
         )}
         {showTaskBoard && (
           <NavItem label="Aufgaben" target="tasks" current={screen} onNav={onNav} icon={<IconTasks />} badge={badges?.tasks} />

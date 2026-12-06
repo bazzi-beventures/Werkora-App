@@ -106,6 +106,9 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
   const [generatingPin, setGeneratingPin] = useState(false)
 
   const [perms, setPerms] = useState<string[]>(user.permissions ?? [])
+  // Management trägt jedes Zusatzrecht fest (services/permissions.py,
+  // ROLE_IMPLIED_PERMISSIONS): Häkchen gesetzt und gesperrt.
+  const permsFest = user.role === 'management'
   const [savingPerm, setSavingPerm] = useState<string | null>(null)
 
   const [confirmAnonymize, setConfirmAnonymize] = useState(false)
@@ -343,7 +346,9 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
               <div className="admin-table-wrap" style={{ padding: 20 }}>
                 <div className="admin-section-title">Zusatzrechte</div>
                 <p style={{ fontSize: 13, color: 'var(--muted)', margin: '10px 0 14px' }}>
-                  Rechte neben der Rolle. Sie gelten sofort und werden protokolliert.
+                  {permsFest
+                    ? 'Die Rolle «management» hat alle Zusatzrechte fest — sie lassen sich hier nicht abwählen.'
+                    : 'Rechte neben der Rolle. Sie gelten sofort und werden protokolliert.'}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {visiblePermissions.map(opt => (
@@ -351,12 +356,12 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
                       <input
                         type="checkbox"
                         id={`perm-${opt.key}`}
-                        checked={perms.includes(opt.key)}
-                        disabled={savingPerm !== null}
+                        checked={permsFest || perms.includes(opt.key)}
+                        disabled={permsFest || savingPerm !== null}
                         onChange={() => void togglePermission(opt.key)}
-                        style={{ width: 16, height: 16, marginTop: 2, accentColor: 'var(--accent, #3b82f6)', cursor: 'pointer' }}
+                        style={{ width: 16, height: 16, marginTop: 2, accentColor: 'var(--accent, #3b82f6)', cursor: permsFest ? 'not-allowed' : 'pointer', opacity: permsFest ? 0.55 : 1 }}
                       />
-                      <label htmlFor={`perm-${opt.key}`} style={{ fontSize: 13.5, cursor: 'pointer' }}>
+                      <label htmlFor={`perm-${opt.key}`} style={{ fontSize: 13.5, cursor: permsFest ? 'not-allowed' : 'pointer', opacity: permsFest ? 0.7 : 1 }}>
                         {opt.label}{opt.beta && <> <BetaBadge /></>}
                         <div className="admin-form-hint">{opt.hint}</div>
                       </label>

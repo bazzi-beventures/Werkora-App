@@ -37,7 +37,6 @@ import KpiScreen from './kpis/KpiScreen'
 import HelpBubble from '../shared/HelpBubble'
 import { useWishAttention } from '../shared/useMyWishes'
 import { SCREEN_TITLES, screenTitel } from './screenTitles'
-import Roadmap from '../shared/Roadmap'
 import EasterEggs from './eastereggs/EasterEggs'
 import { trackNav } from '../shared/breadcrumbs'
 import { zaehleSprung, type SprungWeg } from './querverweisZaehler'
@@ -67,6 +66,8 @@ const FerienplanungScreen = lazy(() => import('./ferienplanung/FerienplanungScre
 const MicrosoftScreen = lazy(() => import('./configuration/MicrosoftScreen'))
 const KreditorenScreen = lazy(() => import('./einkauf/KreditorenScreen'))
 const BuchhaltungScreen = lazy(() => import('./buchhaltung/BuchhaltungScreen'))
+const AssistentScreen = lazy(() => import('./assistent/AssistentScreen'))
+const RoadmapSeite = lazy(() => import('./RoadmapSeite'))
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -406,10 +407,17 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'eingang': return guard('mail_eingang', (
         <MailEingangScreen
           onChanged={loadDashboard}
+          mitAssistent={enabledModules.includes('buero_assistent')}
           // Der Reiter reist wie beim Aufgaben-Board: ein abgelegter Anhang
           // öffnet das Projekt gleich auf «Dokumente».
           onNav={(next, id, tab) => { setDeepLinkTab(tab ?? null); guardedNav(next, id) }}
         />
+      ))
+      // Büro-Assistent (docs/specs/buero-assistent-chat.md): Mails und Kontext im Chat
+      // durchsuchen. detailId `mail:<id>` = Einstieg aus dem Eingang.
+      case 'assistent': return guard('buero_assistent', (
+        <AssistentScreen startMail={detailId?.startsWith('mail:') ? detailId.slice(5) : undefined}
+          onConsumed={clearDetail} onNav={guardedNav} />
       ))
       case 'hagelschaden': return guard('hagelschaden', (
         <HagelschadenScreen
@@ -423,22 +431,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'suppliers':    return <SuppliersScreen kreditoren={hasModule(user, 'kreditoren')} />
       case 'supplier-wiki': return guard('supplier_wiki', <SupplierWikiScreen />)
       case 'roadmap':      return guard('feature_requests', (
-        // admin-page-wide: das Board hat sechs Spalten à mindestens 200px. Bei
-        // den 1200px von .admin-page lief «Verfügbar» rechts aus dem Bild und
-        // war nur per Scrollbalken erreichbar — auch auf einem Bildschirm mit
-        // reichlich Platz. Quer scrollt das Board jetzt nur noch, wenn es
-        // wirklich eng ist.
-        <div className="admin-page admin-page-wide">
-          <div className="admin-page-header">
-            <div>
-              <div className="admin-page-title">Wünsche &amp; Roadmap</div>
-              <div className="admin-page-subtitle">
-                Was angefragt ist, wie es steht — und was euer Betrieb sich gewünscht hat.
-              </div>
-            </div>
-          </div>
-          <Roadmap userId={user.authorized_user_id} role={user.role} appContext="admin" compact={isMobile} />
-        </div>
+        <RoadmapSeite userId={user.authorized_user_id} role={user.role} compact={isMobile} />
       ))
       case 'materials':    return (
         <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} />
@@ -471,8 +464,10 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'document-backup': return guard('document_backup', <DocumentBackupScreen />)
       // Termindauer/Terminfarben/Filialen/Stundensätze schreibt nur die Geschäftsleitung
       // (require_management).
+      // Terminfarben gibt es nur mit Einsatzplanung — das Flag ist fest im Produkt
+      // (workflow-bereinigung §4.1), entscheiden muss deshalb das Modul.
       case 'settings':     return <SettingsScreen terminDauer={isManagement && hasWerkzeug(user, 'terminwahl')}
-                                                  terminFarben={isManagement && isFeatureEnabled(user, 'termin_farbkategorien')}
+                                                  terminFarben={isManagement && hasModule(user, 'scheduling') && isFeatureEnabled(user, 'termin_farbkategorien')}
                                                   filialen={isManagement && isFeatureEnabled(user, 'filialen')}
                                                   stundensaetze={isManagement} />
       case 'microsoft':    return <MicrosoftScreen />

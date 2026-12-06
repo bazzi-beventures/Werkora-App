@@ -86,6 +86,84 @@
         }
       }
     },
+    "/pwa/admin/assistent/frage": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistentFrageAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/assistent/gespraeche": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistentGespraechListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/assistent/gespraeche/{gespraech_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistentGespraechDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/assistent/nachrichten/{nachricht_id}": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistentNachricht"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/buchhaltung/belege/{bill_id}": {
       "get": {
         "responses": {
@@ -2234,6 +2312,22 @@
         }
       }
     },
+    "/pwa/superadmin/feed/tenants/{ref}/workflow-nutzung": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowNutzung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/superadmin/health/anmeldungen": {
       "get": {
         "responses": {
@@ -2988,6 +3082,100 @@
         ],
         "description": "Vorschlag «Ausgeführte Arbeiten» (``/admin/invoices/work-description``)."
       },
+      "AssistentFrageAntwort": {
+        "properties": {
+          "gespraech": {
+            "$ref": "#/components/schemas/AssistentGespraech"
+          },
+          "nachrichten": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentNachricht"
+            },
+            "type": "array",
+            "description": "Nur die neu gespeicherten, älteste zuerst."
+          }
+        },
+        "type": "object",
+        "required": [
+          "gespraech",
+          "nachrichten"
+        ]
+      },
+      "AssistentGespraech": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "mail_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "zuletzt_am": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titel",
+          "mail_item_id",
+          "created_at",
+          "zuletzt_am"
+        ]
+      },
+      "AssistentGespraechDetail": {
+        "properties": {
+          "gespraech": {
+            "$ref": "#/components/schemas/AssistentGespraech"
+          },
+          "nachrichten": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentNachricht"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gespraech",
+          "nachrichten"
+        ]
+      },
+      "AssistentGespraechListe": {
+        "properties": {
+          "gespraeche": {
+            "items": {
+              "$ref": "#/components/schemas/AssistentGespraech"
+            },
+            "type": "array"
+          },
+          "mail_an": {
+            "type": "boolean",
+            "description": "Darf dieses Konto Mails des Eingangs durchsuchen?"
+          },
+          "frist_tage": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gespraeche",
+          "mail_an",
+          "frist_tage"
+        ]
+      },
       "AssistentKonto": {
         "properties": {
           "nr": {
@@ -3001,6 +3189,49 @@
         "required": [
           "nr",
           "name"
+        ]
+      },
+      "AssistentNachricht": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rolle": {
+            "type": "string",
+            "enum": [
+              "nutzer",
+              "assistent"
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "text",
+              "fundstellen",
+              "rueckfrage",
+              "entwurf"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "daten": {
+            "additionalProperties": true,
+            "type": "object",
+            "description": "fundstellen: treffer[{typ, id, titel, zeile, datum}]; rueckfrage: optionen[]; entwurf: an, an_herkunft, betreff, text, quellen[], hinweise[], erledigt."
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rolle",
+          "art",
+          "text",
+          "daten",
+          "created_at"
         ]
       },
       "AssistentOption": {
@@ -10719,6 +10950,174 @@
           "date",
           "short",
           "entries"
+        ]
+      },
+      "WorkflowNutzung": {
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "seit": {
+            "type": "string",
+            "description": "Beginn des Zeitraums (ISO, UTC)."
+          },
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowNutzungZeile"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "days",
+          "seit",
+          "workflows"
+        ]
+      },
+      "WorkflowNutzungZeile": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "workflow",
+              "einstellung",
+              "betreiber"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "beta",
+              "ga"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fest": {
+            "type": "boolean",
+            "description": "Fest im Produkt — immer an, nicht mehr schaltbar."
+          },
+          "wirkungslos": {
+            "type": "boolean",
+            "description": "An, aber das Modul des Eintrags ist aus."
+          },
+          "spur": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowSpur"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = keine Datenspur (Sperre, Sichtfilter, Anzeige)."
+          },
+          "gesamt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Treffer insgesamt; null ohne Spur oder bei Lesefehler."
+          },
+          "zeitraum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Treffer in den letzten `days` Tagen."
+          },
+          "zuletzt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Jüngster Zeitpunkt der Spur."
+          },
+          "fehler": {
+            "type": "boolean",
+            "description": "Die Spur war nicht lesbar; Zahlen sind dann null."
+          },
+          "zuletzt_geschaltet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Jüngste Änderung des Schalters (tenant_feature_flag_audit)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "category",
+          "art",
+          "stage",
+          "enabled",
+          "fest",
+          "wirkungslos",
+          "spur",
+          "gesamt",
+          "zeitraum",
+          "zuletzt",
+          "fehler",
+          "zuletzt_geschaltet"
+        ]
+      },
+      "WorkflowSpur": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Woran die Nutzung zu sehen ist."
+          },
+          "guete": {
+            "type": "string",
+            "enum": [
+              "eindeutig",
+              "gemeinsam",
+              "ungefaehr"
+            ]
+          },
+          "bemerkung": {
+            "type": "string",
+            "description": "Einschränkung der Spur; leer, wenn keine."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "guete",
+          "bemerkung"
         ]
       },
       "ZeitTag": {

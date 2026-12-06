@@ -14,17 +14,18 @@ export type UserRole = 'user_light' | 'user' | 'admin' | 'management_light' | 'm
 export const ALL_ROLES: UserRole[] = ['user_light', 'user', 'admin', 'management_light', 'management', 'superadmin']
 
 // 'management_light' (Manager light) vergeben nur Management und Superadmin; in
-// der Benutzerverwaltung selbst darf er so viel wie ein Admin.
+// der Benutzerverwaltung selbst darf er so viel wie ein Admin. Management vergibt
+// auch 'management' (Betreiberentscheid 2026-12-06), 'superadmin' nie.
 const ASSIGNABLE: Record<string, UserRole[]> = {
   superadmin: ALL_ROLES,
-  management: ['user_light', 'user', 'admin', 'management_light'],
+  management: ['user_light', 'user', 'admin', 'management_light', 'management'],
   management_light: ['user_light', 'user'],
   admin: ['user_light', 'user'],
 }
 
 const EDITABLE_TARGETS: Record<string, UserRole[]> = {
   superadmin: ALL_ROLES,
-  // Management verwaltet sich untereinander, darf die Rolle 'management' aber nicht neu vergeben.
+  // Management verwaltet sich untereinander und darf 'management' auch vergeben.
   management: ['user_light', 'user', 'admin', 'management_light', 'management'],
   management_light: ['user_light', 'user'],
   admin: ['user_light', 'user'],

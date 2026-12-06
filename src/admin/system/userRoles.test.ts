@@ -10,8 +10,9 @@ describe('assignableRoles', () => {
     expect(assignableRoles('admin')).toEqual(['user_light', 'user'])
   })
 
-  it('lässt Management bis Admin und Manager light vergeben', () => {
-    expect(assignableRoles('management')).toEqual(['user_light', 'user', 'admin', 'management_light'])
+  it('lässt Management bis zur eigenen Rolle vergeben, nie Superadmin', () => {
+    expect(assignableRoles('management')).toEqual(['user_light', 'user', 'admin', 'management_light', 'management'])
+    expect(assignableRoles('management')).not.toContain('superadmin')
   })
 
   it('Manager light vergibt wie ein Admin, nicht die eigene Rolle', () => {

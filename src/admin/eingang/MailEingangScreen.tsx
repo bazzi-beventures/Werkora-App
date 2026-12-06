@@ -57,6 +57,8 @@ interface Props {
   /** Nach jedem Entscheid: Zahl am Navigationspunkt neu laden. */
   onChanged?: () => void
   onNav?: (screen: AdminScreen, detailId?: string, tab?: ProjectTab) => void
+  /** Büro-Assistent (Beta) für dieses Konto an — Spec buero-assistent-chat.md §6.4. */
+  mitAssistent?: boolean
 }
 
 const ANSICHTEN: { key: EingangAnsicht; label: string }[] = [
@@ -64,7 +66,7 @@ const ANSICHTEN: { key: EingangAnsicht; label: string }[] = [
   { key: 'erledigt', label: 'Erledigt' },
 ]
 
-export default function MailEingangScreen({ onChanged, onNav }: Props) {
+export default function MailEingangScreen({ onChanged, onNav, mitAssistent = false }: Props) {
   const [ansicht, setAnsicht] = useState<EingangAnsicht>('offen')
   const [liste, setListe] = useState<EingangListe | null>(null)
   const [failed, setFailed] = useState(false)
@@ -299,6 +301,7 @@ export default function MailEingangScreen({ onChanged, onNav }: Props) {
               onDismiss={setDismissFor}
               onNav={onNav}
               antwortenSenden={liste.antworten_senden}
+              onAssistent={mitAssistent && onNav ? id => onNav('assistent', `mail:${id}`) : undefined}
               aufgaben={katalog}
               onAufgabe={aendereAufgabe}
               zustaendig={ansicht === 'offen' && hatOrganigramm(zust) ? zustaendigText(item, zust) : null}

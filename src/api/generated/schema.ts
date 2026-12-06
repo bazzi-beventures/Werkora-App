@@ -162,6 +162,165 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/assistent/frage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssistentFrageAntwort"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/assistent/gespraeche": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssistentGespraechListe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/assistent/gespraeche/{gespraech_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssistentGespraechDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/assistent/nachrichten/{nachricht_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssistentNachricht"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/pwa/admin/buchhaltung/belege/{bill_id}": {
         parameters: {
             query?: never;
@@ -4551,6 +4710,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/superadmin/feed/tenants/{ref}/workflow-nutzung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowNutzung"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/superadmin/health/anmeldungen": {
         parameters: {
             query?: never;
@@ -5129,9 +5323,44 @@ export interface components {
         Arbeitsbeschrieb: {
             work_description: string | null;
         };
+        AssistentFrageAntwort: {
+            gespraech: components["schemas"]["AssistentGespraech"];
+            /** @description Nur die neu gespeicherten, älteste zuerst. */
+            nachrichten: components["schemas"]["AssistentNachricht"][];
+        };
+        AssistentGespraech: {
+            id: string;
+            titel: string;
+            mail_item_id: string | null;
+            created_at: string;
+            zuletzt_am: string;
+        };
+        AssistentGespraechDetail: {
+            gespraech: components["schemas"]["AssistentGespraech"];
+            nachrichten: components["schemas"]["AssistentNachricht"][];
+        };
+        AssistentGespraechListe: {
+            gespraeche: components["schemas"]["AssistentGespraech"][];
+            /** @description Darf dieses Konto Mails des Eingangs durchsuchen? */
+            mail_an: boolean;
+            frist_tage: number;
+        };
         AssistentKonto: {
             nr: string;
             name: string;
+        };
+        AssistentNachricht: {
+            id: string;
+            /** @enum {string} */
+            rolle: "nutzer" | "assistent";
+            /** @enum {string} */
+            art: "text" | "fundstellen" | "rueckfrage" | "entwurf";
+            text: string;
+            /** @description fundstellen: treffer[{typ, id, titel, zeile, datum}]; rueckfrage: optionen[]; entwurf: an, an_herkunft, betreff, text, quellen[], hinweise[], erledigt. */
+            daten: {
+                [key: string]: unknown;
+            };
+            created_at: string;
         };
         AssistentOption: {
             wert: string;
@@ -6714,6 +6943,47 @@ export interface components {
             /** @description '24.08.' */
             short: string;
             entries: components["schemas"]["Einsatz"][];
+        };
+        WorkflowNutzung: {
+            slug: string;
+            days: number;
+            /** @description Beginn des Zeitraums (ISO, UTC). */
+            seit: string;
+            workflows: components["schemas"]["WorkflowNutzungZeile"][];
+        };
+        WorkflowNutzungZeile: {
+            key: string;
+            label: string;
+            category: string;
+            /** @enum {string} */
+            art: "workflow" | "einstellung" | "betreiber";
+            /** @enum {string} */
+            stage: "beta" | "ga";
+            enabled: boolean;
+            /** @description Fest im Produkt — immer an, nicht mehr schaltbar. */
+            fest: boolean;
+            /** @description An, aber das Modul des Eintrags ist aus. */
+            wirkungslos: boolean;
+            /** @description null = keine Datenspur (Sperre, Sichtfilter, Anzeige). */
+            spur: components["schemas"]["WorkflowSpur"] | null;
+            /** @description Treffer insgesamt; null ohne Spur oder bei Lesefehler. */
+            gesamt: number | null;
+            /** @description Treffer in den letzten `days` Tagen. */
+            zeitraum: number | null;
+            /** @description Jüngster Zeitpunkt der Spur. */
+            zuletzt: string | null;
+            /** @description Die Spur war nicht lesbar; Zahlen sind dann null. */
+            fehler: boolean;
+            /** @description Jüngste Änderung des Schalters (tenant_feature_flag_audit). */
+            zuletzt_geschaltet: string | null;
+        };
+        WorkflowSpur: {
+            /** @description Woran die Nutzung zu sehen ist. */
+            text: string;
+            /** @enum {string} */
+            guete: "eindeutig" | "gemeinsam" | "ungefaehr";
+            /** @description Einschränkung der Spur; leer, wenn keine. */
+            bemerkung: string;
         };
         ZeitTag: {
             date: string;

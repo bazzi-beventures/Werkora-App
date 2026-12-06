@@ -251,6 +251,12 @@ export interface FeatureRegistryEntry {
   /** «beta» = nur Konten mit Beta-Häkchen sehen es (docs/specs/beta-tester.md).
    *  Der Server liefert das Feld immer; das `?` deckt nur eine ältere Antwort ab. */
   stage?: 'beta' | 'ga'
+  /** Ohne dieses Modul wirkt der Eintrag nicht; `null` = hängt an keinem
+   *  (docs/specs/workflow-bereinigung.md §7). */
+  modul?: string | null
+  /** «workflow» = Betriebsregel; «einstellung» = reiner Parameter;
+   *  «betreiber» = setzt nie der Betrieb. Nur Anzeige. */
+  art?: 'workflow' | 'einstellung' | 'betreiber'
 }
 
 export interface TenantFeaturesResponse {
@@ -261,4 +267,6 @@ export interface TenantFeaturesResponse {
   /** Aktive Konten dieses Mandanten mit Beta-Häkchen — beantwortet an einem
    *  Beta-Eintrag die Frage «warum passiert nichts?» (Spec §6.5). */
   beta_tester_count?: number
+  /** Eingeschaltete Module des Mandanten — für «wirkungslos» an Einträgen mit `modul`. */
+  enabled_modules?: string[]
 }

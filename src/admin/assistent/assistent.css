@@ -1,0 +1,265 @@
+/* Büro-Assistent — docs/specs/buero-assistent-chat.md §6.
+   Eigenes Stylesheet (admin.css wächst nicht), angelehnt an buchhaltung.css.
+   Nur Tokens, keine eigenen Farben. */
+
+.as-umschalter {
+  display: flex;
+  gap: var(--s-2);
+}
+
+/* Chat füllt das Fenster, Eingabe unten — Höhe über --app-vh, nie 100 % (CLAUDE.md).
+   172px wie beim Buchhaltungsassistenten: Topbar + Seitenkopf mit Reitern + Abstand. */
+.as-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: calc(var(--app-vh, 100dvh) - 172px);
+}
+
+.as-spur {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.as-leer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: var(--font-sm);
+  text-align: center;
+}
+
+.as-leer .as-aktionen {
+  justify-content: center;
+}
+
+.as-muted {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+
+.as-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: var(--font-sm);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Gespräch ───────────────────────────────────────── */
+
+.as-blase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  max-width: 720px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--font-sm);
+  white-space: pre-wrap;
+}
+
+.as-blase.nutzer {
+  align-self: flex-end;
+  background: var(--primary-soft);
+}
+
+.as-blase.assistent {
+  align-self: flex-start;
+}
+
+.as-denkt {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ── Karten ─────────────────────────────────────────── */
+
+.as-karte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: 760px;
+  padding: var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: var(--font-sm);
+}
+
+.as-karte-titel {
+  font-weight: 600;
+}
+
+.as-fundstellen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-fundstellen li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+}
+
+.as-typ {
+  padding: 1px var(--s-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+
+.as-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.as-entwurf {
+  border-color: var(--primary);
+}
+
+.as-entwurf.erledigt {
+  border-color: var(--border-subtle);
+  opacity: 0.75;
+}
+
+.as-werte {
+  margin: 0;
+}
+
+.as-werte div {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.as-werte dt {
+  color: var(--muted);
+}
+
+.as-werte dd {
+  margin: 0;
+}
+
+.as-feld {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.as-feld > span {
+  color: var(--muted);
+  font-size: var(--font-xs);
+}
+
+.as-feld textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.as-hinweis {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+  font-size: var(--font-sm);
+}
+
+.as-quellen {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+
+/* ── Eingabe ────────────────────────────────────────── */
+
+.as-eingabe {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) 72px var(--s-3) var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.as-senden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.as-senden textarea {
+  flex: 1 1 100px;
+  min-width: 0;
+  min-height: 40px;
+  resize: vertical;
+}
+
+/* ── Verlauf ────────────────────────────────────────── */
+
+.as-verlauf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.as-zeile {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  max-width: none;
+  padding: var(--s-3) var(--s-4);
+}
+
+.as-zeile .as-aktionen {
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  .as-karte {
+    padding: var(--s-3);
+  }
+
+  /* Wie beim Buchhaltungsassistenten: am Handy steht die Hilfe-Blase unter der
+     Eingabe, rechts braucht es keine Luft; die Eingabe klebt nicht. */
+  .as-chat {
+    min-height: calc(var(--app-vh, 100dvh) - 324px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .as-eingabe {
+    position: static;
+    padding-right: var(--s-3);
+  }
+
+  .as-senden textarea {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .as-senden button[type='submit'] {
+    margin-left: auto;
+  }
+}

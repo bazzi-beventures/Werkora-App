@@ -36,6 +36,7 @@ export type ModuleName =
   | 'bexio'
   | 'kreditoren'
   | 'beleg_assistent'
+  | 'buero_assistent'
   | 'service_begleitung'
 
 export function hasModule(user: UserInfo | null, name: ModuleName): boolean {
