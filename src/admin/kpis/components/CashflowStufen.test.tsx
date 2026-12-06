@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import CashflowStufen from './CashflowStufen'
 import { chfKurz } from '../chfKurz'
 import type { PipelineStufen } from '../pipelineAggregation'
@@ -41,5 +41,14 @@ describe('CashflowStufen', () => {
     expect(screen.getByText(/lässt sich im Zeitraum noch nicht schätzen/)).toBeInTheDocument()
     expect(screen.queryByText(/Annahmequote von/)).not.toBeInTheDocument()
     expect(screen.getByText(/«Alles» wählen/)).toBeInTheDocument()
+  })
+
+  it('nennt die gewählten Projektleiter und hebt den Filter auf', () => {
+    let aufgehoben = false
+    render(<CashflowStufen stufen={basis} {...summen} zeitraumEingeschraenkt={false}
+      auswahl={['Marvin Walser']} onAuswahlAufheben={() => { aufgehoben = true }} />)
+    expect(screen.getByText(/Nur Marvin Walser/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'alle zeigen' }))
+    expect(aufgehoben).toBe(true)
   })
 })

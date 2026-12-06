@@ -4,6 +4,7 @@ import type { ColumnDef, PipelineProjektRow } from '../types'
 import { aggregatePipeline, leiterName, pipelineStufen } from '../pipelineAggregation'
 import type { PipelineLeiterAgg, PipelineProjektAgg } from '../pipelineAggregation'
 import CashflowStufen from '../components/CashflowStufen'
+import StufenProLeiter from '../components/StufenProLeiter'
 import DataTable from '../components/DataTable'
 import BiBarChart from '../components/BiBarChart'
 import MultiDropdown from '../components/MultiDropdown'
@@ -122,6 +123,13 @@ export default function PipelineTab() {
     [data, from, to, plSel, search],
   )
 
+  // Für «Pro Projektleiter»: alle Leiter im Zeitraum, unabhängig vom Leiter-Filter,
+  // damit die Liste beim Anklicken einer Person nicht auf eine Zeile schrumpft.
+  const perLeiterAlle = useMemo(
+    () => aggregatePipeline(data ?? [], { from, to, projektleiter: null, search }).perLeiter,
+    [data, from, to, search],
+  )
+
   const stufen = useMemo(() => pipelineStufen(perLeiter), [perLeiter])
   const summen = useMemo(() => ({
     akzeptiert: {
@@ -203,7 +211,11 @@ export default function PipelineTab() {
         akzeptiert={summen.akzeptiert}
         versendet={summen.versendet}
         zeitraumEingeschraenkt={datePreset !== 'all'}
+        auswahl={plSel === null ? null : Array.from(plSel)}
+        onAuswahlAufheben={() => setPlSel(null)}
       />
+
+      <StufenProLeiter perLeiter={perLeiterAlle} auswahl={plSel} onSelect={selectLeiter} />
 
       {/* Filter bar */}
       <div className="kpi-filter-bar">

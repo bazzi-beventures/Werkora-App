@@ -1,6 +1,7 @@
 import type { PipelineStufen } from '../pipelineAggregation'
 import { MIN_ENTSCHIEDEN } from '../pipelineAggregation'
 import { chfKurz } from '../chfKurz'
+import './cashflowStufen.css'
 
 // Cashflow-Sicht der Projekt-Pipeline: ein Satz zur Einordnung, ein Balken über
 // vier Stufen, die sich nicht überschneiden, und die Stufen als Kacheln.
@@ -27,9 +28,14 @@ interface Props {
   versendet: { anzahl: number; betrag: number }
   /** true, wenn nicht «Alles» gewählt ist — dann fehlen ältere offene Posten */
   zeitraumEingeschraenkt: boolean
+  /** gewählte Projektleiter; null/undefined = alle (kein Hinweis) */
+  auswahl?: string[] | null
+  onAuswahlAufheben?: () => void
 }
 
-export default function CashflowStufen({ stufen: s, akzeptiert, versendet, zeitraumEingeschraenkt }: Props) {
+export default function CashflowStufen({
+  stufen: s, akzeptiert, versendet, zeitraumEingeschraenkt, auswahl, onAuswahlAufheben,
+}: Props) {
   const liste: Stufe[] = [
     { key: 'kunde', label: 'Beim Kunden', hinweis: 'Offerten versendet, noch nicht entschieden', anzahl: s.beimKunden, betrag: s.beimKundenChf, color: 'var(--info)' },
     { key: 'auftrag', label: 'Auftrag, nicht fakturiert', hinweis: 'angenommen, noch nicht verrechnet (Anzahlungen abgezogen)', anzahl: s.auftrag, betrag: s.auftragChf, color: 'var(--accent-purple)' },
@@ -44,6 +50,14 @@ export default function CashflowStufen({ stufen: s, akzeptiert, versendet, zeitr
   return (
     <section className="kpi-cashflow" aria-label="Cashflow nach Stufen">
       <div className="kpi-cashflow-satz">
+        {auswahl && (
+          <p className="kpi-cashflow-auswahl">
+            Nur {auswahl.length === 0 ? 'keine Projektleiter' : auswahl.join(', ')}
+            {onAuswahlAufheben && (
+              <> · <button type="button" className="kpi-cashflow-alle" onClick={onAuswahlAufheben}>alle zeigen</button></>
+            )}
+          </p>
+        )}
         <p>
           <strong>{chfKurz(s.gesichertChf)} sind beauftragt, aber noch nicht bezahlt</strong>
           {s.fakturiertOffenChf > 0 && <> — davon {chfKurz(s.fakturiertOffenChf)} bereits fakturiert</>}.
