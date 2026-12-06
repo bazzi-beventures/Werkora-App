@@ -133,7 +133,7 @@
 .news-ausgabe.is-weihnachten.is-offen .news-kopf {
   background:
     radial-gradient(circle at 100% 0%, rgb(250 204 21 / 22%), transparent 30%),
-    linear-gradient(160deg, #15803d 0%, #14532d 60%, #991b1b 100%);
+    linear-gradient(160deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%);
 }
 .news-ausgabe.is-weihnachten.is-offen .news-kopf::after {
   /* Lichterkette am unteren Rand */
@@ -141,11 +141,12 @@
   position: absolute;
   inset: auto 0 0 0;
   height: 6px;
-  background: repeating-linear-gradient(90deg, #ef4444 0 14px, #facc15 14px 28px, #22c55e 28px 42px, #fff 42px 56px);
+  background: repeating-linear-gradient(90deg, #facc15 0 14px, #fff 14px 28px);
   opacity: 0.85;
 }
 .news-ausgabe.is-weihnachten.is-offen .news-datum { color: #fde68a; }
-.news-ausgabe.is-weihnachten { border-color: rgb(22 101 52 / 35%); }
+.news-ausgabe.is-weihnachten.is-offen .news-neu { color: #7f1d1d; background: #facc15; }
+.news-ausgabe.is-weihnachten { border-color: rgb(185 28 28 / 35%); }
 
 .news-schnee { position: absolute; inset: 0; pointer-events: none; }
 .news-flocke {
@@ -164,10 +165,10 @@
   border-radius: 12px;
   text-align: center;
   font-weight: 700;
-  color: #14532d;
-  background: linear-gradient(135deg, rgb(34 197 94 / 14%), rgb(239 68 68 / 12%));
+  color: #991b1b;
+  background: linear-gradient(135deg, rgb(239 68 68 / 12%), rgb(250 204 21 / 14%));
 }
-:root[data-theme='dark'] .news-gruss { color: #bbf7d0; }
+:root[data-theme='dark'] .news-gruss { color: #fecaca; }
 :root[data-theme='dark'] .news-bereich-name { color: hsl(var(--news-ton) 70% 70%); }
 
 @keyframes news-rein {

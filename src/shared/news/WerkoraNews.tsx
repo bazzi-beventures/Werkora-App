@@ -51,7 +51,7 @@ function Ausgabe({ a, offen, onToggle, app, adminScreens, onZiel }: Props & {
       <button type="button" className="news-kopf" aria-expanded={offen} onClick={onToggle}>
         {weihnachten && <Schnee />}
         <span className="news-kopf-zeile">
-          <span className="news-datum">{weihnachten ? '🎄 ' : ''}{datum(a.freigegeben_am)}</span>
+          <span className="news-datum">{weihnachten ? '⭐ ' : ''}{datum(a.freigegeben_am)}</span>
           {a.ungelesen && <span className="news-neu">neu</span>}
           <span className="news-pfeil" aria-hidden="true">▾</span>
         </span>
