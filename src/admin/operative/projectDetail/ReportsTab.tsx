@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { apiUrl } from '../../../api/client'
 import { fmtDate } from '../../utils/format'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -72,6 +72,10 @@ export function ReportsTab({
   // Bündeln: `null` = Dialog zu, sonst die angehakten IDs (vorausgewählt: alle).
   const [aggregateSelection, setAggregateSelection] = useState<number[] | null>(null)
   const [aggregating, setAggregating] = useState(false)
+  // Sperre gegen den Doppeltipp: `disabled` greift erst nach dem nächsten Render,
+  // ein schneller zweiter Tipp schickte das Bündeln zweimal (Gehlhaar 2026-12-07:
+  // der zweite Aufruf meldete «gehört bereits zu einem Gesamtrapport»).
+  const aggregatingRef = useRef(false)
   const [confirmDissolve, setConfirmDissolve] = useState<ProjectReport | null>(null)
   const [dissolving, setDissolving] = useState(false)
   const [confirmAccept, setConfirmAccept] = useState<ProjectReport | null>(null)
@@ -101,7 +105,8 @@ export function ReportsTab({
   const showAggregateButton = bundleable.some(r => r.is_partial) || bundleable.length >= 2
 
   async function handleAggregate(abschliessen = false) {
-    if (!onAggregate || !aggregateSelection?.length) return
+    if (!onAggregate || !aggregateSelection?.length || aggregatingRef.current) return
+    aggregatingRef.current = true
     setAggregating(true)
     try {
       await onAggregate(aggregateSelection, abschliessen)
@@ -110,6 +115,7 @@ export function ReportsTab({
       // Grund steht im Toast des Aufrufers (z.B. «bitte Liste neu laden») — der
       // Dialog bleibt offen, damit die Auswahl nicht verloren geht.
     } finally {
+      aggregatingRef.current = false
       setAggregating(false)
     }
   }

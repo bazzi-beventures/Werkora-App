@@ -75,7 +75,8 @@ const RULES: { test: RegExp; module: UsageModule }[] = [
   // Lieferantenrechnungen (docs/specs/lieferantenrechnung-bexio.md) — vor
   // /project/ und vor /supplier/ (Lager): die Kontierung hängt am Projekt, ein
   // aus der Rechnung angelegter Lieferant bleibt aber `admin_create_supplier`.
-  { test: /kreditor|supplier_bill/,              module: 'kreditoren' },
+  // `kontierungs_regel_*`: Regeln des Buchhaltungsassistenten (Modul setzt `kreditoren` voraus).
+  { test: /kreditor|supplier_bill|kontierungs_regel/, module: 'kreditoren' },
   // Mail-Eingang (docs/specs/mail-eingang-triage.md) — vor /project/ und
   // /customer/: übernommene Vorschläge schreiben Entwurf, Projekt- oder
   // Kundennotiz, gehören aber zum Modul. Auch `mail_eingang_config_set` (der
@@ -451,6 +452,9 @@ const ACTION_LABELS: Record<string, string> = {
   datenpflege_projekt_zusammenfuehren: 'Datenpflege: Projekte zusammengeführt',
   datenpflege_aufraeumen: 'Datenpflege: Datenleichen aufgeräumt',
   datenpflege_rueckgaengig: 'Datenpflege: rückgängig gemacht',
+
+  // ── Buchhaltungsassistent (Reiter «Regeln») ──
+  kontierungs_regel_geaendert: 'Buchhaltung: Regel geändert',
 
   // ── Roher DSGVO-Audit-Trail aus db/ ──
   INSERT: 'Datensatz angelegt (Audit)',

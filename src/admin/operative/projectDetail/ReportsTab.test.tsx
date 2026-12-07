@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ReportsTab } from './tabs'
 import { reportStatusBadge } from './reportStatusBadge'
@@ -393,6 +393,23 @@ describe('ReportsTab — Bündeln und Auflösen', () => {
       />,
     )
     expect(screen.getByRole('button', { name: /Gesamtrapport erstellen \(2\)/ })).toBeInTheDocument()
+  })
+
+  it('bündelt beim Doppeltipp nur einmal', async () => {
+    let fertig: () => void = () => {}
+    const onAggregate = vi.fn(() => new Promise<void>(r => { fertig = r }))
+    render(
+      <ReportsTab
+        reports={[makeReport({ id: 1, is_partial: true })]}
+        teilrapportEnabled onAggregate={onAggregate}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Gesamtrapport erstellen \(1\)/ }))
+    const knopf = screen.getByRole('button', { name: 'Gesamtrapport erstellen' })
+    fireEvent.click(knopf)
+    fireEvent.click(knopf)
+    expect(onAggregate).toHaveBeenCalledTimes(1)
+    await act(async () => { fertig() })
   })
 
   it('bündelt und schliesst in einem Klick ab', async () => {

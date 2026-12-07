@@ -186,6 +186,8 @@ export function useProjectBilling(
       // Wirft weiter: der Dialog bleibt offen und die Auswahl erhalten, damit ein
       // Konflikt («bitte Liste neu laden») nicht die ganze Zusammenstellung kostet.
       cb.onToast(err instanceof Error ? err.message : 'Gesamtrapport konnte nicht erstellt werden')
+      // Liste trotzdem nachladen: ein Konflikt heisst meist, dass sie veraltet ist.
+      void reloadReports()
       throw err
     }
   }
