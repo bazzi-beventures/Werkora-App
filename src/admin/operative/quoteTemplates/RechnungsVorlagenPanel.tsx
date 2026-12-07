@@ -1,5 +1,7 @@
-import { useToast, ToastHost } from '../../components/useToast'
-import { useTenantText, TenantTextSetting } from '../../components/TenantTextSetting'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
+import { TenantTextSetting } from '../../components/TenantTextSetting'
+import { useTenantText } from '../../components/useTenantText'
 
 // Rechnungs-Vorlagen: Zahlungskondition (immer), Skonto-Warnhinweis (nur bei Abrechnung
 // einer Offerte mit Skonto) und Schlusssatz. Je ein eigenes Tenant-Feld + System-Default.

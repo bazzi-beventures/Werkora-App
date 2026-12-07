@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { hhmmToMin, isoWeek, kwLabel, minToHHMM } from './calendarHelpers'
+import { hhmmToMin, isoWeek, kwLabel, minToHHMM, monthRangeISO } from './calendarHelpers'
 
 describe('hhmmToMin', () => {
   it('rechnet HH:MM in Minuten ab Mitternacht um', () => {
@@ -73,5 +73,28 @@ describe('kwLabel', () => {
     expect(kwLabel(new Date(2026, 10, 4))).toBe('KW 45')
     expect(kwLabel(new Date(2026, 10, 2), new Date(2026, 10, 6))).toBe('KW 45')
     expect(kwLabel(new Date(2026, 10, 6), new Date(2026, 10, 10))).toBe('KW 45–46')
+  })
+})
+
+// Der Testlauf steht fest auf Europe/Zurich (vite.config.ts). Über
+// `toISOString()` gerechnet, lag jede dieser Grenzen einen Tag zu früh.
+describe('monthRangeISO', () => {
+  it('liefert den Ersten und Letzten des Monats in lokaler Zeit', () => {
+    expect(monthRangeISO(new Date(2026, 11, 6))).toEqual(['2026-12-01', '2026-12-31'])
+    expect(monthRangeISO(new Date(2026, 6, 15))).toEqual(['2026-07-01', '2026-07-31'])
+  })
+
+  it('kennt den Schalttag', () => {
+    expect(monthRangeISO(new Date(2028, 1, 10))).toEqual(['2028-02-01', '2028-02-29'])
+    expect(monthRangeISO(new Date(2027, 1, 10))).toEqual(['2027-02-01', '2027-02-28'])
+  })
+
+  it('rechnet mit Versatz über die Jahresgrenze', () => {
+    expect(monthRangeISO(new Date(2027, 0, 3), -1)).toEqual(['2026-12-01', '2026-12-31'])
+    expect(monthRangeISO(new Date(2026, 11, 31), 1)).toEqual(['2027-01-01', '2027-01-31'])
+  })
+
+  it('gilt auch kurz nach Mitternacht', () => {
+    expect(monthRangeISO(new Date(2026, 11, 1, 0, 30))).toEqual(['2026-12-01', '2026-12-31'])
   })
 })

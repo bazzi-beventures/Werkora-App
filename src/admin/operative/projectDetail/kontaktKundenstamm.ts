@@ -1,4 +1,4 @@
-import type { Customer, CustomerInput } from '../../../api/admin/customers'
+import type { KundenstammEintrag, CustomerInput } from '../../../api/admin/customers'
 import type { Kontakt } from '../../../api/admin/projects'
 import { normalize } from '../customerMatch'
 
@@ -51,7 +51,7 @@ export const MIN_QUERY_LENGTH = 2
 const MAX_CANDIDATES = 8
 
 /** Alle Personen, die ein Stammkunde zur Auswahl beisteuert. */
-export function candidatesOf(c: Customer): KontaktCandidate[] {
+export function candidatesOf(c: KundenstammEintrag): KontaktCandidate[] {
   const out: KontaktCandidate[] = [{
     customerId: c.id,
     customerName: c.name,
@@ -104,7 +104,7 @@ function rank(cand: KontaktCandidate, query: string): number {
  */
 export function searchKontaktCandidates(
   query: string,
-  customers: readonly Customer[],
+  customers: readonly KundenstammEintrag[],
   limit = MAX_CANDIDATES,
 ): KontaktCandidate[] {
   const q = normalize(query)
@@ -159,7 +159,7 @@ function sameKontakt(a: Kontakt, b: Kontakt): boolean {
 export function kontakteOhneKundenstamm(
   baseline: readonly Kontakt[],
   current: readonly Kontakt[],
-  customers: readonly Customer[],
+  customers: readonly KundenstammEintrag[],
 ): Kontakt[] {
   const known = new Set(customers.map(c => normalize(c.name)))
   return current.filter(k =>
@@ -258,7 +258,7 @@ function hasContent(k: Kontakt): boolean {
  *
  * `null`, wenn der Kunde weder Name noch Telefon noch E-Mail hergibt.
  */
-export function kontaktFromCustomer(c: Customer): Kontakt | null {
+export function kontaktFromCustomer(c: KundenstammEintrag): Kontakt | null {
   const site = c.local_contact_name?.trim() ?? ''
   const name = site || c.name?.trim() || c.billing_name?.trim() || ''
   const telefon = c.local_contact_phone?.trim()

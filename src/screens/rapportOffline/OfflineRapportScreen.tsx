@@ -11,7 +11,7 @@ import {
 } from '../../api/rapportQueue'
 import ErsatzteilPrompt, { ErsatzteilSelection } from '../../chat/ErsatzteilPrompt'
 import KleinmaterialPrompt, { KleinmaterialSelection } from '../../chat/KleinmaterialPrompt'
-import { WORK_TYPES } from '../../chat/LeistungsartPrompt'
+import { WORK_TYPES } from '../../chat/leistungsarten'
 import { BetaBadge } from '../../shared/BetaBadge'
 import KundenAnsicht from './KundenAnsicht'
 import {

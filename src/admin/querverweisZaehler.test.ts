@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ABLIEFERN_MS, MAX_ANZAHL, MAX_EINTRAEGE, liefereAb, nimmBlock, zaehleSprung,
 } from './querverweisZaehler'
+import { KONTO_HEADER, _zuruecksetzen, merkeKonto } from '../api/sitzungsKonto'
 import type { AdminScreen } from './useAdminNav'
 
 describe('querverweisZaehler', () => {
@@ -49,6 +50,18 @@ describe('querverweisZaehler', () => {
         { von: 'customers', nach: 'projects', weg: 'link', anzahl: 1 },
       ],
     })
+  })
+
+  it('schickt das Konto des Tabs mit, sobald es feststeht', () => {
+    merkeKonto('konto-1', true)
+    try {
+      zaehleSprung('projects', 'customers', 'link')
+      vi.advanceTimersByTime(ABLIEFERN_MS)
+      const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+      expect((init.headers as Record<string, string>)[KONTO_HEADER]).toBe('konto-1')
+    } finally {
+      _zuruecksetzen()
+    }
   })
 
   it('liefert beim Verstecken der Seite sofort ab, ein leerer Puffer schickt nichts', () => {

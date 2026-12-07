@@ -3,6 +3,7 @@ import { approveAbsence, DECIDE_BLOCK_TEXT, getAdminAbsences, rejectAbsence, typ
 import { ApiError } from '../api/client'
 import { countWorkdays } from '../admin/utils/calendarHelpers'
 import { BetaBadge } from '../shared/BetaBadge'
+import { fmtTag } from '../admin/utils/format'
 
 /**
  * «Ferienanträge» in der Mitarbeiter-App — docs/specs/ferien-freigabe-recht.md §3.3.
@@ -25,11 +26,6 @@ const TYPE_LABELS: Record<string, string> = {
   sick: 'Krankheit',
   military: 'Militärdienst',
   other: 'Sonstiges',
-}
-
-function fmtDate(iso: string): string {
-  const [y, m, d] = (iso || '').split('-')
-  return y && m && d ? `${d}.${m}.${y}` : iso
 }
 
 function dayCount(start: string, end: string, canton: string): string {
@@ -105,7 +101,7 @@ export default function FerienantraegeScreen({ logoUrl, canton = 'ZH', onBack, o
           <div key={a.id} className="menu-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
             <div style={{ fontWeight: 600 }}>{a.staff_name}</div>
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-              {TYPE_LABELS[a.absence_type] ?? a.absence_type} · {fmtDate(a.start_date)} – {fmtDate(a.end_date)}
+              {TYPE_LABELS[a.absence_type] ?? a.absence_type} · {fmtTag(a.start_date, '')} – {fmtTag(a.end_date, '')}
               {' · '}{dayCount(a.start_date, a.end_date, canton)}
             </div>
             {a.note && <div style={{ fontSize: 13 }}>{a.note}</div>}

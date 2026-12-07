@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFiliale, updateFiliale, type Filiale } from '../../../api/admin/filialen'
-import { ToastHost, useToast } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 import { filialenNeuLaden, useFilialen } from '../useFilialen'
 import './FilialenTab.css'
 

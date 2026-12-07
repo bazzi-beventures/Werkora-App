@@ -1,6 +1,7 @@
 import type { Kontakt, Eigentuemer, Project, DisposalDetails, RechnungsReferenz } from '../../../api/admin/projects'
 import { AppointmentDraft, emptyDraft, normalizeDrafts } from '../projectAppointments'
 import { NewProjectPrefill } from '../newProjectPrefill'
+import { parseDateStr, toDateStr } from '../../utils/calendarHelpers'
 
 // Der Formular-Vertrag der Projektmaske (Charge H, H3): welche Felder es gibt,
 // wie ihr Ausgangsstand entsteht und wann die Maske als geaendert gilt. Bewusst
@@ -359,8 +360,13 @@ export function advanceBaseline(
 export function recomputeNextDue(lastAt: string, intervalMonths: string): string {
   const n = parseInt(intervalMonths, 10)
   if (!lastAt || !Number.isFinite(n) || n <= 0) return ''
-  const d = new Date(lastAt); d.setMonth(d.getMonth() + n)
-  return d.toISOString().slice(0, 10)
+  // Lokal parsen und lokal ausgeben. `new Date('JJJJ-MM-TT')` ist UTC-Mitternacht,
+  // `setMonth` rechnet lokal: von Winter- nach Sommerzeit landete das Ergebnis
+  // eine Stunde vor Mitternacht UTC — der Termin stand einen Tag zu früh.
+  const d = parseDateStr(lastAt)
+  if (Number.isNaN(d.getTime())) return ''
+  d.setMonth(d.getMonth() + n)
+  return toDateStr(d)
 }
 
 /** Entsorgungs-Angaben werden nur bei Demontage/Wiedermontage erfasst. */

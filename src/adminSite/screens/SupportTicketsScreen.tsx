@@ -23,7 +23,8 @@ import { ApiError } from '../../api/client'
 import { supportTicketToFeatureRequest } from '../../api/featureRequests'
 import HorizontalBarChart from '../../admin/components/HorizontalBarChart'
 import { useChartTheme } from '../../admin/components/useChartTheme'
-import { ToastHost, useToast } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import {
   TAB_LABEL,
   ageLabel,

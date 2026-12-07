@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { mdToHtml, htmlToMd, protectDimensions, RichTextField } from './RichTextField'
+import { RichTextField } from './RichTextField'
+import { mdToHtml, htmlToMd, protectDimensions } from './richTextMarkdown'
 
 // execCommand-Formatierung lässt sich in jsdom nicht ausführen — deshalb prüfen wir die
 // reine Konvertierungslogik (die Quelle möglicher Fehler) sowie einen Render-Smoke-Test.

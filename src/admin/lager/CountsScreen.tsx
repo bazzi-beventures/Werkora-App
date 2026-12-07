@@ -11,6 +11,7 @@ import type { CountKind, StockCount, StockOverviewRow } from '../../api/admin/in
 import CountCoverageTabelle from './CountCoverage'
 import CountDetail from './CountDetail'
 import CountPlans from './CountPlans'
+import { toDateStr } from '../utils/calendarHelpers'
 
 function datum(iso: string | null): string {
   if (!iso) return '—'
@@ -42,7 +43,7 @@ function fortschrittText(c: StockCount): string {
 /** Fällig wann — und rot, sobald die Frist durch ist. */
 function Faelligkeit({ count }: { count: StockCount }) {
   if (!count.due_on || count.status !== 'offen') return <span style={{ color: 'var(--muted)' }}>—</span>
-  const ueberfaellig = String(count.due_on).slice(0, 10) < new Date().toISOString().slice(0, 10)
+  const ueberfaellig = String(count.due_on).slice(0, 10) < toDateStr(new Date())
   return (
     <span style={{ color: ueberfaellig ? 'var(--danger)' : 'var(--muted)' }}>
       {datum(count.due_on)}{ueberfaellig ? ' · überfällig' : ''}

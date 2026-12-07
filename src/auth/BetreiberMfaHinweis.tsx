@@ -9,7 +9,7 @@
  * Für alle anderen Konten erscheint dieser Schirm nie.
  */
 import { useState } from 'react'
-import { TenantLogo } from '../App'
+import { TenantLogo } from '../brand/TenantLogo'
 import { logout } from '../api/auth'
 
 interface Props {

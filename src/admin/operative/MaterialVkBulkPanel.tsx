@@ -6,7 +6,8 @@ import {
 import { isOfflineError } from '../../api/client'
 import { getMaterialsMeta } from '../../api/admin/materials'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 // Massen-VK-Erhöhung für EIGENE Materialien (Artikel ohne Lieferant).
 // Zwischenlösung, solange die Lieferanten-Preislisten noch nicht vollständig

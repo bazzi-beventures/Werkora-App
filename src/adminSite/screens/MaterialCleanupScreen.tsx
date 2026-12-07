@@ -5,7 +5,8 @@ import type {
 } from '../../api/admin/materials'
 import { isOfflineError } from '../../api/client'
 import { ConfirmDialog } from '../../admin/components/ConfirmDialog'
-import { ToastHost, useToast } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 
 // SAP-klassische Status-Benennung — an EINER Stelle, damit der Begriff
 // später in einer Zeile austauschbar bleibt (z.B. auf 'Gesperrt').

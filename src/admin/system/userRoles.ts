@@ -47,23 +47,13 @@ export function mayAnonymize(actingRole: string | null | undefined): boolean {
   return isManagementRole(actingRole)
 }
 
-/**
- * Darf diese Rolle das Beta-Häkchen in der Mandanten-App setzen?
- * (docs/specs/beta-tester.md §3.6, admin-werkora-ch.md §6.5)
- *
- * **Niemand mehr.** Beta gehört ganz zum Betreiber: Er entscheidet, WAS in die
- * Beta geht, und auch WER testet (Betreiberentscheid 2026-09-06). Gesetzt wird
- * das Häkchen seit dem Rückbau (P4) ausschliesslich auf `admin.werkora.ch`, im
- * Tab Testing — in der Mandanten-App gibt es dafür keinen Weg mehr.
- *
- * Die Funktion bleibt trotzdem stehen, statt die Aufrufe zu löschen: Sie ist
- * der Ort, an dem diese Regel steht, und `UserDetailScreen` zeigt die Spalte
- * «Beta» weiterhin an — nur eben ohne Schalter. Ein `false` hier ist die
- * Regel; ein entfernter Aufruf wäre ihr Verschwinden.
- *
- * Spiegel von `_assert_may_set_beta` in agents/routers/admin_users.py —
- * verbindlich ist das Backend, das dort seit P4 jede Rolle abweist.
+/*
+ * Das Beta-Häkchen setzt in der Mandanten-App **niemand mehr**
+ * (docs/specs/beta-tester.md §3.6, admin-werkora-ch.md §6.5). Beta gehört ganz
+ * zum Betreiber: Er entscheidet, WAS in die Beta geht, und auch WER testet
+ * (Betreiberentscheid 2026-09-06). Gesetzt wird das Häkchen seit dem Rückbau
+ * (P4) ausschliesslich auf `admin.werkora.ch`, im Tab Testing. Die frühere
+ * Prüffunktion `maySetBetaTester` (für jede Rolle `false`) hatte keinen Aufrufer
+ * mehr und ist seit 2026-12-06 weg; verbindlich ist `_assert_may_set_beta` in
+ * agents/routers/admin_users.py, das auf der Mandanten-Route jede Rolle abweist.
  */
-export function maySetBetaTester(_actingRole: string | null | undefined): boolean {
-  return false
-}

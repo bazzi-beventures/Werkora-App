@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import viteConfig from '../../vite.config.ts?raw'
-import appSource from '../App.tsx?raw'
+import zurueckSource from '../rahmen/useZurueckKnopf.ts?raw'
 
 // Der Zurück-Wächter im Inline-Boot-Skript hält die App fest, solange React noch
 // lädt. Er ist per Konstruktion nicht unit-testbar — er lebt in index.html und
@@ -41,7 +41,7 @@ describe('Zurück-Wächter im Boot-Skript', () => {
     expect(guard, 'BOOT_BACK_GUARD fehlt in vite.config.ts').toBeTruthy()
     expect(guard).toContain('pushState')
     expect(guard).toContain("addEventListener('popstate'")
-    // Der Übergabe-Schalter, den App.tsx umlegt.
+    // Der Übergabe-Schalter, den die App (rahmen/useZurueckKnopf.ts) umlegt.
     expect(guard).toContain('werkoraBackGuard')
   })
 
@@ -50,8 +50,8 @@ describe('Zurück-Wächter im Boot-Skript', () => {
     expect(viteConfig).toContain("createHash('sha256').update(BOOT_SCRIPT_BODY)")
   })
 
-  it('App.tsx übernimmt vom Bootstrap, statt doppelt zu pushen', () => {
-    expect(appSource).toContain('window.werkoraBackGuard?.(false)')
-    expect(appSource).toContain('window.werkoraBackGuard?.(true)')
+  it('die App übernimmt vom Bootstrap, statt doppelt zu pushen', () => {
+    expect(zurueckSource).toContain('window.werkoraBackGuard?.(false)')
+    expect(zurueckSource).toContain('window.werkoraBackGuard?.(true)')
   })
 })

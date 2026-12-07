@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { ColumnFilter, activeSectionCount, clearedValues } from './ColumnFilter'
-import type { FilterSection, FilterValues } from './ColumnFilter'
+import { ColumnFilter } from './ColumnFilter'
+import { activeSectionCount, clearedValues } from './columnFilterWerte'
+import type { FilterSection, FilterValues } from './columnFilterWerte'
 
 // Spec: docs/specs/projektliste-filter-sortierung.md §3.1, §3.2a, §7.
 

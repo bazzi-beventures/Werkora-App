@@ -5,7 +5,8 @@ import { deletePricingRule, listPricingRules, savePricingRule } from '../../api/
 import type { PricingRule } from '../../api/admin/pricingRules'
 import { listSuppliers } from '../../api/admin/suppliers'
 import type { Supplier } from '../../api/admin/suppliers'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 interface EditState {
   supplier_name: string

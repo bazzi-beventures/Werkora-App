@@ -12,7 +12,8 @@ import { fmtDate } from '../utils/format'
 import ProjektAnlegenFormular, { type ProjektWerte } from './ProjektAnlegenFormular'
 import { draftHerkunft, eingangText } from './projectDraftHerkunft'
 import { workTypeLabel } from '../../api/workTypes'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 type StatusFilter = 'open' | 'converted' | 'rejected' | 'all'
 

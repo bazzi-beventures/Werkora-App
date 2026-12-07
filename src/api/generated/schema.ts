@@ -709,6 +709,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KundenstammEintrag"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/eingang/{item_id}": {
         parameters: {
             query?: never;
@@ -3530,41 +3565,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/pwa/admin/quotes/{quote_id}/prospekte": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Successful Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Prospekte"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/pwa/admin/quotes/{quote_id}/regenerate": {
         parameters: {
             query?: never;
@@ -6043,6 +6043,35 @@ export interface components {
         Kundenlink: {
             url: string;
         };
+        /**
+         * @description Ein Kunde, wie ihn die Auswahlfelder brauchen (Kundenwahl und Kontakt-
+         *     Vorschläge der Projektmaske, Kundenwahl der Offerte und der freien Rechnung).
+         *     Ohne Notizen, Druck-/Versandvorgaben und Zeitstempel — die Bearbeitung holt den
+         *     Kunden einzeln (``GET /admin/customers/{id}``).
+         */
+        KundenstammEintrag: {
+            id: string;
+            /** @description Anzeigename; bei aufgeteilten Kunden «Vorname Nachname». */
+            name: string;
+            /** @description Vorname — beide null: Altbestand, nicht aufgeteilt. */
+            first_name?: string | null;
+            last_name?: string | null;
+            /** @description Schlüssel ('herr', 'frau', …), nicht die Druckform. */
+            salutation: string | null;
+            company: string | null;
+            email: string | null;
+            additional_emails: components["schemas"]["ZusatzEmail"][] | null;
+            phone: string | null;
+            phone_landline: string | null;
+            address: string | null;
+            billing_name: string | null;
+            billing_address: string | null;
+            object_address: string | null;
+            local_contact_name: string | null;
+            local_contact_phone: string | null;
+            owner_contact_name: string | null;
+            owner_contact_phone: string | null;
+        };
         LohnZeile: {
             description: string;
             quantity: number;
@@ -6468,10 +6497,6 @@ export interface components {
             supplier_id?: string | null;
             category?: string | null;
             positions?: components["schemas"]["ProduktPosition"][];
-        };
-        /** @description Veraltet (Vorgänger von send-attachments, für gecachte PWA-Stände). */
-        Prospekte: {
-            prospekte: components["schemas"]["Anhang"][];
         };
         /** @description Ampel eines Mandanten; Fenster 7 Tage, Basis die 21 Tage davor. */
         RapportBotAmpel: {
@@ -7091,6 +7116,10 @@ export interface components {
             vorschlag: components["schemas"]["KorrekturVorschlag"] | null;
             /** @description Ab 2 ersetzt die Korrektur nur die letzte Sitzung. */
             sitzungen: number;
+        };
+        ZusatzEmail: {
+            email: string;
+            label: string | null;
         };
         ZuschlagZeile: {
             description: string;

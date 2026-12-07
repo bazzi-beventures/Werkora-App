@@ -67,9 +67,6 @@ const ALLE: readonly string[] = [
 export const istMandantScreen = (s: string): s is MandantScreen =>
   (MANDANT_SCREENS as readonly string[]).includes(s)
 
-export const istRechnungScreen = (s: string): s is RechnungScreen =>
-  (RECHNUNG_SCREENS as readonly string[]).includes(s)
-
 /**
  * Wer sieht den Bereich «Rechnungen» (§8.3)?
  *

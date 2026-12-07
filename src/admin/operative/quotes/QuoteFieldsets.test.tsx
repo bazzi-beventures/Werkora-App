@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ExtraProductsFieldset, LaborFieldset, SpecialPositionsFieldset } from './QuoteFieldsets'
-import type { Reorder } from '../QuoteRowControls'
+import type { Reorder } from '../useReorder'
 
 // Diese Sektionen standen bis Charge H2 zweimal im QuotesScreen (Erstellen und
 // Bearbeiten) und sind jetzt eine. Der Test hält die Stellen fest, an denen sich

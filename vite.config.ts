@@ -69,8 +69,8 @@ const BOOT_KILL_SWITCH = `(function(){try{var m=document.querySelector('meta[nam
 // Benachrichtigung geöffnete App liest ihre Nachricht aus `#notif=…`. Ein
 // hash-loser Eintrag würde sie verschlucken.
 //
-// `werkoraBackGuard(false)` schaltet den Listener ab, sobald App.tsx seinen
-// eigenen registriert hat — sonst pusht jeder Zurück-Druck zwei Einträge.
+// `werkoraBackGuard(false)` schaltet den Listener ab, sobald die App
+// (src/rahmen/useZurueckKnopf.ts) ihren eigenen registriert hat — sonst pusht jeder Zurück-Druck zwei Einträge.
 // Eigene IIFE, weil der Kill-Switch oben mehrere frühe `return`s hat.
 const BOOT_BACK_GUARD = `(function(){try{history.pushState(null,'',location.href);var a=1;window.addEventListener('popstate',function(){if(a)history.pushState(null,'',location.href);});window.werkoraBackGuard=function(v){a=v?1:0;};}catch(e){}})();`
 

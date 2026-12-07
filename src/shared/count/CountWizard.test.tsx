@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import CountWizard, { parseMenge } from './CountWizard'
+import CountWizard from './CountWizard'
+import { parseMenge } from './parseMenge'
 import { closeStockCount, getStockCount, recordCountItem } from '../../api/inventory'
 import type { StockCountDetail, StockCountItem } from '../../api/inventory'
 

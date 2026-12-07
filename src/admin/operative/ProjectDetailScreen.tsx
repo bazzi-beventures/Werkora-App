@@ -7,13 +7,14 @@ import { suggestAppointmentKind } from './projectAppointments'
 import { kundenstammEintragen } from '../../api/admin/kundenstamm'
 import { useKundenstamm } from './useKundenstamm'
 import type { Kontakt, Project } from '../../api/admin/projects'
-import type { Customer } from '../../api/admin/customers'
+import type { KundenstammEintrag } from '../../api/admin/customers'
 import { CustomerFromKontaktDialog } from './projectDetail/CustomerFromKontaktDialog'
 import { NewCustomerDialog } from './projectDetail/NewCustomerDialog'
 import { customerToLink, linkKontakteToCustomers } from './projectDetail/kontaktKundenstamm'
 import type { QuoteDetail } from './quotes/quoteTypes'
 import { hasQuoteDraft } from './quotes/quoteDraft'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { SendQuoteDialog } from './SendQuoteDialog'
 import { quoteRecipientSuggestions } from './quoteRecipients'
 import { SendOrderConfirmationDialog, SendThankyouDialog } from './SendQuoteMailDialog'
@@ -376,7 +377,7 @@ export default function ProjectDetailScreen({
 
   // Kunden sind angelegt: Zeilen verknüpfen und — hat das Projekt noch keinen
   // Kunden — den neuen als Projektkunden setzen. Erst dann der Absprung.
-  async function handleCustomersCreated(created: Customer[]) {
+  async function handleCustomersCreated(created: KundenstammEintrag[]) {
     const saved = customerPrompt?.saved ?? null
     const target = saved ?? project
     let updated: Project | null = saved

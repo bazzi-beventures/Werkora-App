@@ -9,13 +9,13 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import type { ToastFn } from '../components/useToast'
 import { useUnsavedChangesGuard } from '../unsavedChanges'
-import { fmtDate, formatDateTime } from '../utils/format'
+import { fmtDate, fmtWaehrung, formatDateTime } from '../utils/format'
 import KreditorBeleg from './KreditorBeleg'
 import { AblehnenDialog, NeuerLieferantDialog, VisumDialog, type NeuerLieferant } from './KreditorDialoge'
 import KreditorKopf from './KreditorKopf'
 import KreditorPositionen from './KreditorPositionen'
 import {
-  POLL_MS, baueKreditorPatch, fmtBetrag, istGeaendert, kopfAus, leseFehlerLabel, parseZahl,
+  POLL_MS, baueKreditorPatch, istGeaendert, kopfAus, leseFehlerLabel, parseZahl,
   statusBadgeClass, statusLabel, zeilenAus, type KopfEntwurf, type ZeilenEntwurf,
 } from './kreditorenLogik'
 
@@ -198,13 +198,13 @@ export default function KreditorDetail({ billId, isMobile, showToast, onClose, o
         <span className="kred-detail-titel">{titel}</span>
         <span className={statusBadgeClass(bill.status)}>{statusLabel(bill.status)}</span>
         {bill.is_credit_note && <span className="kred-marke">Gutschrift</span>}
-        <span style={{ marginLeft: 'auto', fontWeight: 600 }}>{fmtBetrag(bill.gross_total, bill.currency)}</span>
+        <span style={{ marginLeft: 'auto', fontWeight: 600 }}>{fmtWaehrung(bill.gross_total, bill.currency)}</span>
       </div>
 
       {bill.skonto_pct && bill.skonto_until && (
         <div className="kred-skonto" style={{ marginBottom: 8 }}>
           {bill.skonto_pct} % Skonto bis {fmtDate(bill.skonto_until)}
-          {skontoBetrag !== null ? ` — ${fmtBetrag(skontoBetrag, bill.currency)}` : ''}
+          {skontoBetrag !== null ? ` — ${fmtWaehrung(skontoBetrag, bill.currency)}` : ''}
         </div>
       )}
 

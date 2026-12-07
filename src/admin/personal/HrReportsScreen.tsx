@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { acknowledgeArgViolation, getHrTimesheet, listArgViolations } from '../../api/admin/hr'
+import { acknowledgeArgViolation, exportHrTimesheets, getHrTimesheet, listArgViolations } from '../../api/admin/hr'
 import type {
   ArgViolation as DbViolation, HrSession as Session, HrTimesheet as TimesheetData, StaffRoleName as StaffRole,
 } from '../../api/admin/hr'
 import { useVisibilityPolling } from '../../hooks/useVisibilityPolling'
 import MultiDropdown from '../kpis/components/MultiDropdown'
 import '../kpis/kpi-dashboard.css'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
+import { monthRangeISO } from '../utils/calendarHelpers'
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 const LS_SHOW_MANAGEMENT = 'hr_reports_show_management'
 
 const MANAGEMENT_ROLES: ReadonlySet<StaffRole> = new Set<StaffRole>(['management', 'superadmin'])
@@ -45,9 +46,7 @@ function groupByStaff(sessions: Session[]) {
 }
 
 export default function HrReportsScreen() {
-  const now = new Date()
-  const defaultFrom = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10)
-  const defaultTo = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10)
+  const [defaultFrom, defaultTo] = monthRangeISO()
 
   const [tab, setTab] = useState<'timesheet' | 'violations'>('timesheet')
   const [dateFrom, setDateFrom] = useState(defaultFrom)
@@ -168,7 +167,7 @@ export default function HrReportsScreen() {
       for (const n of visibleStaffNames) if (prev.has(n)) next.add(n)
       return next
     })
-  }, [visibleStaffNames.join('|')])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visibleStaffNames.join('|')])  // eslint-disable-line react-hooks/exhaustive-deps -- verglichen wird der Inhalt, nicht die Identität des Arrays
 
   function toggleStaff(name: string) {
     setStaffFilterUserModified(true)
@@ -196,24 +195,9 @@ export default function HrReportsScreen() {
     }
     setExporting(true)
     try {
-      const res = await fetch(`${BASE_URL}/pwa/admin/hr/export-timesheets`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date_from: dateFrom,
-          date_to: dateTo,
-          ...(filtered ? { staff_names: Array.from(selectedStaff) } : {}),
-        }),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: res.statusText }))
-        throw new Error(err.detail || 'Export fehlgeschlagen')
-      }
-      const blob = await res.blob()
-      const disposition = res.headers.get('Content-Disposition') ?? ''
-      const match = disposition.match(/filename="?([^"]+)"?/)
-      const filename = match ? match[1] : `Stunden-Export_${dateFrom}_${dateTo}.xlsx`
+      const { blob, filename } = await exportHrTimesheets(
+        dateFrom, dateTo, filtered ? Array.from(selectedStaff) : undefined,
+      )
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

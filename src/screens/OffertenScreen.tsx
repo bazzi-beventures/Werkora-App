@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch, ApiError, apiUrl } from '../api/client'
 import { QUOTE_STATUS_LABELS } from '../admin/constants/statuses'
 import { groupQuotesByProject, quoteCountLabel } from './offerten/groupQuotes'
+import { fmtCHF, fmtTag } from '../admin/utils/format'
 
 interface Quote {
   id: number
@@ -35,17 +36,6 @@ const STATUS_COLORS: Record<string, string> = {
   abgelehnt: 'var(--accent-red)',
   absage: 'var(--accent-red)',
   archiviert: 'var(--muted)',
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return ''
-  const [y, m, d] = iso.slice(0, 10).split('-')
-  return `${d}.${m}.${y}`
-}
-
-function formatChf(amount: number | null): string {
-  if (amount == null) return ''
-  return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(amount)
 }
 
 export default function OffertenScreen({ logoUrl, onNavHome, onNavArbeitszeit, onNavProjekte, onNavProfile, onLoggedOut }: Props) {
@@ -112,18 +102,18 @@ export default function OffertenScreen({ logoUrl, onNavHome, onNavArbeitszeit, o
                 </div>
                 <div className="projekte-detail-row" style={{ marginTop: 6 }}>
                   <span className="projekte-detail-label">Datum</span>
-                  <span className="projekte-detail-value">{formatDate(q.quote_date)}</span>
+                  <span className="projekte-detail-value">{fmtTag(q.quote_date, '')}</span>
                 </div>
                 {q.total_amount != null && (
                   <div className="projekte-detail-row">
                     <span className="projekte-detail-label">Betrag (inkl. MwSt.)</span>
-                    <span className="projekte-detail-value" style={{ fontWeight: 600 }}>{formatChf(q.total_amount)}</span>
+                    <span className="projekte-detail-value" style={{ fontWeight: 600 }}>{q.total_amount == null ? '' : fmtCHF(q.total_amount)}</span>
                   </div>
                 )}
                 {q.valid_until && (
                   <div className="projekte-detail-row">
                     <span className="projekte-detail-label">Gültig bis</span>
-                    <span className="projekte-detail-value">{formatDate(q.valid_until)}</span>
+                    <span className="projekte-detail-value">{fmtTag(q.valid_until, '')}</span>
                   </div>
                 )}
                 {q.storage_path ? (

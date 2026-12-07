@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { filterGallery } from './MaterialPhotoPicker'
+import { filterGallery } from './filterGallery'
 import { GalleryMaterialOption } from '../api/chat'
 
 const ITEMS: GalleryMaterialOption[] = [

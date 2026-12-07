@@ -25,7 +25,8 @@ vi.mock('./CustomerCombobox', () => ({
   ),
 }))
 
-import FreeInvoiceDialog, { zeilenPruefen } from './FreeInvoiceDialog'
+import FreeInvoiceDialog from './FreeInvoiceDialog'
+import { zeilenPruefen } from './freeInvoiceZeilen'
 
 const zeile = (over: Partial<{ text: string; menge: string; einheit: string; einzelpreis: string }> = {}) => ({
   text: 'Abo', menge: '1', einheit: 'Mt', einzelpreis: '70', ...over,

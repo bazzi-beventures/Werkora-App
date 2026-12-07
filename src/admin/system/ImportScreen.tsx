@@ -9,7 +9,9 @@ import type {
 } from '../../api/admin/materialImport'
 import { listSuppliers } from '../../api/admin/suppliers'
 import type { Supplier } from '../../api/admin/suppliers'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
+import { fmtWaehrung } from '../utils/format'
 
 type Mode = 'single' | 'per_row' | 'own'
 
@@ -17,8 +19,6 @@ interface Props {
   /** Feature-Flag import_eigenartikel — schaltet den Modus „Eigene Artikel" frei. */
   ownArticleEnabled?: boolean
 }
-
-const fmtChf = (n: number | null) => (n == null ? '—' : `CHF ${n.toFixed(2)}`)
 
 const ACTION_LABEL: Record<Action, string> = {
   new: 'Neu',
@@ -423,10 +423,10 @@ export default function ImportScreen({ ownArticleEnabled = false }: Props) {
                     <td>{row.name}</td>
                     <td style={{ fontFamily: 'var(--mono)' }}>
                       {row.action === 'update' && row.old_cost_price != null && row.cost_price != null && Math.abs(row.old_cost_price - row.cost_price) > 0.005 ? (
-                        <span><span style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{fmtChf(row.old_cost_price)}</span> → {fmtChf(row.cost_price)}</span>
-                      ) : fmtChf(row.cost_price)}
+                        <span><span style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{fmtWaehrung(row.old_cost_price)}</span> → {fmtWaehrung(row.cost_price)}</span>
+                      ) : fmtWaehrung(row.cost_price)}
                     </td>
-                    <td style={{ fontFamily: 'var(--mono)', color: 'var(--muted)' }}>{fmtChf(row.unit_price)}</td>
+                    <td style={{ fontFamily: 'var(--mono)', color: 'var(--muted)' }}>{fmtWaehrung(row.unit_price)}</td>
                     <td>
                       <span
                         className="admin-badge"

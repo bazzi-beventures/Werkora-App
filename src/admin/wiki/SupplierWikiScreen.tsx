@@ -5,7 +5,8 @@ import {
   deleteWikiHandbook, listWikiHandbooks, reindexWiki, reindexWikiHandbook,
   updateWikiHandbook, uploadWikiHandbook, type WikiHandbook,
 } from '../../api/wiki'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 // ─── Lieferanten-Wiki: Handbücher hochladen, benennen, neu einlesen ──────────
 //
@@ -35,7 +36,7 @@ function formatBytes(n?: number | null): string {
 }
 
 /** Läuft noch irgendwo ein Index? Dann lohnt das Nachladen. */
-export function hasRunningIndex(handbooks: { index_status: string }[]): boolean {
+function hasRunningIndex(handbooks: { index_status: string }[]): boolean {
   return handbooks.some(h => h.index_status === 'pending' || h.index_status === 'running')
 }
 

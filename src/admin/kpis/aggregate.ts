@@ -40,25 +40,6 @@ export function sumOrNull<T>(rows: readonly T[], pick: (row: T) => unknown): num
   return total
 }
 
-/**
- * Summe über mehrere Spalten je Zeile (z. B. `marge_arbeit + marge_material`).
- * Fehlt in einer Zeile einer der Summanden, ist das Ergebnis `null`.
- */
-export function sumFieldsOrNull<T>(
-  rows: readonly T[],
-  picks: readonly ((row: T) => unknown)[],
-): number | null {
-  let total = 0
-  for (const row of rows) {
-    for (const pick of picks) {
-      const value = finite(pick(row))
-      if (value === null) return null
-      total += value
-    }
-  }
-  return total
-}
-
 /** Grösster Markerwert über alle Zeilen — untere Schranke für das Datenqualitäts-Banner. */
 export function maxOrZero<T>(rows: readonly T[], pick: (row: T) => unknown): number {
   let max = 0

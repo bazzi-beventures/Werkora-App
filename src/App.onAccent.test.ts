@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { onAccentColor } from './App'
+import { onAccentColor } from './brand/palette'
 
 // Welche Schrift auf der Akzentfläche steht, entscheidet über Lesbarkeit —
 // und die Fläche wechselt: vor dem Login Werkora-Amber, danach die Farbe des

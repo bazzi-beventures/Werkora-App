@@ -4,8 +4,9 @@
 import { describe, expect, it } from 'vitest'
 import type { BelegKarte, BelegNachricht } from '../../api/buchhaltung'
 import {
-  aktiverBeleg, chatSpur, fmtChf, herkunftLabel, standLabel, wartet, wissenEingabe, zeilenBetrag,
+  aktiverBeleg, chatSpur, herkunftLabel, standLabel, wartet, wissenEingabe, zeilenBetrag,
 } from './buchhaltungLogik'
+import { fmtWaehrung } from '../utils/format'
 
 function karte(over: Partial<BelegKarte> = {}): BelegKarte {
   return {
@@ -72,8 +73,8 @@ describe('Beschriftungen', () => {
   it('Herkunft und Beträge', () => {
     expect(herkunftLabel('verlauf')).toBe('wie zuletzt')
     expect(herkunftLabel(null)).toBe('')
-    expect(fmtChf(null)).toBe('—')
-    expect(fmtChf(12.5)).toMatch(/^CHF 12[.,]50$/)
+    expect(fmtWaehrung(null)).toBe('—')
+    expect(fmtWaehrung(12.5)).toMatch(/^CHF 12[.,]50$/)
     expect(zeilenBetrag({ net_amount: 89.2, buchungsbetrag: 44.6, anteil_prozent: 50 })).toMatch(/^44[.,]60 \(50 % von 89[.,]20\)$/)
   })
 })

@@ -3,7 +3,7 @@
 // Teil des api/admin/-Barrels (Charge H1): eine Datei je Domäne, gebündelt in
 // index.ts — bestehende `from '../api/admin'`-Importe bleiben damit gültig.
 
-import { apiFetch } from '../client'
+import { apiBlobFetch, apiFetch, parseDispositionFilename } from '../client'
 
 // Rolle des Kontos hinter einem Mitarbeiter — steuert im Timesheet, ob die Zeile
 // zur Verwaltung gehört (ausblendbar). NICHT zu verwechseln mit `StaffRole` in
@@ -55,6 +55,24 @@ export interface HrTimesheet {
 
 export async function getHrTimesheet(dateFrom: string, dateTo: string): Promise<HrTimesheet> {
   return apiFetch<HrTimesheet>(`/pwa/admin/hr/timesheet?date_from=${dateFrom}&date_to=${dateTo}`)
+}
+
+/** Stunden-Export fürs Lohnbüro (xlsx). `staffNames` nur, wenn die Auswahl
+ *  eingeschränkt ist — ohne exportiert der Server alle, auch wer im Zeitraum nur
+ *  Rapporte hat. Läuft über `apiBlobFetch`, damit der Konto-Header mitgeht
+ *  (api/sitzungsKonto.ts): ein Lohn-Export aus dem falschen Mandanten wäre der
+ *  teuerste Fall des Tab-Wechsels. */
+export async function exportHrTimesheets(
+  dateFrom: string, dateTo: string, staffNames?: string[],
+): Promise<{ blob: Blob; filename: string }> {
+  const { blob, headers } = await apiBlobFetch('/pwa/admin/hr/export-timesheets', {
+    date_from: dateFrom,
+    date_to: dateTo,
+    ...(staffNames ? { staff_names: staffNames } : {}),
+  })
+  const filename = parseDispositionFilename(headers.get('Content-Disposition') ?? '')
+    ?? `Stunden-Export_${dateFrom}_${dateTo}.xlsx`
+  return { blob, filename }
 }
 
 // ─── ArG-Verstösse ──────────────────────────────────────────

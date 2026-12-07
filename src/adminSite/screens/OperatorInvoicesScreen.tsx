@@ -6,11 +6,12 @@ import {
 } from '../../api/admin/invoices'
 import type { Invoice } from '../../api/admin/invoices'
 import { getAllCustomers } from '../../api/admin/customers'
-import type { Customer } from '../../api/admin/customers'
+import type { KundenstammEintrag } from '../../api/admin/customers'
 import FreeInvoiceDialog from '../../admin/operative/FreeInvoiceDialog'
 import { AdminCardList } from '../../admin/components/AdminCardList'
 import { ConfirmDialog } from '../../admin/components/ConfirmDialog'
-import { ToastHost, useToast } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import { useIsMobile } from '../../admin/useIsMobile'
 import { fmtCHF, fmtDate, todayISO } from '../../admin/utils/format'
 import { isInvoiceOpen } from '../../admin/utils/openInvoices'
@@ -52,7 +53,7 @@ export default function OperatorInvoicesScreen() {
   const isMobile = useIsMobile()
   const { toast, showToast } = useToast()
 
-  const [kunden, setKunden] = useState<Customer[]>([])
+  const [kunden, setKunden] = useState<KundenstammEintrag[]>([])
   const [dialogOffen, setDialogOffen] = useState(false)
 
   const [confirmPaid, setConfirmPaid] = useState<Invoice | null>(null)

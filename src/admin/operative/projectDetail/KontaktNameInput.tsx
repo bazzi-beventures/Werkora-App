@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Customer } from '../../../api/admin/customers'
+import type { KundenstammEintrag } from '../../../api/admin/customers'
 import { useIsMobile } from '../../useIsMobile'
 import {
   KontaktCandidate, ROLE_LABELS, searchKontaktCandidates,
@@ -22,7 +22,7 @@ interface Props {
   onChange: (name: string) => void
   /** Vorschlag angeklickt — der Aufrufer füllt daraus die ganze Zeile. */
   onPick: (cand: KontaktCandidate) => void
-  customers: readonly Customer[]
+  customers: readonly KundenstammEintrag[]
   id?: string
   ariaLabel?: string
   autoComplete?: string

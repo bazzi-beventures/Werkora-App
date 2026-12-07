@@ -14,6 +14,7 @@ import { syncOfflineRapporte } from '../api/rapportSync'
 import { BerichtType } from './BerichtScreen'
 import { useKorrekturVorbelegung } from '../shared/useKorrekturVorbelegung'
 import { StempelDesTages } from '../shared/StempelDesTages'
+import { toDateStr } from '../admin/utils/calendarHelpers'
 
 interface Props {
   displayName: string
@@ -96,7 +97,7 @@ const ACTIONS: Action[] = [
   },
 ]
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => toDateStr(new Date())
 
 export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHome, onNavProjekte, onNavProfile, onLoggedOut, onOpenBericht, onNavAbsenzen }: Props) {
   // Gleiche Regel wie im HomeScreen: `user_light` ist reiner Zeiterfasser —

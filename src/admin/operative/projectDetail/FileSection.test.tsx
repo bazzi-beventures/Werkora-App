@@ -11,7 +11,8 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { FileSections, PROJECT_DOC_SECTIONS, QUOTE_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './FileSection'
+import { FileSections } from './FileSection'
+import { PROJECT_DOC_SECTIONS, QUOTE_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './fileSections'
 import type { ProjectFile, ProjectFileCategory } from './types'
 
 function makeFile(category: ProjectFileCategory | null, filename: string): ProjectFile {

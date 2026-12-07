@@ -2,7 +2,8 @@ import { useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import type { TravelCostRow } from '../../../api/admin'
 import { useTenantSetting } from '../../../admin/configuration/useTenantSetting'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 
 // ─── Fahrtkosten-Tab: Distanz-Staffelung pro Mandant ─────────────────────────
 //

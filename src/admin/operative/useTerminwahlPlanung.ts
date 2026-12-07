@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   type NachfassFall, type Reservation, fetchNachfassen, fetchReservationen,
 } from '../../api/serviceBegleitung'
+import { queryClient } from '../../shared/queryClient'
+import { EINSATZ_TAKT, useTaktLaeuft } from './einsatzTakt'
 import { shiftISO, toDateStr } from '../utils/calendarHelpers'
 import { type CalendarEntry, type PlannedSlot, type StaffLite, VORSCHLAG_PREFIX } from './scheduleShared'
 import type { ScheduleProject } from '../../api/admin'
@@ -17,7 +20,10 @@ import type { ScheduleProject } from '../../api/admin'
 
 export const RESERVATION_PREFIX = `${VORSCHLAG_PREFIX}res:`
 const ZEIGEN_KEY = 'einsatzplanung-reservationen-zeigen'
-const TAKT_MS = 60_000
+export const RESERVATIONEN_KEY = ['einsatzplanung', 'reservationen'] as const
+export const NACHFASSEN_KEY = ['einsatzplanung', 'nachfassen'] as const
+const KEINE_RESERVATIONEN: Reservation[] = []
+const KEINE_FAELLE: NachfassFall[] = []
 
 function gespeichert(): boolean {
   try { return window.localStorage.getItem(ZEIGEN_KEY) !== '0' } catch { return true }
@@ -31,26 +37,28 @@ export interface TerminwahlPlanung {
 }
 
 export function useTerminwahlPlanung(aktiv: boolean, mitFaellen: boolean): TerminwahlPlanung {
-  const [reservationen, setReservationen] = useState<Reservation[]>([])
-  const [faelle, setFaelle] = useState<NachfassFall[]>([])
   const [zeigen, setZeigen] = useState(gespeichert)
+  const laeuft = useTaktLaeuft()
 
-  useEffect(() => {
-    if (!aktiv) return
-    let alive = true
-    const laden = () => {
+  // Zwei Abfragen statt einer Schleife: scheitert die eine, behält die andere ihren
+  // Stand. Einmal je Minute, Pause bei verstecktem Tab und offline (`EINSATZ_TAKT`).
+  // Das Fenster (gestern bis +120 Tage) zählt je Abruf neu vom heutigen Tag aus.
+  const reservationen = useQuery({
+    queryKey: RESERVATIONEN_KEY,
+    // Still bei Fehler: ohne Ebene wird weiter geplant.
+    queryFn: async () => {
       const heute = toDateStr(new Date())
-      fetchReservationen(shiftISO(heute, -1), shiftISO(heute, 120))
-        .then(r => { if (alive) setReservationen(r.reservationen) })
-        .catch(() => { /* still: ohne Ebene wird weiter geplant */ })
-      if (mitFaellen) {
-        fetchNachfassen().then(r => { if (alive) setFaelle(r.faelle) }).catch(() => {})
-      }
-    }
-    laden()
-    const timer = window.setInterval(laden, TAKT_MS)
-    return () => { alive = false; window.clearInterval(timer) }
-  }, [aktiv, mitFaellen])
+      return (await fetchReservationen(shiftISO(heute, -1), shiftISO(heute, 120))).reservationen
+    },
+    enabled: aktiv && laeuft,
+    ...EINSATZ_TAKT,
+  }, queryClient).data
+  const faelle = useQuery({
+    queryKey: NACHFASSEN_KEY,
+    queryFn: async () => (await fetchNachfassen()).faelle,
+    enabled: aktiv && mitFaellen && laeuft,
+    ...EINSATZ_TAKT,
+  }, queryClient).data
 
   function umschalten() {
     setZeigen(v => {
@@ -59,7 +67,12 @@ export function useTerminwahlPlanung(aktiv: boolean, mitFaellen: boolean): Termi
     })
   }
 
-  return { reservationen: aktiv ? reservationen : [], zeigen, umschalten, faelle: aktiv ? faelle : [] }
+  return {
+    reservationen: aktiv ? reservationen ?? KEINE_RESERVATIONEN : KEINE_RESERVATIONEN,
+    zeigen,
+    umschalten,
+    faelle: aktiv && mitFaellen ? faelle ?? KEINE_FAELLE : KEINE_FAELLE,
+  }
 }
 
 /** Reservationen als gestrichelte Kalender-Einträge; Projekte ausserhalb der Liste fallen weg. */

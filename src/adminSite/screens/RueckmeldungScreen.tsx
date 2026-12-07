@@ -22,7 +22,8 @@ import {
   type AuswahlProjekt, type Kampagne, type Plan, type Stand,
 } from '../../api/rueckmeldung'
 import { ApiError } from '../../api/client'
-import { useToast, ToastHost } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import { ConfirmDialog } from '../../admin/components/ConfirmDialog'
 import RueckmeldungAuswahl from './RueckmeldungAuswahl'
 import { auswaehlbar, fehlendeGleicheAdresse } from './rueckmeldungFilter'

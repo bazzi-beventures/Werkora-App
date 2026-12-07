@@ -13,6 +13,7 @@ import { mapsUrl } from '../../shared/mapsLink'
 import { useSwipe } from '../../shared/swipe'
 import { kindColor } from '../kindColors'
 import { UnterwegsKnopf } from './UnterwegsKnopf'
+import { fmtTag } from '../../admin/utils/format'
 
 // Der Wochenplan des Monteurs — zweite Ansicht in «Meine Projekte», neben den
 // Kacheln. Form: EIN Tag pro Bildschirm, gewischt wird die Woche.
@@ -55,11 +56,6 @@ const WEEKDAYS_LANG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'
 
 /** '2026-08-25' → '25.08.2026'. Lokal formatiert statt über Date: das ISO-Datum
  *  ist tageweise gemeint, ein Umweg über die Zeitzone könnte es verschieben. */
-function fmtDate(iso: string): string {
-  const [y, m, d] = iso.split('-')
-  return `${d}.${m}.${y}`
-}
-
 function ChevronLeft() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -217,7 +213,7 @@ export function Wochenplan<P extends WochenplanProject>({ projects, userId, onSe
 
   const weekLabel = week
     ? `KW ${week.week_number} · ${week.week_label}`
-    : `${fmtDate(monday)} – ${fmtDate(shiftDayISO(monday, 6))}`
+    : `${fmtTag(monday)} – ${fmtTag(shiftDayISO(monday, 6))}`
   const strip = Array.from({ length: 7 }, (_, i) => shiftDayISO(monday, i))
   // Position des gewählten Tages in der Leiste — Fallback für den Wochentagsnamen,
   // solange die Woche noch lädt.
@@ -273,7 +269,7 @@ export function Wochenplan<P extends WochenplanProject>({ projects, userId, onSe
               className={cls}
               role="tab"
               aria-selected={iso === selectedIso}
-              aria-label={`${WEEKDAYS_LANG[i]}, ${fmtDate(iso)}`}
+              aria-label={`${WEEKDAYS_LANG[i]}, ${fmtTag(iso)}`}
               onClick={() => setSelectedIso(iso)}
             >
               <span className="wplan-strip-dow">{DOW[i]}</span>
@@ -294,7 +290,7 @@ export function Wochenplan<P extends WochenplanProject>({ projects, userId, onSe
             {day?.weekday ?? WEEKDAYS_LANG[selectedIndex]}
             {selectedIso === today && <span className="wplan-today-badge">Heute</span>}
           </div>
-          <div className="wplan-dayhead-date">{day?.date ?? fmtDate(selectedIso)}</div>
+          <div className="wplan-dayhead-date">{day?.date ?? fmtTag(selectedIso)}</div>
         </div>
         <button className="wplan-nav-btn" aria-label="Nächster Tag" onClick={() => goDay(1)}>
           <ChevronRight />

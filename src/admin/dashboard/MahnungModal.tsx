@@ -8,7 +8,8 @@ import {
   MahnStufe, mahnschreibenPdfUrl, markReminderSentByPost,
 } from '../../api/admin'
 import { daysSince, fmtCHF, fmtDate } from '../utils/format'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { projektKarteProps } from './projektKarte'
 
 export interface MahnungModalProps {

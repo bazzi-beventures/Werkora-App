@@ -3,7 +3,8 @@ import {
   getAntwortVorlagen, resetAntwortVorlage, saveAntwortVorlage,
   type AntwortArt, type AntwortVorlage, type AntwortVorlagen,
 } from '../../../api/admin/mailEingang'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 /**
  * Vorlagen → Mail-Antworten — docs/specs/mail-eingang-aufgaben-antworten.md §5.3.

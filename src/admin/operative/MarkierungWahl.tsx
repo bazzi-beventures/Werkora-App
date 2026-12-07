@@ -1,6 +1,7 @@
 import type { TerminFarbe } from '../../api/admin/tenant'
 import { useTerminFarben } from './terminFarben'
 import { TerminFarbeWahl } from './TerminFarbeWahl'
+import { markierungDer } from './markierungDer'
 
 // Markierung an jedem Termin-Typ eines Kundenprojekts (docs/specs/
 // termin-farbkategorien.md §9, WW-100/WW-101): ein Eintrag der Terminfarben kann
@@ -9,11 +10,6 @@ import { TerminFarbeWahl } from './TerminFarbeWahl'
 // ändert; ohne Häkchen gilt wieder die Standardfarbe der Kundeneinsätze (§8).
 // Trägt der Termin noch eine ältere andere Farbe, bleibt dazu das Feld
 // «Terminfarbe» sichtbar, bis jemand sie entfernt.
-
-/** Der Eintrag, der an jedem Termin-Typ wählbar ist — höchstens einer. */
-export function markierungDer(kategorien: TerminFarbe[]): TerminFarbe | undefined {
-  return kategorien.find(k => k.markierung)
-}
 
 interface Props {
   value: string | undefined

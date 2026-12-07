@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MobileFilterSheet } from './MobileFilterSheet'
 import { backHandlerCount, consumeBack, _resetBackHandlers } from '../../shared/backButton'
-import type { FilterSection, FilterValues } from './ColumnFilter'
+import type { FilterSection, FilterValues } from './columnFilterWerte'
 
 // Spec: docs/specs/projektliste-filter-sortierung.md §3.3.
 // Auf dem Handy gibt es keinen Spaltenkopf, an den ein Trichter passt — dieselben

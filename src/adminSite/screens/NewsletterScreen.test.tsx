@@ -21,7 +21,6 @@ vi.mock('../../api/newsletter', () => ({
   listEditions: () => listEditions(),
   sendEdition: (k: string, t: string | null) => sendEdition(k, t),
   previewHtml: (k: string, t: string, r: string) => previewHtml(k, t, r),
-  previewPush: vi.fn(),
 }))
 
 import NewsletterScreen from './NewsletterScreen'

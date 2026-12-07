@@ -11,7 +11,7 @@
 // ziehen den Speicher selbst nach — sonst fehlte ein eben angelegter Kunde bis
 // zum nächsten Abruf in der Auswahl.
 import { queryClient } from '../../shared/queryClient'
-import type { Customer } from './customers'
+import type { KundenstammEintrag } from './customers'
 
 export const KUNDENSTAMM_KEY = ['admin', 'kundenstamm'] as const
 
@@ -22,9 +22,9 @@ export const KUNDENSTAMM_FRISCH_MS = 5 * 60_000
 
 /** Angelegte oder geänderte Kunden in den Speicher übernehmen — nur wenn er schon
  *  geladen ist; sonst holt der nächste Screen ohnehin den aktuellen Stand. */
-export function kundenstammEintragen(kunden: readonly Customer[]): void {
+export function kundenstammEintragen(kunden: readonly KundenstammEintrag[]): void {
   if (!kunden.length) return
-  queryClient.setQueryData<Customer[]>(KUNDENSTAMM_KEY, prev => {
+  queryClient.setQueryData<KundenstammEintrag[]>(KUNDENSTAMM_KEY, prev => {
     if (!prev) return prev
     const neu = new Map(kunden.map(k => [String(k.id), k]))
     const ersetzt = prev.map(k => neu.get(String(k.id)) ?? k)
@@ -34,6 +34,6 @@ export function kundenstammEintragen(kunden: readonly Customer[]): void {
 }
 
 export function kundenstammEntfernen(id: string): void {
-  queryClient.setQueryData<Customer[]>(KUNDENSTAMM_KEY, prev =>
+  queryClient.setQueryData<KundenstammEintrag[]>(KUNDENSTAMM_KEY, prev =>
     prev?.filter(k => String(k.id) !== String(id)))
 }

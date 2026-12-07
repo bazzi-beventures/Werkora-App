@@ -1,4 +1,5 @@
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { isPlainClick, customerHref } from './customerLinkZiel'
 
 // Sprung aus einem Projekt auf die Kundenstammseite (Feature-Anfrage WW-9,
 // Gegenstück zu WF-3: docs/specs/kunden-projekte-verlinkung.md §5).
@@ -11,15 +12,6 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 //
 // Ohne `onOpen` bleibt es reiner Text: ein Hash-Link im laufenden Betrieb täte
 // nichts, der Sprung wird nur beim App-Start eingelöst.
-
-/** Linksklick ohne Modifier — alles andere gehört dem Browser (neuer Tab, Fenster). */
-export function isPlainClick(e: MouseEvent): boolean {
-  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
-}
-
-export function customerHref(customerId: string): string {
-  return `#/admin/customers/${encodeURIComponent(customerId)}`
-}
 
 export function CustomerLink({
   customerId, onOpen, children, title = 'Im Kundenstamm öffnen', style,

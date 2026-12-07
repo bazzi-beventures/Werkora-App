@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { abgewiesen, RapportBotAnsicht } from './RapportBotPanel'
+import { RapportBotAnsicht } from './RapportBotPanel'
+import { abgewiesen } from './rapportBotSummen'
 import type { RapportBotLage, RapportBotMandant } from '../../api/serviceHealth'
 
 function mandant(over: Partial<RapportBotMandant> = {}): RapportBotMandant {

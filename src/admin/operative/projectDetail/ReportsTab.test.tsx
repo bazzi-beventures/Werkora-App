@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ReportsTab, reportStatusBadge } from './tabs'
+import { ReportsTab } from './tabs'
+import { reportStatusBadge } from './reportStatusBadge'
 import type { ProjectReport } from './tabs'
 
 function makeReport(over: Partial<ProjectReport> = {}): ProjectReport {

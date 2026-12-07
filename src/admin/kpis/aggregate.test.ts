@@ -8,7 +8,6 @@ import {
   matchesSuche,
   maxOrZero,
   percentOrNull,
-  sumFieldsOrNull,
   sumOrNull,
 } from './aggregate'
 
@@ -58,18 +57,6 @@ describe('sumOrNull', () => {
 
   it('behandelt 0 als gültigen Wert, nicht als fehlend', () => {
     expect(sumOrNull([{ v: 0 }, { v: 0 }], (r) => r.v)).toBe(0)
-  })
-})
-
-describe('sumFieldsOrNull', () => {
-  it('summiert mehrere Spalten je Zeile', () => {
-    const rows = [{ a: 10, b: 5 }, { a: 1, b: 2 }]
-    expect(sumFieldsOrNull(rows, [(r) => r.a, (r) => r.b])).toBe(18)
-  })
-
-  it('gibt null zurück, wenn in einer Zeile ein Summand fehlt', () => {
-    const rows = [{ a: 10, b: 5 as number | null }, { a: 1, b: null }]
-    expect(sumFieldsOrNull(rows, [(r) => r.a, (r) => r.b])).toBeNull()
   })
 })
 

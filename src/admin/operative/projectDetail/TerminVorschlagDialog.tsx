@@ -7,6 +7,7 @@ import { APPOINTMENT_KIND_LABELS, APPOINTMENT_KINDS, type AppointmentKind } from
 import { backdropCloseProps } from '../../../shared/backdropClose'
 import { DauerAuswahl } from '../../components/DauerAuswahl'
 import { TerminwahlDialog } from './TerminwahlDialog'
+import { tagKurz } from './tagKurz'
 
 // Dialog «Termin vorschlagen» — Servicebegleitung Phase 3 (docs/specs/servicebegleitung.md §6.6).
 //
@@ -17,7 +18,6 @@ import { TerminwahlDialog } from './TerminwahlDialog'
 // «Dem Kunden zur Wahl senden» übergibt die angehakten Vorschläge an die Terminwahl.
 
 const MAX_HORIZONT = 40
-const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
 
 interface Props {
   projectId: string
@@ -27,13 +27,6 @@ interface Props {
   terminwahl: boolean
   onUebernehmen: (v: TerminVorschlag, kind: AppointmentKind) => void
   onClose: () => void
-}
-
-/** «Do 19.11.» */
-export function tagKurz(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const datum = new Date(y, m - 1, d)
-  return `${WOCHENTAGE[datum.getDay()]} ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.`
 }
 
 function fehlerText(e: unknown): string {

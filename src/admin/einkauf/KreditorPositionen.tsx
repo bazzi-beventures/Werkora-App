@@ -2,8 +2,9 @@ import { useId } from 'react'
 import type { CompactProject, KreditorBucket, KreditorDetail } from '../../api/kreditoren'
 import KreditorProjektWahl from './KreditorProjektWahl'
 import {
-  BUCKET_LABELS, fmtBetrag, leereZeile, parseZahl, projektText, pruefeSumme, type ZeilenEntwurf,
+  BUCKET_LABELS, leereZeile, parseZahl, projektText, pruefeSumme, type ZeilenEntwurf,
 } from './kreditorenLogik'
+import { fmtWaehrung } from '../utils/format'
 
 /**
  * Kontierung der Lieferantenrechnung — Spec §4.4/§4.6: je Position Konto, Ziel
@@ -40,14 +41,14 @@ export default function KreditorPositionen({ bill, zeilen, onChange, netto, edit
 
   const summe = (
     <div className="kred-summe" data-testid="kred-summe">
-      <span>Positionen: <strong>{fmtBetrag(pruefung.summe, bill.currency)}</strong></span>
+      <span>Positionen: <strong>{fmtWaehrung(pruefung.summe, bill.currency)}</strong></span>
       {pruefung.netto !== null && (
-        <span>Netto laut Beleg: <strong>{fmtBetrag(pruefung.netto, bill.currency)}</strong></span>
+        <span>Netto laut Beleg: <strong>{fmtWaehrung(pruefung.netto, bill.currency)}</strong></span>
       )}
       {pruefung.differenz !== null && (
         pruefung.stimmt
           ? <span className="stimmt">stimmt überein</span>
-          : <span className="abweichung" role="status">Differenz {fmtBetrag(pruefung.differenz, bill.currency)} — Zeile übersehen?</span>
+          : <span className="abweichung" role="status">Differenz {fmtWaehrung(pruefung.differenz, bill.currency)} — Zeile übersehen?</span>
       )}
     </div>
   )
@@ -72,7 +73,7 @@ export default function KreditorPositionen({ bill, zeilen, onChange, netto, edit
                 {zeilen.map(z => (
                   <tr key={z.key}>
                     <td>{z.text || '—'}</td>
-                    <td className="kred-num">{fmtBetrag(parseZahl(z.net_amount), bill.currency)}</td>
+                    <td className="kred-num">{fmtWaehrung(parseZahl(z.net_amount), bill.currency)}</td>
                     <td>{z.account_no || '—'}</td>
                     <td>{z.bucket === 'projekt' ? (z.project ? projektText(z.project) : 'Projekt —') : BUCKET_LABELS[z.bucket]}</td>
                   </tr>

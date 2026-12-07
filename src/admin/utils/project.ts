@@ -15,10 +15,6 @@ export function projectCustomerName(p: { customer?: Pick<EmbeddedCustomer, 'name
   return c?.billing_name || c?.name || ''
 }
 
-export function projectCustomerEmail(p: { customer?: EmbeddedCustomer | null }): string {
-  return p.customer?.email || ''
-}
-
 /** Rechnungsadresse vor Standardadresse. */
 export function projectBillingAddress(p: { customer?: EmbeddedCustomer | null }): string {
   const c = p.customer

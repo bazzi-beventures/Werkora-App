@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { TerminVorschlagDialog, tagKurz } from './TerminVorschlagDialog'
+import { TerminVorschlagDialog } from './TerminVorschlagDialog'
+import { tagKurz } from './tagKurz'
 import { apiFetch } from '../../../api/client'
 import type { TerminVorschlaegeAntwort } from '../../../api/serviceBegleitung'
 

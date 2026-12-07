@@ -40,6 +40,46 @@ function countByFile(): Record<string, number> {
   return counts
 }
 
+// Zweite Grenze (2026-12, docs/specs/tech-schulden-2026-12.md §2 S3): nacktes
+// `fetch(` ausserhalb des Transports. Wer am Client vorbei ruft, schickt den
+// Konto-Header nicht mit (api/sitzungsKonto.ts) — der Request läuft dann im
+// Mandanten, dem das Cookie gerade gehört, nicht in dem, den der Tab zeigt. So
+// gefunden: der Lohn-Export und der Querverweis-Zähler.
+const NACKTES_FETCH = /(?:^|[^\w.])fetch\(/
+// Datei → warum sie trotzdem selbst ruft. Nur mit Grund erweitern.
+const FETCH_ERLAUBT: Record<string, string> = {
+  'api/client.ts': 'der Transport selbst',
+  'shared/AddressAutocomplete.tsx': 'fremde Adresse (geo.admin.ch), kein Werkora-Cookie',
+}
+
+function nacktesFetchOhneKonto(): string[] {
+  return Object.entries(SOURCES)
+    .map(([path, src]) => [path.replace(/^\/src\//, ''), src] as const)
+    .filter(([rel]) => !/\.test\.tsx?$/.test(rel) && FETCH_ERLAUBT[rel] === undefined)
+    .filter(([, src]) => NACKTES_FETCH.test(src) && !src.includes('kontoHeader('))
+    .map(([rel]) => rel)
+}
+
+describe('nacktes fetch() ausserhalb von api/client.ts', () => {
+  it('erkennt das Muster, aber nicht apiFetch oder window.fetch-Attrappen', () => {
+    expect(NACKTES_FETCH.test('const r = await fetch(url)')).toBe(true)
+    expect(NACKTES_FETCH.test('fetch(`${BASE_URL}/pwa/x`)')).toBe(true)
+    expect(NACKTES_FETCH.test("apiFetch('/pwa/x')")).toBe(false)
+    expect(NACKTES_FETCH.test('prefetch(x)')).toBe(false)
+  })
+
+  it('jede Ausnahme gibt es noch und ruft wirklich selbst', () => {
+    for (const rel of Object.keys(FETCH_ERLAUBT)) {
+      expect(SOURCES[`/src/${rel}`], rel).toBeDefined()
+      expect(NACKTES_FETCH.test(SOURCES[`/src/${rel}`]), rel).toBe(true)
+    }
+  })
+
+  it('wer selbst ruft, schickt den Konto-Header mit', () => {
+    expect(nacktesFetchOhneKonto()).toEqual([])
+  })
+})
+
 describe('api/admin — rohe Admin-Aufrufe in Screens', () => {
   // Ohne diese Probe wäre der Ratchet auch grün, wenn der Glob ins Leere greift
   // oder das Muster nichts mehr trifft.

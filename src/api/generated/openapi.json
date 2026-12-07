@@ -352,6 +352,25 @@
         }
       }
     },
+    "/pwa/admin/customers": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenstammEintrag"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/eingang/{item_id}": {
       "patch": {
         "responses": {
@@ -1730,22 +1749,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OffertenVorschau"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pwa/admin/quotes/{quote_id}/prospekte": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Prospekte"
                 }
               }
             }
@@ -6170,6 +6173,202 @@
           "url"
         ]
       },
+      "KundenstammEintrag": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Anzeigename; bei aufgeteilten Kunden «Vorname Nachname»."
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vorname — beide null: Altbestand, nicht aufgeteilt."
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "salutation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Schlüssel ('herr', 'frau', …), nicht die Druckform."
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "additional_emails": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ZusatzEmail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone_landline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billing_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billing_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "object_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "local_contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "local_contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "salutation",
+          "company",
+          "email",
+          "additional_emails",
+          "phone",
+          "phone_landline",
+          "address",
+          "billing_name",
+          "billing_address",
+          "object_address",
+          "local_contact_name",
+          "local_contact_phone",
+          "owner_contact_name",
+          "owner_contact_phone"
+        ],
+        "description": "Ein Kunde, wie ihn die Auswahlfelder brauchen (Kundenwahl und Kontakt-\nVorschläge der Projektmaske, Kundenwahl der Offerte und der freien Rechnung).\nOhne Notizen, Druck-/Versandvorgaben und Zeitstempel — die Bearbeitung holt den\nKunden einzeln (``GET /admin/customers/{id}``)."
+      },
       "LohnZeile": {
         "properties": {
           "description": {
@@ -8284,21 +8483,6 @@
           "total_price"
         ],
         "description": "Produktzeile — die Metadaten (EK, Faktor, Lieferant, Positionen) sind\npreisneutral, aber für die Nachkalkulation da; ein Bearbeiten darf sie nicht\nverlieren."
-      },
-      "Prospekte": {
-        "properties": {
-          "prospekte": {
-            "items": {
-              "$ref": "#/components/schemas/Anhang"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object",
-        "required": [
-          "prospekte"
-        ],
-        "description": "Veraltet (Vorgänger von send-attachments, für gecachte PWA-Stände)."
       },
       "RapportBotAmpel": {
         "properties": {
@@ -11300,6 +11484,28 @@
           "stempel",
           "vorschlag",
           "sitzungen"
+        ]
+      },
+      "ZusatzEmail": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "label"
         ]
       },
       "ZuschlagZeile": {

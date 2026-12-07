@@ -6,10 +6,11 @@ import {
   AftersalesTask, AftersalesStatus, AftersalesSnapshot,
 } from '../../api/admin'
 import { apiUrl } from '../../api/client'
-import { fmtDate } from '../utils/format'
+import { fmtCHF, fmtDate } from '../utils/format'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 type FilterKey = AftersalesStatus | 'all'
 
@@ -73,11 +74,11 @@ function isEditable(status: AftersalesStatus): boolean {
   return status === 'scheduled' || status === 'review'
 }
 
-function fmtChf(v: number | string | null | undefined): string {
+/** Leer statt «—», wenn kein Betrag da ist; der Snapshot kann Zahlen als String führen. */
+function chfOderLeer(v: number | string | null | undefined): string {
   if (v === null || v === undefined || v === '') return ''
   const n = Number(v)
-  if (Number.isNaN(n)) return ''
-  return `CHF ${n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return Number.isNaN(n) ? '' : fmtCHF(n)
 }
 
 function PositionsTable({ snapshot }: { snapshot: AftersalesSnapshot | null }) {
@@ -98,13 +99,13 @@ function PositionsTable({ snapshot }: { snapshot: AftersalesSnapshot | null }) {
             <td style={{ textAlign: 'right', color: 'var(--muted)', whiteSpace: 'nowrap' }}>
               {it.quantity != null && it.quantity !== '' ? `${it.quantity} ${it.unit ?? ''}`.trim() : ''}
             </td>
-            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{fmtChf(it.total_price)}</td>
+            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{chfOderLeer(it.total_price)}</td>
           </tr>
         ))}
         {snapshot?.total_amount != null && (
           <tr>
             <td colSpan={2} style={{ fontWeight: 700 }}>Rechnungstotal</td>
-            <td style={{ textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>{fmtChf(snapshot.total_amount)}</td>
+            <td style={{ textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>{chfOderLeer(snapshot.total_amount)}</td>
           </tr>
         )}
       </tbody>
@@ -136,7 +137,7 @@ export default function AftersalesScreen() {
     }
   }
 
-  useEffect(() => { load() }, [filter]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, [filter]) // eslint-disable-line react-hooks/exhaustive-deps -- load ist je Render neu; geladen wird beim Filterwechsel
 
   function openDetail(t: AftersalesTask) {
     setSelected(t)

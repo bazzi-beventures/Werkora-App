@@ -148,11 +148,8 @@ export function fmtDay(s?: string | null): string {
   return d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })
 }
 
-/** Heute als `YYYY-MM-DD` in lokaler Zeit (für Datumsfelder). */
-export function todayIso(now: Date = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`
-}
+/** Heute als `YYYY-MM-DD` in lokaler Zeit (für Datumsfelder) — der Kanon aus admin/utils/format. */
+export { todayISO as todayIso } from '../admin/utils/format'
 
 // ── Typen ───────────────────────────────────────────────────────────────────
 

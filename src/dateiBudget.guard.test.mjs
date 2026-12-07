@@ -41,16 +41,14 @@ const BESTAND = {
   // Dasselbe für das globale Stylesheet der Monteur-App (Charge O5: 13 tote Klassen gelöscht).
   'index.css': 2631, // 2705, nach Charge O5 2631
   'admin/operative/ProjectScheduleScreen.tsx': 1500, // 1428 (Charge M4c; M4b 1732, M4a 1915, vorher 2343)
-  'screens/ProjekteScreen.tsx': 2200, // 2164
   'admin/operative/ProjectScheduleCalendar.tsx': 660, // 672 (Mitarbeiter-Filter → StaffFilterPills; vorher 713, Charge M4d), Mitarbeiter-Wahl → StaffSwitcherPills (WW-113) 656
-  'admin/operative/ReportCreateForm.tsx': 1300, // 1253
+  'admin/operative/ReportCreateForm.tsx': 1250, // 1194 — Werte nach reportCreateWerte.ts (20261206)
   'chat/ChatScreen.tsx': 1250, // 1222
   'admin/operative/InvoicesScreen.tsx': 720, // 673 — Aktionen/Dialoge nach invoices/useInvoiceActions (20261117; vorher 1142)
   'admin/operative/projectDetail/useProjectForm.ts': 1100, // 1046
   'admin/kpis/kpi-dashboard.css': 900, // 1068, nach Charge O5 (altes BI-Layout entfernt) 858
   'admin/operative/MaterialsScreen.tsx': 1050, // 1010
   'admin/operative/ProjectsScreen.tsx': 1050, // 981
-  'App.tsx': 1050, // 991
   'adminSite/screens/FeatureRequestsScreen.tsx': 1000, // 971
   'admin/operative/ProjectDetailScreen.tsx': 1000, // 942
   'adminSite/screens/SupportTicketsScreen.tsx': 900, // 863
@@ -59,7 +57,6 @@ const BESTAND = {
   'admin/personal/MyTimeScreen.tsx': 800, // 755
   'admin/operative/projectDetail/DetailsForm.tsx': 750, // 725
   'admin/operative/projectDetail/InvoicesTab.tsx': 750, // 698
-  'admin/operative/PdfExtractionReviewModal.tsx': 700, // 672
   'admin/operative/hagelschaden/HagelschadenScreen.tsx': 700, // 655
   'admin/operative/CustomerForm.tsx': 700, // 648
   'screens/ArbeitsZeitScreen.tsx': 700, // 644

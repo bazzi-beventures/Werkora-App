@@ -3,7 +3,8 @@ import { anonymizeUser, generateUserPin, saveUser, setUserPassword, setUserPermi
 import type { AuthUser } from '../../api/admin/users'
 import { assignableRoles, mayAnonymize } from './userRoles'
 import { BetaBadge } from '../../shared/BetaBadge'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 
 function EyeIcon({ open }: { open: boolean }) {

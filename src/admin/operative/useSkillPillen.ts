@@ -5,13 +5,14 @@
 // Erster Screen-Teil auf TanStack Query (Charge O2, refactoring-wachstum.md §8.1).
 // Bis dahin luden `useScheduleData` die Pillen selbst: beim ersten Öffnen und im
 // langsamen Takt. Dasselbe tut jetzt die Abfrage — beim Einhängen und alle 60 s, nur
-// bei sichtbarem Tab und nicht, solange eine Rückfrage offen ist. Neu ist nur der
+// bei sichtbarem Tab, online und nicht, solange eine Rückfrage offen ist. Neu ist nur der
 // Cache: wer die Einsatzplanung wieder öffnet, sieht die Pillen sofort statt nach dem
 // Abruf (der trotzdem läuft, `staleTime` 0).
 import { useQuery } from '@tanstack/react-query'
 import { getAllProjectSkills, getSkillMatrix, type Skill, type StaffSkill } from '../../api/admin/skills'
 import { queryClient } from '../../shared/queryClient'
 import { SLOW_REFRESH_MS } from './scheduleScreenModel'
+import { useTaktLaeuft } from './einsatzTakt'
 
 export const SKILL_PILLEN_KEY = ['einsatzplanung', 'skill-pillen'] as const
 
@@ -40,9 +41,13 @@ export async function ladeSkillPillen(): Promise<SkillPillen> {
 }
 
 export function useSkillPillen({ pausiert }: { pausiert: boolean }): SkillPillen {
+  // Offline und bei verstecktem Tab gar kein Abruf (einsatzTakt.ts) — der Intervall-Tick
+  // allein liess offline weiterlaufen, weil der Client nie montiert wird.
+  const laeuft = useTaktLaeuft()
   const { data } = useQuery({
     queryKey: SKILL_PILLEN_KEY,
     queryFn: ladeSkillPillen,
+    enabled: laeuft,
     // Der langsame Takt der Tafel: nur bei sichtbarem Tab, nicht während einer Rückfrage.
     refetchInterval: pausiert ? false : SLOW_REFRESH_MS,
     refetchIntervalInBackground: false,

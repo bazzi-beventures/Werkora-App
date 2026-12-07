@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import {
   listKreditoren, type KreditorAnsicht, type KreditorSummary, type KreditorZaehler,
 } from '../../api/kreditoren'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { useIsMobile } from '../useIsMobile'
 import KreditorDetail from './KreditorDetail'
 import KreditorListe from './KreditorListe'

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import ProjectsScreen from './ProjectsScreen'
 import { listProjects, type Project, type ProjectUpcomingAppointment } from '../../api/admin/projects'
 import { PROJEKTLISTE_SPALTEN_KEY, readSpalten } from './projektlisteSpalten'
-import { termineTitle } from './ProjectTermine'
+import { termineTitle } from './termineTitle'
 
 // Spec: docs/specs/projektliste-termine-team.md — Spalte «Termine» mit
 // Kürzel-Chips, Schalter «Termine» (gemerkt pro Browser), Klick → Einsatzplanung.

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import type { ServiceBegleitungView, WerkzeugKatalogEintrag } from '../../tenantScopedApi'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 
 // ─── Reiter «Servicebegleitung»: Werkzeuge und Depot je Mandant ─────────────
 //

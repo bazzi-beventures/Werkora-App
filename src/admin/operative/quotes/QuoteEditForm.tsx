@@ -19,15 +19,14 @@ import { InfoHint } from '../../components/InfoHint'
 import { CustomerCombobox } from '../CustomerCombobox'
 import { MaterialCombobox } from '../MaterialCombobox'
 import { PdfExtractionReviewModal } from '../PdfExtractionReviewModal'
-import type { ConfirmedExtraProduct } from '../PdfExtractionReviewModal'
-import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset, skontoValidationError } from '../QuoteFormParts'
-import { AutoGrowTextarea, RowReorder, useReorder } from '../QuoteRowControls'
+import type { ConfirmedExtraProduct } from '../pdfExtractionRows'
+import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset } from '../QuoteFormParts'
+import { skontoValidationError } from '../quoteFormPruefung'
+import { AutoGrowTextarea, RowReorder } from '../QuoteRowControls'
+import { useReorder } from '../useReorder'
 import { ZeilenFeld } from '../ZeilenFeld'
-import {
-  BonusBaseHint, CHECKBOX_LABEL_STYLE, ExtraProductsFieldset, FIELDSET_STYLE, InstallationFieldset,
-  LaborFieldset, LEGEND_STYLE, MaterialFilters, MaterialLegend, OPTIONAL_HINT, QuoteTextFields,
-  SpecialPositionsFieldset,
-} from './QuoteFieldsets'
+import { BonusBaseHint, ExtraProductsFieldset, InstallationFieldset, LaborFieldset, MaterialFilters, MaterialLegend, OPTIONAL_HINT, QuoteTextFields, SpecialPositionsFieldset } from './QuoteFieldsets'
+import { CHECKBOX_LABEL_STYLE, FIELDSET_STYLE, LEGEND_STYLE } from './quoteFieldsetStyles'
 import { buildEditQuotePayload, specialModeFromUnit } from './quotePayload'
 import type { EditQuoteInput } from './quotePayload'
 import {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { assignableRoles, mayAnonymize, mayEditTarget, maySetBetaTester } from './userRoles'
+import { assignableRoles, mayAnonymize, mayEditTarget } from './userRoles'
 
 // Muss zur Backend-Matrix in agents/routers/admin_users.py passen — laufen die
 // beiden auseinander, zeigt die Oberfläche Knöpfe, die in einem 403 enden.
@@ -54,15 +54,3 @@ describe('mayAnonymize', () => {
   })
 })
 
-describe('maySetBetaTester', () => {
-  it('sagt für JEDE Rolle nein — auch für den Superadmin', () => {
-    // Seit dem Rückbau (P4) wird das Häkchen nur noch auf admin.werkora.ch
-    // gesetzt (Tab Testing). In der Mandanten-App gibt es keinen Weg mehr
-    // dorthin; die Spalte «Beta» bleibt reine Anzeige.
-    expect(maySetBetaTester('superadmin')).toBe(false)
-    expect(maySetBetaTester('management')).toBe(false)
-    expect(maySetBetaTester('admin')).toBe(false)
-    expect(maySetBetaTester('user')).toBe(false)
-    expect(maySetBetaTester(null)).toBe(false)
-  })
-})

@@ -5,6 +5,7 @@
 // Entschieden wird auf dem Server; hier wird nur gezeigt, was er sagt.
 
 import type { BelegKarte, BelegNachricht, WissenEingabe } from '../../api/buchhaltung'
+import { fmtBetragOhneCHF } from '../utils/format'
 
 export type ChatEintrag =
   | { typ: 'beleg'; zeit: string; karte: BelegKarte }
@@ -61,13 +62,8 @@ export function standLabel(k: Pick<BelegKarte, 'lese_status' | 'gebucht' | 'stat
   return 'zu buchen'
 }
 
-export function fmtChf(n: number | null | undefined, currency = 'CHF'): string {
-  if (n === null || n === undefined || !Number.isFinite(n)) return '—'
-  return `${currency} ${n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-}
-
 export function zeilenBetrag(z: { net_amount: number; buchungsbetrag: number; anteil_prozent?: number | null }): string {
-  const f = (n: number) => n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const f = fmtBetragOhneCHF
   if (z.anteil_prozent === null || z.anteil_prozent === undefined) return f(z.net_amount)
   return `${f(z.buchungsbetrag)} (${z.anteil_prozent} % von ${f(z.net_amount)})`
 }

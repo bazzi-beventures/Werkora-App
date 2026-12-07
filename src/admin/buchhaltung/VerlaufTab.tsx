@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { HistorieEintrag } from '../../api/buchhaltung'
 import type { ToastFn } from '../components/useToast'
-import { fmtDate } from '../utils/format'
+import { fmtDate, fmtWaehrung } from '../utils/format'
 import BelegKarte from './BelegKarte'
-import { BEXIO_LABEL, fmtChf } from './buchhaltungLogik'
+import { BEXIO_LABEL } from './buchhaltungLogik'
 import { useBeleg, useHistorie, useKonten } from './useBuchhaltung'
 
 /**
@@ -64,7 +64,7 @@ function Zeile({ e, offen, onClick }: { e: HistorieEintrag; offen: boolean; onCl
     <button type="button" className={`bh-historie-zeile${offen ? ' offen' : ''}`} aria-expanded={offen} onClick={onClick}>
       <span className="bh-historie-kopf">
         <strong>{e.lieferant || e.file_name || 'Beleg'}</strong>
-        <span className="bh-betrag">{fmtChf(e.betrag, e.waehrung)}</span>
+        <span className="bh-betrag">{fmtWaehrung(e.betrag, e.waehrung)}</span>
       </span>
       <span className="bh-historie-meta">
         {[e.beleg_nr, e.beleg_datum ? fmtDate(e.beleg_datum) : null, e.konto,

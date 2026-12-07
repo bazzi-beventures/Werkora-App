@@ -7,7 +7,8 @@ import {
   APPOINTMENT_KIND_LABELS, APPOINTMENT_KINDS, type AppointmentKind, type AppointmentScope,
 } from '../../api/admin'
 import { TerminFarbeWahl } from './TerminFarbeWahl'
-import { SonstigesWahl, typWechsel } from './SonstigesWahl'
+import { SonstigesWahl } from './SonstigesWahl'
+import { typWechsel } from './sonstigesKategorien'
 import { MarkierungWahl } from './MarkierungWahl'
 import type { TerminFarbe } from '../../api/admin/tenant'
 import { DateTimeInput } from '../components/DateTimeInput'

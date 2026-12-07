@@ -10,7 +10,8 @@ import { sendQuoteReminder } from '../../api/admin/dashboard'
 import type { Reminder } from '../../api/admin/reminders'
 import { AdminScreen } from '../useAdminNav'
 import type { ProjectTab } from '../operative/projectDetail/ProjectTabBar'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { fmtDate } from '../utils/format'
 import { ReminderEditor } from '../reminders/ReminderPanel'
 import { useListState } from '../hooks/useListState'
@@ -519,7 +520,7 @@ export default function TaskBoardScreen({ onNav, onBadgeChange, showReminders = 
     }
   }
 
-  useEffect(() => { load(filter) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(filter) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Start; einen Filterwechsel lädt switchFilter selbst
 
   function switchFilter(next: string) {
     patchListState({ filter: next })

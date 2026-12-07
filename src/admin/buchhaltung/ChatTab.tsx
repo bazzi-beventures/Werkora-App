@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { sendeNachricht } from '../../api/buchhaltung'
 import type { ToastFn } from '../components/useToast'
 import KreditorUpload from '../einkauf/KreditorUpload'
-import { formatDateTime } from '../utils/format'
+import { fmtWaehrung, formatDateTime } from '../utils/format'
 import BelegKarte from './BelegKarte'
-import { aktiverBeleg, chatSpur, fmtChf } from './buchhaltungLogik'
+import { aktiverBeleg, chatSpur } from './buchhaltungLogik'
 import { haengeAllgemeinAn, setzeKarte, useKonten, useVerlauf, verlaufNeuLaden } from './useBuchhaltung'
 
 /**
@@ -90,7 +90,7 @@ export default function ChatTab({ showToast }: { showToast: ToastFn }) {
         <div className="bh-ziel">
           {ziel ? (
             <>
-              <span>An: <strong>{ziel.lieferant || ziel.file_name || 'Beleg'}</strong> {fmtChf(ziel.betrag, ziel.waehrung)}</span>
+              <span>An: <strong>{ziel.lieferant || ziel.file_name || 'Beleg'}</strong> {fmtWaehrung(ziel.betrag, ziel.waehrung)}</span>
               <button type="button" className="bh-link" onClick={() => setOhneBeleg(true)}>ohne Beleg schreiben</button>
             </>
           ) : (

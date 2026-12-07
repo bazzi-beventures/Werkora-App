@@ -1,5 +1,4 @@
 import type { TerminFarbe } from '../../api/admin/tenant'
-import { useTerminFarben } from './terminFarben'
 
 // Auswahl der Terminfarbe im Termin-Formular (Projektmaske und Planungs-Panel),
 // docs/specs/termin-farbkategorien.md. Ohne Feature oder ohne gepflegte
@@ -10,11 +9,6 @@ interface Props {
   value: string | undefined
   onChange: (key: string) => void
   disabled?: boolean
-}
-
-/** Lädt die Terminfarben selbst (Projektmaske) — erst, wenn ein Termin offen ist. */
-export function TerminFarbeWahlGeladen(props: Props) {
-  return <TerminFarbeWahl {...props} kategorien={useTerminFarben()} />
 }
 
 /** Mit mitgegebener Liste (Einsatzplanung: aus der dort geladenen Config). */

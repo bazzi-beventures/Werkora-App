@@ -48,6 +48,7 @@ export function useQuoteDraft(opts: {
     if (!stored) return
     apply(stored.data)
     setRestoredAt(stored.savedAt)
+    // Nur bei Mount und Projektwechsel (siehe oben); isPristine/apply sind Momentaufnahme.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey])
 
@@ -57,6 +58,7 @@ export function useQuoteDraft(opts: {
   useEffect(() => {
     if (isPristine) return
     saveQuoteDraft(draftKey, snapshot, Date.now())
+    // snapshot ist je Render neu; serialized steht für seinen Inhalt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, serialized, isPristine])
 

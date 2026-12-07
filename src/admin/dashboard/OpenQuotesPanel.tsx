@@ -12,7 +12,8 @@ import { backdropCloseProps } from '../../shared/backdropClose'
 import { projektKarteProps } from './projektKarte'
 import { listQuotesPage } from '../../api/admin/quotes'
 import { fmtCHF, fmtDate } from '../utils/format'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { ListPager } from '../components/ListPager'
 import { LIST_PAGE_SIZE, usePagedList } from '../usePagedList'
 import { QuoteRowActions, QuoteStatusCell } from '../operative/quotes/QuoteListParts'
@@ -21,7 +22,7 @@ import { QuoteEditForm } from '../operative/quotes/QuoteEditForm'
 
 /** Welche Offerten — je Kachel dieselbe Auswahl wie ihr Zähler im Backend
  *  (agents/routers/kpi.py). */
-export const QUOTE_PANELS = {
+const QUOTE_PANELS = {
   // db/quotes.py::list_open_quotes
   // Nur Entwürfe: eine versendete Offerte liegt beim Kunden — wartet sie zu
   // lange, meldet sie «Offerten-Erinnerungen». Ohne geschlossene Projekte: ein

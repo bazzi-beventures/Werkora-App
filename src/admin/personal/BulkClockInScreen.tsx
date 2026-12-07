@@ -4,7 +4,8 @@ import {
   StaffMember, BulkClockInStatus,
 } from '../../api/admin'
 import { isOfflineError } from '../../api/client'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 function nowHHMM(): string {
   const d = new Date()

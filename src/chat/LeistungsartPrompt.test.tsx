@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import LeistungsartPrompt, { WORK_TYPES } from './LeistungsartPrompt'
+import LeistungsartPrompt from './LeistungsartPrompt'
+import { WORK_TYPES } from './leistungsarten'
 
 // Leistungsart-Schritt im Rapport-Chat: der Monteur kreuzt an, was er gemacht hat.
 // Vorbelegt aus dem Projekt (Backend liefert nur kanonische Werte).

@@ -7,7 +7,8 @@ import {
 } from '../../api/admin'
 import { apiUrl } from '../../api/client'
 import { fmtDate } from '../utils/format'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { projektKarteProps } from './projektKarte'
 
 export interface ApprovalModalProps {

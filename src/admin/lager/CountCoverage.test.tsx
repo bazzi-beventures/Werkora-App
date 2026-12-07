@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import CountCoverageTabelle, { abdeckungFarbe, alterAusserhalb } from './CountCoverage'
+import CountCoverageTabelle from './CountCoverage'
+import { abdeckungFarbe, alterAusserhalb } from './countCoverageWerte'
 import { createStockCount, getCountCoverage } from '../../api/admin/inventory'
 import type { CountCoverage } from '../../api/admin/inventory'
 

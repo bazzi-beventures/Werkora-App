@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useBackButton } from '../../shared/backButton'
-import { FilterSections, clearedValues } from './ColumnFilter'
-import type { FilterSection, FilterValues } from './ColumnFilter'
+import { FilterSections } from './ColumnFilter'
+import { clearedValues } from './columnFilterWerte'
+import type { FilterSection, FilterValues } from './columnFilterWerte'
 
 /**
  * Dieselben Filter-Abschnitte als Vollbild-Sheet.
@@ -34,6 +35,7 @@ export function MobileFilterSheet({ open, sections, values, onApply, onClose }: 
   // erst mit "Übernehmen" — sonst filtert die Liste bei jedem Häkchen neu.
   useEffect(() => {
     if (open) setDraft({ ...clearedValues(sections), ...values })
+    // Nur beim Öffnen (siehe oben): values/sections als Deps überschrieben den Entwurf.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 

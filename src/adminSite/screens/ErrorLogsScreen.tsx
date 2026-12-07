@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useToast, ToastHost } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import {
   downloadErrorLogsCsv,
   ERROR_LEVELS,

@@ -1,7 +1,7 @@
 // Menü-Aktionen einer Waren-Zeile (Maske «Offerte neu»). Eigene Datei, damit die
 // Komponenten-Dateien nur Komponenten exportieren (Fast Refresh).
 
-import type { Reorder } from '../../QuoteRowControls'
+import type { Reorder } from '../../useReorder'
 import type { MenuAktion } from './Bausteine'
 
 /** Verschieben + Option (im «⋯») und Entfernen (als ✕ daneben) einer Zeile. */

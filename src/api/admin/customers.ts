@@ -8,6 +8,7 @@
 
 import { UserInfo } from '../auth'
 import { apiFetch } from '../client'
+import type { Antwort } from '../generated'
 import { kundenstammEintragen, kundenstammEntfernen } from './kundenstamm'
 import { isFeatureEnabled } from '../modules'
 
@@ -91,7 +92,15 @@ export function availableSalutations(
   )
 }
 
-// Die Antwort trägt mehr Spalten als hier stehen (z.B. invoice_delivery,
+/**
+ * Ein Kunde des Kundenstamms für Auswahlfelder (`GET /pwa/admin/customers`):
+ * ohne Notizen, Druck-/Versandvorgaben und Zeitstempel. Wer einen Kunden
+ * bearbeitet, holt ihn einzeln (`getCustomer`) — `Customer` ist der volle Kunde.
+ */
+export type KundenstammEintrag = Antwort<'KundenstammEintrag'>
+
+// Der volle Kunde (Einzelabruf, Liste mit Suche, Antwort auf Speichern). Die
+// Antwort trägt mehr Spalten als hier stehen (z.B. invoice_delivery,
 // print_notes) — aufgeführt ist, was die PWA verwendet.
 export interface Customer {
   id: string
@@ -185,9 +194,10 @@ export interface CustomerComment {
  * brauchen. Die Screens lesen ihn ueber `useKundenstamm`/`ladeKundenstamm` aus
  * dem gemeinsamen Zwischenspeicher statt hier bei jedem Oeffnen. Fuer die
  * Kundenliste selbst ist `listCustomers` da: die blaettert und sucht serverseitig.
+ * Schmal (`KundenstammEintrag`): Notizen & Co. holt `getCustomer`.
  */
-export async function getAllCustomers(): Promise<Customer[]> {
-  return apiFetch<Customer[]>('/pwa/admin/customers')
+export async function getAllCustomers(): Promise<KundenstammEintrag[]> {
+  return apiFetch<KundenstammEintrag[]>('/pwa/admin/customers')
 }
 
 export async function listCustomers(

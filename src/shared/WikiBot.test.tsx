@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import WikiBot, { dedupeSources } from './WikiBot'
+import WikiBot from './WikiBot'
+import { dedupeSources } from './dedupeSources'
 import HelpBubble from './HelpBubble'
 
 // Die API wird gemockt — geprüft wird, was der Monteur sieht, nicht das Netz.

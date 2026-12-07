@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import type { Antwort } from '../../../api/generated'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 import { copyToClipboard } from '../../clipboard'
 import { ZWECK_TEXT, type MsZweck, gueltigeAdresse, kartenZustand, zustandText } from '../../../shared/microsoftKarte'
 

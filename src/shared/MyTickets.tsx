@@ -10,6 +10,7 @@ import {
   type SupportAddendum,
   type SupportStatus,
 } from '../api/support'
+import { sortOpenFirst } from './sortOpenFirst'
 
 /**
  * «Meine Meldungen» — Spec docs/specs/support-antwort.md §4.1 und §13.
@@ -70,17 +71,6 @@ function fmtDate(iso?: string | null): string {
   return Number.isNaN(d.getTime())
     ? ''
     : d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' })
-}
-
-/** Rückfragen an mich zuerst, dann die übrigen offenen, dann die erledigten;
- *  innerhalb der Gruppen die Reihenfolge des Servers (neueste zuerst). Reine
- *  Funktion — exportiert für den Test. */
-export function sortOpenFirst(tickets: MySupportTicket[]): MySupportTicket[] {
-  return [
-    ...tickets.filter(t => t.waits_on_me),
-    ...tickets.filter(t => isOpenTicket(t) && !t.waits_on_me),
-    ...tickets.filter(t => !isOpenTicket(t)),
-  ]
 }
 
 const CARD: React.CSSProperties = {

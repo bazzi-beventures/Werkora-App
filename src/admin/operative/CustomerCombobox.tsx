@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Customer } from '../../api/admin/customers'
+import type { KundenstammEintrag } from '../../api/admin/customers'
 import { useIsMobile } from '../useIsMobile'
 
 // Tippbare Kunden-Auswahl mit Live-Filter. Ersetzt das native <select> in der
@@ -14,7 +14,7 @@ import { useIsMobile } from '../useIsMobile'
 // Leerzeichen, und «Luca Seuzach» trifft über Name + Ort gleichzeitig.
 
 interface Props {
-  customers: Customer[]
+  customers: KundenstammEintrag[]
   value: string                       // gewählte customer_id ('' = kein Kunde)
   onChange: (customerId: string) => void
   /**
@@ -32,18 +32,18 @@ function digitsOnly(s: string): string {
   return s.replace(/\D+/g, '')
 }
 
-function addrOf(c: Customer): string {
+function addrOf(c: KundenstammEintrag): string {
   return c.billing_address ?? c.address ?? ''
 }
 
-function labelOf(c: Customer): string {
+function labelOf(c: KundenstammEintrag): string {
   const a = addrOf(c)
   return a ? `${c.name} · ${a}` : c.name
 }
 
 // Vorberechneter Suchindex pro Kunde: Text-Heuhaufen + Ziffern-Telefonnummern.
 interface Indexed {
-  c: Customer
+  c: KundenstammEintrag
   hay: string
   phoneDigits: string
 }
@@ -81,7 +81,7 @@ export function CustomerCombobox({ customers, value, onChange, onCreateNew }: Pr
     const noTextFilter = !q || query === selectedLabel
     if (noTextFilter) return indexed.slice(0, MAX_VISIBLE).map(x => x.c)
     const tokens = q.split(/\s+/)
-    const out: Customer[] = []
+    const out: KundenstammEintrag[] = []
     for (const x of indexed) {
       const hit = tokens.every(t => {
         const td = digitsOnly(t)
@@ -127,7 +127,7 @@ export function CustomerCombobox({ customers, value, onChange, onCreateNew }: Pr
     }
   }, [open, selectedLabel])
 
-  function pick(c: Customer | null) {
+  function pick(c: KundenstammEintrag | null) {
     onChange(c ? c.id : '')
     setQuery(c ? labelOf(c) : '')
     setOpen(false)

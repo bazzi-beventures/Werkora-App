@@ -7,13 +7,14 @@ import { loginWithPassword, requestPasswordReset } from '../api/admin'
 import { passkeySupported, registerPasskey } from './webauthn'
 import { SK } from '../api/storageKeys'
 
-// Nur die Auth-API mocken. TenantLogo wird aus ../App importiert (zieht sonst die
-// gesamte App in den Test) → durch einen leichten Stub ersetzen.
+// Nur die Auth-API mocken. Das Logo als leichter Stub: sein Rückfall, die
+// Werkora-Marke, trägt selbst den Titel «Werkora» und stünde den Begrüssungs-
+// Tests unten im Weg.
 vi.mock('../api/admin', () => ({
   loginWithPassword: vi.fn(),
   requestPasswordReset: vi.fn(),
 }))
-vi.mock('../App', () => ({ TenantLogo: () => null }))
+vi.mock('../brand/TenantLogo', () => ({ TenantLogo: () => null }))
 // Nur die Browser-Zeremonie mocken — Fehlertexte und das Merken der Identität
 // laufen echt, die sind ja der Gegenstand.
 vi.mock('./webauthn', async (importOriginal) => ({

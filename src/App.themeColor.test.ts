@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { applyTenantBranding } from './App'
+import { applyTenantBranding } from './brand/tenantBranding'
 import { derivePalette } from './brand/palette'
 import type { TenantInfo } from './api/auth'
 

@@ -8,6 +8,7 @@ import DataTable from '../../admin/kpis/components/DataTable'
 import BiBarChart from '../../admin/kpis/components/BiBarChart'
 import type { ColumnDef } from '../../admin/kpis/types'
 import '../../admin/kpis/kpi-dashboard.css'
+import { fmtTag } from '../../admin/utils/format'
 
 // Werkora-Bonus-Dashboard — Spec docs/specs/werkora-bonus.md §6.
 //
@@ -31,12 +32,6 @@ const pct = (v: number | null | undefined) =>
   typeof v === 'number'
     ? `${v.toLocaleString('de-CH', { maximumFractionDigits: 1 })} %`
     : '—'
-
-const fmtDate = (iso: string) => {
-  if (!iso) return '—'
-  const [y, m, d] = iso.split('-')
-  return y && m && d ? `${d}.${m}.${y}` : iso
-}
 
 /** 'YYYY-MM' → 'Aug 26' (die Achse hat keinen Platz für mehr). */
 const fmtMonth = (monat: string) => {
@@ -67,7 +62,7 @@ const BELEG_COLUMNS: ColumnDef<WerkoraBonusBeleg>[] = [
       </>
     ),
   },
-  { key: 'datum', label: 'Datum', format: (_v, row) => fmtDate(row.datum) },
+  { key: 'datum', label: 'Datum', format: (_v, row) => fmtTag(row.datum) },
   { key: 'kunde', label: 'Kunde', format: (_v, row) => row.kunde || row.projekt || '—' },
   { key: 'basis_brutto', label: 'Basis (brutto)', align: 'right', format: (_v, row) => chf(row.basis_brutto) },
   { key: 'bonus', label: 'Aufschlag', align: 'right', format: (_v, row) => chf(row.bonus) },

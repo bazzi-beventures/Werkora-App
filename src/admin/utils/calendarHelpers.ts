@@ -13,6 +13,16 @@ export function toDateStr(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** Erster und letzter Tag eines Monats als JJJJ-MM-TT — in LOKALER Zeit.
+ *  `versatz` zählt Monate ab dem von `now` (−1 = Vormonat). Bewusst nicht über
+ *  `toISOString()`: das rechnet lokale Mitternacht nach UTC um, in der Schweiz
+ *  also auf den Vortag — «1. bis 31. Dezember» wurde so zu 30.11.–30.12. */
+export function monthRangeISO(now: Date = new Date(), versatz = 0): [string, string] {
+  const jahr = now.getFullYear()
+  const monat = now.getMonth() + versatz
+  return [toDateStr(new Date(jahr, monat, 1)), toDateStr(new Date(jahr, monat + 1, 0))]
+}
+
 export function parseDateStr(s: string): Date {
   const [y, m, d] = s.slice(0, 10).split('-').map(Number)
   return new Date(y, m - 1, d)

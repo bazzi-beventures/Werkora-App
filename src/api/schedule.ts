@@ -25,9 +25,8 @@ export function shiftDayISO(iso: string, step: number): string {
   return shiftISO(iso, step)
 }
 
-export function todayISO(): string {
-  return toDateStr(new Date())
-}
+// «Heute als ISO» gibt es einmal: admin/utils/format.ts (Spec tech-schulden-2026-12 §5.3).
+export { todayISO } from '../admin/utils/format'
 
 export async function fetchScheduleWeek(mondayIso: string): Promise<ScheduleWeek> {
   return await apiFetch(`/pwa/schedule/week?week_start=${encodeURIComponent(mondayIso)}`) as ScheduleWeek

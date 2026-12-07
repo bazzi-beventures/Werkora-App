@@ -7,7 +7,8 @@ import { backdropCloseProps } from '../../shared/backdropClose'
 import { projektKarteProps } from './projektKarte'
 import { PendingReminderQuote, dismissQuoteReminder, getPendingReminderQuotes, sendQuoteReminder } from '../../api/admin'
 import { daysSince, fmtCHF, fmtDate } from '../utils/format'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 export interface OfferReminderModalProps {
   onClose: () => void

@@ -30,7 +30,7 @@ import {
 import type { BexioBadge as BexioBadgeData, BillableReport, InvoiceQuoteCoverage, OpenAnzahlung } from '../../../api/admin/invoices'
 import { cancelInBexio, getBexioStatus } from '../../../api/admin/invoices'
 import { BEXIO_CANCEL_MESSAGE, BexioBadge, BexioCancelCheckbox } from '../BexioBadge'
-import { EvtlVerrechnetBadge } from '../invoices/useInvoiceActions'
+import { EvtlVerrechnetBadge } from '../invoices/InvoiceRowActions'
 import { groupByParent } from './types'
 import type { ProjectInvoice } from './types'
 

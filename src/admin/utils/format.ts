@@ -1,5 +1,21 @@
+import { toDateStr } from './calendarHelpers'
+
+/** Betrag mit zwei Stellen und Tausender-Apostroph, **ohne** Währung — für schmale
+ *  Rechenfelder und Zellen, deren Währung im Kopf steht. */
+export function fmtBetragOhneCHF(amount: number): string {
+  return amount.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+/** Der CHF-Formatierer (Kanon): `CHF 1'234.50`. Lokale Kopien meldet
+ *  `formatKanon.guard.test.mjs`; eine abweichende Ausgabe bekommt hier eine benannte Variante. */
 export function fmtCHF(amount: number): string {
-  return `CHF ${amount.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `CHF ${fmtBetragOhneCHF(amount)}`
+}
+
+/** Betrag in der Währung des Belegs (Default CHF); «—», wenn keiner (endlicher) da ist. */
+export function fmtWaehrung(amount: number | null | undefined, waehrung = 'CHF'): string {
+  if (amount === null || amount === undefined || !Number.isFinite(amount)) return '—'
+  return `${waehrung} ${fmtBetragOhneCHF(amount)}`
 }
 
 /** Ganze Tage seit `iso` (0 ohne Datum). */
@@ -8,9 +24,18 @@ export function daysSince(iso: string | null | undefined): number {
   return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)
 }
 
+/** Datum als `TT.MM.JJJJ` über `Date` (Zeitstempel und Datumsfelder; Kanon). */
 export function fmtDate(d: string | null | undefined): string {
   if (!d) return '—'
   return new Date(d).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+/** Kalendertag `JJJJ-MM-TT…` → `TT.MM.JJJJ`, rein als Text — ohne `new Date(s)`, also
+ *  ohne Zeitzone: ein Datumsfeld ist kein Zeitpunkt (`new Date('2026-03-14')` ist
+ *  UTC-Mitternacht und zeigt westlich von Greenwich den Vortag). Leer oder unlesbar → `leer`. */
+export function fmtTag(iso: string | null | undefined, leer = '—'): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((iso ?? '').trim())
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : leer
 }
 
 // Zeitstempel — geteilt mit der Monteur-PWA (Charge H5).
@@ -21,8 +46,7 @@ export { formatDateTime } from '../../shared/datetime'
  *  der Schweiz zwischen Mitternacht und 01:00 (bzw. 02:00 im Sommer) noch das Datum
  *  von gestern. Bei einem Aufgabedatum wäre das ein stiller Tag Rückstand. */
 export function todayISO(now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return toDateStr(now)
 }
 
 /** Untergrenze eines plausiblen Termin-Datums. Pendant zu

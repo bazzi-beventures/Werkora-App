@@ -3,7 +3,8 @@
 // füllen die Maske nur vor — aktiv wird erst, was jemand speichert.
 import { useState } from 'react'
 import { fehlerText, type FerienStammdaten, type Sperrfrist } from '../../api/admin/ferienplanung'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { loeschen, speichern } from './useFerienStammdaten'
 import { VorschlagAktionen } from './VorschlagAktionen'
 

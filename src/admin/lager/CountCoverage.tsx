@@ -14,14 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createStockCount, getCountCoverage } from '../../api/admin/inventory'
 import type { CountCoverage, CoverageArticle, CoverageRow } from '../../api/admin/inventory'
-
-/** Farbstufen wie in §9: rot unter 50 %, orange unter 90 %, grün ab 90 %. */
-export function abdeckungFarbe(pct: number | null): string {
-  if (pct == null) return 'var(--muted)'
-  if (pct < 50) return 'var(--danger)'
-  if (pct < 90) return 'var(--warning, #b45309)'
-  return 'var(--success, #16a34a)'
-}
+import { abdeckungFarbe, alterAusserhalb } from './countCoverageWerte'
 
 function datum(iso: string | null | undefined): string {
   if (!iso) return 'nie'
@@ -264,12 +257,4 @@ export default function CountCoverageTabelle({ onOeffnen, onPlanAnlegen, reloadT
       )}
     </div>
   )
-}
-
-/** Liegt die Zählung ausserhalb des Fensters? Reine Funktion, damit die
- *  Auswahl für «Kategorie zählen» dieselbe Grenze zieht wie der Server. */
-export function alterAusserhalb(iso: string, fensterTage: number, heute = new Date()): boolean {
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return true
-  return (heute.getTime() - d.getTime()) / 86_400_000 > fensterTage
 }

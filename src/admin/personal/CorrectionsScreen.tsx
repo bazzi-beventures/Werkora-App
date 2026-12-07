@@ -3,7 +3,8 @@ import { getAdminCorrections, approveCorrection, rejectCorrection, Correction } 
 import { fmtDate } from '../utils/format'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 function TimeChange({ before, after, label }: { before: string | null; after: string | null; label: string }) {
   if (!after) return null

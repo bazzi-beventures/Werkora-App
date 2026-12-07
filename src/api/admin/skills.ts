@@ -85,10 +85,6 @@ export async function updateSkill(id: string, felder: SkillPatch): Promise<Skill
   return apiFetch<Skill>(`/pwa/admin/skills/${id}`, { method: 'PATCH', body: JSON.stringify(felder) })
 }
 
-export async function reorderSkills(ids: string[]): Promise<{ ok: boolean }> {
-  return apiFetch<{ ok: boolean }>('/pwa/admin/skills/order', { method: 'PUT', body: JSON.stringify({ ids }) })
-}
-
 export async function deleteSkill(id: string): Promise<{ ok: boolean }> {
   return apiFetch<{ ok: boolean }>(`/pwa/admin/skills/${id}`, { method: 'DELETE' })
 }

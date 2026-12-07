@@ -3,7 +3,8 @@ import {
 } from '../../../api/serviceBegleitung'
 import { DauerAuswahl } from '../../components/DauerAuswahl'
 import { useTenantSetting } from '../useTenantSetting'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 // ─── Reiter «Termindauer»: Dauer-Vorgaben je Termin-Art ─────────────────────
 //

@@ -64,5 +64,8 @@ describe('Stylesheets ohne tote Klassen', () => {
       if (nirgends.length) tot[relative(SRC, pfad)] = nirgends
     }
     expect(tot, 'Tote Klassen — löschen (node scripts/css-unbenutzt.mjs <datei>)').toEqual({})
-  })
+    // Eigenes Zeitlimit: der Scan liest den ganzen Quelltext und braucht allein
+    // schon gut 4 s. Im vollen Lauf neben anderen Workern riss er die 5 s von
+    // Vitest (2026-12-06, mehrfach lokal) — ein Zeitlimit, kein Befund.
+  }, 30_000)
 })

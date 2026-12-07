@@ -6,7 +6,7 @@
 
 import { useState } from 'react'
 import { MaterialCombobox } from '../../MaterialCombobox'
-import type { Reorder } from '../../QuoteRowControls'
+import type { Reorder } from '../../useReorder'
 import { lineTotal, parseNum } from '../../../utils/quotePricing'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'

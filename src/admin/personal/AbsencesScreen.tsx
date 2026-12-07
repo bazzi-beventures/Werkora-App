@@ -5,8 +5,10 @@ import { countWorkdays } from '../utils/calendarHelpers'
 import { absenzDauer } from '../../shared/halberTag'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
-import { useToast, ToastHost } from '../components/useToast'
-import { BefundListe, hatHartenBefund } from '../ferienplanung/BefundListe'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
+import { BefundListe } from '../ferienplanung/BefundListe'
+import { hatHartenBefund } from '../ferienplanung/befundText'
 import { UebersteuernDialog } from '../ferienplanung/UebersteuernDialog'
 
 const TYPE_LABELS: Record<string, string> = {

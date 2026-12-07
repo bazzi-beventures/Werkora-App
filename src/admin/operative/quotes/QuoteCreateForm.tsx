@@ -17,9 +17,10 @@ import { computeTravelCost, factorToPct, parseNum } from '../../utils/quotePrici
 import type { TravelCostTable } from '../../utils/quotePricing'
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog'
 import { PdfExtractionReviewModal } from '../PdfExtractionReviewModal'
-import type { ConfirmedExtraProduct } from '../PdfExtractionReviewModal'
-import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset, skontoValidationError } from '../QuoteFormParts'
-import { useReorder } from '../QuoteRowControls'
+import type { ConfirmedExtraProduct } from '../pdfExtractionRows'
+import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset } from '../QuoteFormParts'
+import { skontoValidationError } from '../quoteFormPruefung'
+import { useReorder } from '../useReorder'
 import { BetaBadge } from '../../../shared/BetaBadge'
 import {
   ExtraProductsFieldset, InstallationFieldset, KatalogMaterialFieldset, LaborFieldset,
@@ -128,6 +129,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       category: c.category,
       positions: c.positions,
     })))
+    // extraProducts ist je Render ein neues Objekt; append schreibt nur über den stabilen Setter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []))
 
@@ -236,6 +238,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+    // pdf ist je Render ein neues Hook-Objekt; neu gebunden wird, wenn das Review auf- oder zugeht.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pdf.pdfReview, askOnLeave, requestClose])
 

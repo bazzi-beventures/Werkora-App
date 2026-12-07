@@ -1,11 +1,13 @@
 // Blockierendes Teil-Gate für ESLint — das Gegenstück zum Ruff-Gate der
 // Backend-CI (docs/specs/refactoring-folgethemen.md §2, Ratchet-Muster aus §1).
 //
-// Warum nicht einfach `eslint .` blockierend schalten: der Bestand trägt noch
-// 89 Warnings (Stand 2026-08-24; Errors: 0). Ein Voll-Gate wäre ab dem ersten
-// Tag rot und damit wertlos. Stattdessen blockieren genau die Regeln, deren
-// Bestand auf 0 steht — so kann er dort nicht wieder wachsen, während der Rest
-// im informativen Lauf sichtbar bleibt.
+// Warum nicht einfach `eslint .` blockierend schalten: der Bestand trug am
+// 2026-08-24 noch 89 Warnings (Errors: 0). Ein Voll-Gate wäre ab dem ersten
+// Tag rot und damit wertlos gewesen. Stattdessen blockieren genau die Regeln,
+// deren Bestand auf 0 steht — so kann er dort nicht wieder wachsen, während der
+// Rest im informativen Lauf sichtbar bleibt. Seit 2026-12-06 ist der volle
+// Bestand leer (`npx eslint .` meldet nichts); neue Regeln aus der Konfiguration
+// kommen trotzdem erst nach ihrem Abbau in diese Liste.
 //
 // Was diese Liste wert ist, hat sich am 2026-08-24 gezeigt: ein `useEffect`
 // unterhalb der frühen Returns in App.tsx (react-hooks/rules-of-hooks) ging
@@ -41,6 +43,10 @@ const GATED = [
   // Stand des vorigen Mandanten. Bewusste Ausnahmen (Mount-only, Hook-Objekte
   // je Render neu) tragen ein eslint-disable MIT Begründungszeile darüber.
   'react-hooks/exhaustive-deps',            // fehlende/instabile Hook-Abhaengigkeiten
+  // Seit 2026-12-06 dazu (Bestand 81 → 0): Nicht-Komponenten (Hilfsfunktionen,
+  // Konstanten, Hooks) stehen in einer eigenen .ts-Datei neben der Komponente,
+  // sonst lädt Fast Refresh die ganze Seite neu statt nur die Komponente.
+  'react-refresh/only-export-components',   // Komponenten-Datei exportiert auch anderes
 ]
 
 // ACHTUNG, Job-NAME: der Check heisst in der CI weiterhin

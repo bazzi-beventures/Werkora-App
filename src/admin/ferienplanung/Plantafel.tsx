@@ -9,30 +9,15 @@ import { useQuery } from '@tanstack/react-query'
 import { getPlaner, type Befund, type FerienPlaner, type PlanerAbsenz } from '../../api/admin/ferienplanung'
 import { queryClient } from '../../shared/queryClient'
 import './ferienplanung.css'
-
-export type Zoom = 'monat' | 'quartal' | 'jahr'
+import { PLANER_KEY, iso } from './plantafelZeitraum'
+import type { Zoom } from './plantafelZeitraum'
 
 const ZELLE: Record<Zoom, string> = { monat: '28px', quartal: '12px', jahr: '5px' }
-
-export const PLANER_KEY = ['ferienplanung', 'planer'] as const
 
 const ZWEI_WOCHEN: Record<string, { zeichen: string; text: string }> = {
   bezogen: { zeichen: '✓', text: 'Zwei Wochen am Stück bezogen' },
   geplant: { zeichen: '◐', text: 'Zwei Wochen am Stück geplant' },
   fehlt: { zeichen: '✗', text: 'Noch keine zwei Wochen am Stück (OR 329c Abs. 1)' },
-}
-
-export function iso(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
-
-/** Erster und letzter Tag des Zeitraums ab dem Monat von `anker`. */
-export function zeitraum(anker: Date, zoom: Zoom): { von: string; bis: string } {
-  const monate = zoom === 'monat' ? 1 : zoom === 'quartal' ? 3 : 12
-  const start = new Date(anker.getFullYear(), anker.getMonth(), 1)
-  const ende = new Date(anker.getFullYear(), anker.getMonth() + monate, 0)
-  return { von: iso(start), bis: iso(ende) }
 }
 
 function tageZwischen(von: string, bis: string): string[] {

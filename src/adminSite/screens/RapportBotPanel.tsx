@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRapportBotLage, RapportBotLage, RapportBotMandant } from '../../api/serviceHealth'
 import { queryClient } from '../../shared/queryClient'
+import { abgewiesen } from './rapportBotSummen'
 
 /**
  * Rapport-Bot im Service-Status (docs/specs/rapport-bot-guardrails.md §6).
@@ -28,13 +29,6 @@ const BADGE = {
   gelb: { text: 'GELB', bg: 'var(--warning-soft)', fg: 'var(--warning-ink)' },
   rot: { text: 'ROT', bg: 'var(--danger-soft)', fg: 'var(--danger-ink)' },
 } as const
-
-/** Summe aller `abgewiesen:<grund>` — die Gründe einzeln stehen im Lese-Feed. */
-export function abgewiesen(summen: Record<string, number>): number {
-  return Object.entries(summen)
-    .filter(([k]) => k.startsWith('abgewiesen:'))
-    .reduce((s, [, n]) => s + n, 0)
-}
 
 function MandantZeile({ m }: { m: RapportBotMandant }) {
   const b = BADGE[m.ampel.stufe]

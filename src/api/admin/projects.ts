@@ -216,13 +216,6 @@ export interface ProjectsListResponse {
   page_size: number
 }
 
-/**
- * Sonderwert der Mehrfachfilter: "keiner". `invoiceStatus: ['none']` heisst
- * "Projekte ohne Rechnung" — zusammen mit `lifecycle: ['abgeschlossen']` ist das
- * die Frage "fertig, aber noch nicht verrechnet".
- */
-export const FILTER_NONE = 'none'
-
 export interface ProjectsListQuery {
   // 'open' (Default der Maske), 'all' (offen + abgeschlossen) oder 'archived'.
   // Bleibt gültig; `lifecycle` hat Vorrang, wo beides gesetzt ist.
@@ -238,6 +231,8 @@ export interface ProjectsListQuery {
   lifecycle?: string[]
   projektleiterIds?: string[]
   quoteStatus?: string[]
+  /** `['none']` = Projekte ohne Rechnung; mit `lifecycle: ['abgeschlossen']`
+   *  die Frage «fertig, aber noch nicht verrechnet». */
   invoiceStatus?: string[]
   beschaffung?: string[]
   locality?: string[]

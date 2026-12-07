@@ -20,7 +20,8 @@ import { AdminCardList } from '../components/AdminCardList'
 import { ListPager } from '../components/ListPager'
 import { AutoGrowTextarea } from '../components/AutoGrowTextarea'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { EvtlVerrechnetBadge, InvoiceRowActions, useBexioBadges, useInvoiceActions } from './invoices/useInvoiceActions'
+import { useBexioBadges, useInvoiceActions } from './invoices/useInvoiceActions'
+import { EvtlVerrechnetBadge, InvoiceRowActions } from './invoices/InvoiceRowActions'
 import { QuoteCoverageSelect } from '../components/QuoteCoverageSelect'
 import { GeneralDeductionFields } from '../components/GeneralDeductionFields'
 import { WorkDescriptionField } from '../components/WorkDescriptionField'
@@ -45,11 +46,12 @@ import { LIST_PAGE_SIZE, usePagedList } from '../usePagedList'
 import { useListSort } from '../useListSort'
 import { SortableTh } from '../components/SortableTh'
 import type { AdminScreen } from '../useAdminNav'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { getFeature, isFeatureEnabled } from '../../api/modules'
 import { getMe, type UserInfo } from '../../api/auth'
 import { getAllCustomers } from '../../api/admin/customers'
-import type { Customer } from '../../api/admin/customers'
+import type { KundenstammEintrag } from '../../api/admin/customers'
 import FreeInvoiceDialog from './FreeInvoiceDialog'
 
 interface ProjektleiterOption {
@@ -85,6 +87,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
   // spätere Besuch derselben Station wieder.
   useEffect(() => {
     if (initialStatus && onConsumed) onConsumed()
+    // Nur beim Mount (siehe oben).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [nurUeberfaellig, setNurUeberfaellig] = useState(initialStatus === UEBERFAELLIG)
@@ -112,7 +115,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
   // erscheint nur, wenn dieses Konto das Flag traegt; der Server prueft es
   // ohnehin ein zweites Mal (403).
   const [me, setMe] = useState<UserInfo | null>(null)
-  const [freieKunden, setFreieKunden] = useState<Customer[]>([])
+  const [freieKunden, setFreieKunden] = useState<KundenstammEintrag[]>([])
   const [freierDialog, setFreierDialog] = useState(false)
   const freieRechnung = isFeatureEnabled(me, 'freie_rechnung')
   // «Allg. Abzüge»: null = Feature beim Mandanten aus, dann kein Häkchen.

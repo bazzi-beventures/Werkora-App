@@ -5,10 +5,10 @@
 
 import type { ReactNode, RefObject } from 'react'
 import { AutoGrowTextarea } from '../../QuoteRowControls'
-import type { Reorder } from '../../QuoteRowControls'
+import type { Reorder } from '../../useReorder'
 import { lineTotal, parseNum, round2 } from '../../../utils/quotePricing'
 import { fmtCHF } from '../../../utils/format'
-import type { ConfirmedPosition } from '../../PdfExtractionReviewModal'
+import type { ConfirmedPosition } from '../../pdfExtractionRows'
 import { BonusBaseHint, MaterialFilters } from '../QuoteFieldsets'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import { Feld, Marke, Rechenwert, ZeilenMenu } from './Bausteine'

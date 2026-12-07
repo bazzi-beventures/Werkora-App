@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import type { PipelineLeiterAgg } from '../pipelineAggregation'
-import { pipelineStufen } from '../pipelineAggregation'
 import { chfKurz } from '../chfKurz'
 import './cashflowStufen.css'
+import { STUFEN, leiterStufenZeilen } from './leiterStufenZeilen'
 
 // Die vier Cashflow-Stufen der Übersicht oben, je Projektleiter eine Zeile:
 // ein Balken (Länge relativ zum grössten Total, damit Personen vergleichbar
@@ -10,31 +10,6 @@ import './cashflowStufen.css'
 // wie die Kacheln — jede Zeile ist «die Übersicht, gefiltert auf diese Person».
 // Die Liste zeigt immer alle Leiter (ohne Projektleiter-Filter), die gewählten
 // sind hervorgehoben; ein Klick filtert die Seite wie in der Tabelle unten.
-
-const STUFEN = [
-  { key: 'beimKundenChf', label: 'Beim Kunden', color: 'var(--info)' },
-  { key: 'auftragChf', label: 'Auftrag', color: 'var(--accent-purple)' },
-  { key: 'fakturiertOffenChf', label: 'Fakturiert, offen', color: 'var(--warning)' },
-  { key: 'bezahltChf', label: 'Bezahlt', color: 'var(--success)' },
-] as const
-
-export interface LeiterStufenZeile {
-  projektleiter: string
-  betraege: number[] // in der Reihenfolge von STUFEN
-  total: number
-}
-
-/** Rein: Zeilen je Leiter, nach Total absteigend, Leiter ohne Betrag fallen weg. */
-export function leiterStufenZeilen(perLeiter: PipelineLeiterAgg[]): LeiterStufenZeile[] {
-  return perLeiter
-    .map((l) => {
-      const s = pipelineStufen([l])
-      const betraege = STUFEN.map((x) => Math.max(0, s[x.key]))
-      return { projektleiter: l.projektleiter, betraege, total: betraege.reduce((a, b) => a + b, 0) }
-    })
-    .filter((z) => z.total > 0)
-    .sort((a, b) => b.total - a.total)
-}
 
 interface Props {
   /** alle Leiter im Zeitraum, OHNE Projektleiter-Filter */

@@ -5,7 +5,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { fmtCHF } from '../../../utils/format'
+import { fmtBetragOhneCHF, fmtCHF } from '../../../utils/format'
 
 /** Beschriftetes Eingabefeld. `zahl` öffnet am Handy die Zahlentastatur. */
 export function Feld({ label, value, onChange, zahl = false, placeholder, disabled, title, berechnet = false }: {
@@ -37,18 +37,12 @@ export function Feld({ label, value, onChange, zahl = false, placeholder, disabl
   )
 }
 
-/** Betrag ohne «CHF» — in den schmalen Rechenfeldern am Handy zählt jede Stelle;
- *  die Währung steht im Blockkopf. */
-function fmtBetrag(n: number): string {
-  return n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-
 /** Gerechneter Wert, nicht editierbar — gestrichelt, damit er sich vom Feld abhebt. */
 export function Rechenwert({ label, betrag, text }: { label: string; betrag?: number | null; text?: string }) {
   return (
     <div className="on-feld">
       <span className="on-feld-label">{label}</span>
-      <span className="on-rechenwert">{text ?? (betrag == null ? '—' : fmtBetrag(betrag))}</span>
+      <span className="on-rechenwert">{text ?? (betrag == null ? '—' : fmtBetragOhneCHF(betrag))}</span>
     </div>
   )
 }

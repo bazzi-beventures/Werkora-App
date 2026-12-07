@@ -155,10 +155,6 @@ export type Quote = Antwort<'OfferteZeile'>
  *  Positionen) sind preisneutral, dürfen ein Bearbeiten aber nicht verlieren. */
 export type QuoteDetail = Antwort<'OfferteDetail'>
 
-export async function listQuotes(): Promise<Quote[]> {
-  return apiFetch<Quote[]>('/pwa/admin/quotes')
-}
-
 /** Eine Seite der Offertenliste — Status, Suche und Projektleiter filtert der
  *  Server. Die Suche läuft über Nummer, Projekt, Kunde und den Projektleiter, der
  *  die Offerte erstellt hat (Snapshot). */

@@ -19,13 +19,6 @@ export const BACKUP_CONTENT_LABELS: Record<DocumentBackupContent, string> = {
   master_data: 'Stammdaten als Excel (Projekte, Kunden, Journale)',
 }
 
-// Vollbackup: alles an. Teilbackup: Dokumente + Fotos (Spec §4.2) — Projekt-Dateien
-// und Stammdaten sind selten das, was man für einen einzelnen Zeitraum braucht.
-export const DEFAULT_CONTENTS: Record<DocumentBackupScope, DocumentBackupContent[]> = {
-  full: ['documents', 'photos', 'project_files', 'master_data'],
-  partial: ['documents', 'photos'],
-}
-
 export interface DocumentBackupSelection {
   scope: DocumentBackupScope
   range_from: string | null

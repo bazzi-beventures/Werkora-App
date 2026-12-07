@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { acceptConsent, UserInfo } from '../api/auth'
 import { autoBreakConfig, autoBreakRuleText } from '../api/autoBreak'
-import { TenantLogo } from '../App'
+import { TenantLogo } from '../brand/TenantLogo'
 
 interface Props {
   logoUrl: string

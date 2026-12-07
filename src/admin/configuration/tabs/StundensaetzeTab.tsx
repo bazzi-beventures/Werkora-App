@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   StaffRole, getStaffRoles, upsertStaffRole, deleteStaffRole, reorderStaffRoles,
 } from '../../../api/admin'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 // ─── Reiter «Stundensätze»: Funktionen und ihre Verrechnungssätze ───────────
 //

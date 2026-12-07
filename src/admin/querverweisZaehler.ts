@@ -15,6 +15,7 @@
 // Zähler darf weder die Verbindungsanzeige noch den Sitzungsablauf auslösen,
 // und kein localStorage (keine Daten auf dem Gerät, keine APP_DATA_VERSION).
 
+import { kontoHeader } from '../api/sitzungsKonto'
 import type { AdminScreen } from './useAdminNav'
 
 export type SprungWeg = 'link' | 'menu' | 'hilfe'
@@ -33,6 +34,7 @@ export const MAX_EINTRAEGE = 200
 export const MAX_ANZAHL = 500
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
+const PFAD = '/pwa/admin/querverweise'
 
 const puffer = new Map<string, Sprung>()
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -68,13 +70,15 @@ export function liefereAb(): void {
   const eintraege = nimmBlock()
   if (eintraege.length === 0) return
   try {
-    fetch(`${BASE_URL}/pwa/admin/querverweise`, {
+    fetch(`${BASE_URL}${PFAD}`, {
       method: 'POST',
       credentials: 'include',
       // Überlebt das Schliessen des Tabs; die 64-kB-Grenze von keepalive
       // erreicht ein Block (höchstens 200 kurze Einträge) nie.
       keepalive: true,
-      headers: { 'Content-Type': 'application/json' },
+      // Ohne das Konto zählte ein Tab, dessen Cookie inzwischen einem anderen
+      // Mandanten gehört, seine Sprünge dort mit (api/sitzungsKonto.ts).
+      headers: { 'Content-Type': 'application/json', ...kontoHeader(PFAD) },
       body: JSON.stringify({ eintraege }),
     }).catch(() => { /* Zähler: verloren ist verloren */ })
   } catch { /* fetch fehlt (Test, sehr alter Browser) */ }

@@ -5,7 +5,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { TerminFarbe } from '../../api/admin/tenant'
-import { SonstigesWahl, typWechsel } from './SonstigesWahl'
+import { SonstigesWahl } from './SonstigesWahl'
+import { typWechsel } from './sonstigesKategorien'
 
 const FARBEN: TerminFarbe[] = [
   { key: 'buero', label: 'Büro', color: '#fdba74' },

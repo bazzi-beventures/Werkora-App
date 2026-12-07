@@ -3,7 +3,8 @@
 // «Führungskräfte» = alle Admin-App-Rollen (Entscheid E3).
 import { useState } from 'react'
 import { fehlerText, type FerienGruppe, type FerienStammdaten } from '../../api/admin/ferienplanung'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { loeschen, speichern } from './useFerienStammdaten'
 import { VorschlagAktionen } from './VorschlagAktionen'
 
@@ -26,7 +27,7 @@ const ROLLEN: { key: string; text: string }[] = [
 ]
 
 /** Vorlage «Führungskräfte»: alle Admin-App-Rollen (Entscheid E3). */
-export const FUEHRUNGSKRAEFTE = { name: 'Führungskräfte', art: 'app_rolle' as const,
+const FUEHRUNGSKRAEFTE = { name: 'Führungskräfte', art: 'app_rolle' as const,
   kriterium: ['admin', 'management_light', 'management', 'superadmin'] }
 
 interface Eingabe { name: string; art: GruppenArt; kriterium: string[]; mitglieder: string[] }

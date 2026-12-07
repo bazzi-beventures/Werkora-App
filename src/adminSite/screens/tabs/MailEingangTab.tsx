@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import type { MailEingangView } from '../../tenantScopedApi'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 import { abgewiesenTeile } from '../../../shared/mailEingangGruende'
 import { MailEingangZustaendigkeiten } from './MailEingangZustaendigkeiten'
 import {

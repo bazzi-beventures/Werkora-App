@@ -6,7 +6,7 @@ import { sendMessageStream, chooseStaff, ChatResponse } from '../api/chat'
 import { UserInfo } from '../api/auth'
 import { ApiError } from '../api/client'
 import { chatFehlertext } from './chatFehlertext'
-import { offenePersonenAuswahl } from './PersonenAuswahl'
+import { offenePersonenAuswahl } from './offenePersonenAuswahl'
 
 // Personen-Auswahl bei mehrdeutigem Namen (docs/specs/rapport-bot-guardrails.md §4.2):
 // «Peter» passt auf zwei Mitarbeiter — früher nahm der Server still den ersten.

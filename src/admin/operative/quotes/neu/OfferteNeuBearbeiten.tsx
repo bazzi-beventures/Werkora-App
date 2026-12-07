@@ -10,7 +10,7 @@
 // Gerechnet wird über `POST /admin/quotes/{id}/preview`, denselben Weg wie das PATCH.
 
 import type { RefObject } from 'react'
-import type { Reorder } from '../../QuoteRowControls'
+import type { Reorder } from '../../useReorder'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'
 import type {

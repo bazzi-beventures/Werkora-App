@@ -1,7 +1,8 @@
 import { getOvertimeResetSettings, saveOvertimeResetSettings } from '../../../api/admin/hr'
 import type { OvertimeSettings } from '../../../api/admin/hr'
 import { useTenantSetting } from '../useTenantSetting'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 const MONTHS_DE = [
   'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',

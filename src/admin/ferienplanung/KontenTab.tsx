@@ -10,11 +10,12 @@ import {
   type FerienKonten, type FerienKonto, type KontoHinweis,
 } from '../../api/admin/ferienkonten'
 import { queryClient } from '../../shared/queryClient'
-import { ToastHost, useToast } from '../components/useToast'
-import { PLANER_KEY } from './Plantafel'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
+import { PLANER_KEY } from './plantafelZeitraum'
 import './ferienplanung.css'
 
-export const KONTEN_KEY = ['ferienplanung', 'konten'] as const
+const KONTEN_KEY = ['ferienplanung', 'konten'] as const
 
 const QUELLE: Record<string, string> = {
   personal: 'persönlich', tenant_default: 'Standard', unter_20: 'unter 20', age_50plus: '50+',

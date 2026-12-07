@@ -59,13 +59,6 @@ export function previewHtml(
   return apiTextFetch(`/pwa/superadmin/newsletter/preview?${q}`)
 }
 
-export function previewPush(
-  editionKey: string, tenantId: string, role: string,
-): Promise<Record<string, unknown>> {
-  const q = new URLSearchParams({ edition_key: editionKey, tenant_id: tenantId, role })
-  return apiFetch(`/pwa/superadmin/newsletter/preview-push?${q}`)
-}
-
 /**
  * Versendet eine Ausgabe. `targetTenantId = null` heisst **alle** Mandanten.
  *

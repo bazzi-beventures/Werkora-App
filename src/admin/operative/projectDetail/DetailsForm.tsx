@@ -5,7 +5,7 @@ import { CustomerCombobox } from '../CustomerCombobox'
 import { WORK_TYPES } from '../../../api/workTypes'
 import { recomputeNextDue } from './projectForm'
 import type { UseProjectForm } from './useProjectForm'
-import type { Customer } from '../../../api/admin/customers'
+import type { KundenstammEintrag } from '../../../api/admin/customers'
 import { KontaktNameInput } from './KontaktNameInput'
 import GeruestfaecherInput from './GeruestfaecherInput'
 import { eigentuemerFeldFehler } from './eigentuemerGrenzen'
@@ -33,7 +33,7 @@ export function DetailsForm({
 }: {
   form: UseProjectForm
   staff: StaffMember[]
-  customers: Customer[]
+  customers: KundenstammEintrag[]
   /** Modul «scheduling» — ohne das gibt es die Termin-Kachel nicht. */
   schedulingEnabled: boolean
   /** Feature «geruestfach» — Gerüstfächer (mehrere, z. B. 2C) nur für Mandanten mit Gerüstbau. */

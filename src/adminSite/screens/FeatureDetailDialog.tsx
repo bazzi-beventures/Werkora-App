@@ -32,7 +32,8 @@ import {
 } from '../../api/featureRequests'
 import { ApiError } from '../../api/client'
 import { backdropCloseProps } from '../../shared/backdropClose'
-import { ToastHost, useToast } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import { copyToClipboard } from '../clipboard'
 import { AreaSelect, PhaseDialog } from './featureParts'
 

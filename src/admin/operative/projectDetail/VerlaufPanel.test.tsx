@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { VerlaufPanel, nachTagen, tagesTitel } from './VerlaufPanel'
+import { VerlaufPanel } from './VerlaufPanel'
+import { nachTagen, tagesTitel } from './verlaufTage'
 import type { ProjectHistory, ProjectHistoryEvent } from '../../../api/admin/projects'
 
 function ereignis(over: Partial<ProjectHistoryEvent> = {}): ProjectHistoryEvent {

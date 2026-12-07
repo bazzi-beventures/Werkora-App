@@ -15,7 +15,8 @@ import { listProjectFiles, projectFileUrl } from '../../../api/projectFiles'
 import type { ProjectFile } from '../../../shared/projectDetail/types'
 import type { ProjectTab } from '../projectDetail/ProjectTabBar'
 import { AdminCardList } from '../../components/AdminCardList'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 import { useIsMobile } from '../../useIsMobile'
 import {
   STANDARD_FILTER, STATUS_LABELS, ausgeblendetHinweis, filtereZeilen, istStandard, kachelAktiv, kacheln, kennzahlen,

@@ -11,7 +11,7 @@
 // Alles andere (freie Positionen, Sonderaufwände, Montage, Sonderpositionen) ist
 // in beiden Masken dieselbe Form und steht darum nur einmal hier.
 
-import type { ConfirmedPosition } from '../PdfExtractionReviewModal'
+import type { ConfirmedPosition } from '../pdfExtractionRows'
 import type { SpecialMode } from '../../../api/admin/quoteTemplates'
 
 // Stammdaten (Funktionen, Material, Lieferanten, Vorlagen) und die Offerte selbst

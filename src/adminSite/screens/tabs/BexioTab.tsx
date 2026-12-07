@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import type { BexioDefaults, BexioJob, BexioView } from '../../tenantScopedApi'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 import { ConfirmDialog } from '../../../admin/components/ConfirmDialog'
 import {
   defaultsFrom, expiryText, jobActions, jobLabel, jobStatus, paymentDirection, revenueAccounts,

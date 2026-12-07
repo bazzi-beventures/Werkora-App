@@ -88,6 +88,7 @@ export default function KpiScreen({ detailId, onNavigate }: Props = {}) {
   // detailId — der Reiter springt trotzdem, und der `key` unten lädt die Woche neu.
   useEffect(() => {
     if (assistentLink && showAssistent) setActiveTab('assistent')
+    // assistentLink wird je Render aus detailId neu geparst; detailId steht dafür.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detailId, showAssistent])
 

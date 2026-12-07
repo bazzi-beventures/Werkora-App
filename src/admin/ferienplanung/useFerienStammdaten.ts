@@ -5,7 +5,7 @@ import {
   getStammdaten, loescheZeile, speichereZeile, type FerienArt, type FerienStammdaten,
 } from '../../api/admin/ferienplanung'
 import { queryClient } from '../../shared/queryClient'
-import { PLANER_KEY } from './Plantafel'
+import { PLANER_KEY } from './plantafelZeitraum'
 
 export const STAMMDATEN_KEY = ['ferienplanung', 'stammdaten'] as const
 

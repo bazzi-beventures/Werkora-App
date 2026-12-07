@@ -17,20 +17,12 @@ import { SpellcheckTextarea } from '../SpellcheckTextarea'
 import { MaterialCombobox } from '../MaterialCombobox'
 import { AutoGrowTextarea, RowReorder } from '../QuoteRowControls'
 import { ZeilenFeld } from '../ZeilenFeld'
-import type { Reorder } from '../QuoteRowControls'
+import type { Reorder } from '../useReorder'
 import type { QuoteMasterData } from './useQuoteMasterData'
 import type { InstallationTpl, InstallationRow, MaterialRow, SpecialMode, SpecialRow, SpecialTpl, StaffRole, Supplier } from './quoteTypes'
+import { FIELDSET_STYLE, LEGEND_STYLE, CHECKBOX_LABEL_STYLE, BUTTON_ROW_STYLE } from './quoteFieldsetStyles'
 
-export const FIELDSET_STYLE: React.CSSProperties = {
-  border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 16, marginBottom: 20,
-}
-const LEGEND_STYLE: React.CSSProperties = { fontWeight: 600, padding: '0 8px' }
-const CHECKBOX_LABEL_STYLE: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, whiteSpace: 'nowrap',
-}
-const BUTTON_ROW_STYLE: React.CSSProperties = { display: 'flex', gap: 8, flexWrap: 'wrap' }
-
-const OPTIONAL_HINT = 'Eventualposition — nicht im Total, erscheint mit Preis auf der Offerte'
+export const OPTIONAL_HINT = 'Eventualposition — nicht im Total, erscheint mit Preis auf der Offerte'
 
 const BONUS_BASE_TITLE =
   'In diesem Preis steckt die automatische Endziffern-Aufrundung. Der Wert daneben ist '
@@ -551,5 +543,3 @@ export function TravelCostFieldset({ distanceKm, amount, checked, onChange }: {
     </fieldset>
   )
 }
-
-export { CHECKBOX_LABEL_STYLE, LEGEND_STYLE, OPTIONAL_HINT, BUTTON_ROW_STYLE }

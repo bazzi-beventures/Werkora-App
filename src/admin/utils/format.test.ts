@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { fmtCHF, fmtDate, todayISO } from './format'
+import { fmtBetragOhneCHF, fmtCHF, fmtDate, fmtWaehrung, todayISO } from './format'
 
 describe('fmtCHF', () => {
   it('zeigt immer genau zwei Dezimalstellen', () => {
@@ -24,6 +24,27 @@ describe('fmtCHF', () => {
 
   it('beginnt stets mit dem CHF-Präfix', () => {
     expect(fmtCHF(99.9)).toMatch(/^CHF /)
+  })
+})
+
+// Die früheren lokalen Kopien (Buchhaltung, Kreditoren, Offerte neu, Aftersales)
+// rechneten genau so — die Varianten müssen dieselbe Zeichenkette liefern.
+const ALT = (n: number) => n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+describe('Varianten des CHF-Kanons', () => {
+  it('fmtBetragOhneCHF ist die Zahl ohne Präfix', () => {
+    for (const n of [0, 5, 1234.5, -42, 1.005, 1234567.891]) {
+      expect(fmtBetragOhneCHF(n)).toBe(ALT(n))
+      expect(fmtCHF(n)).toBe(`CHF ${ALT(n)}`)
+    }
+  })
+
+  it('fmtWaehrung: Währung des Belegs, «—» ohne Betrag', () => {
+    expect(fmtWaehrung(1234.5)).toBe(`CHF ${ALT(1234.5)}`)
+    expect(fmtWaehrung(12.5, 'EUR')).toBe(`EUR ${ALT(12.5)}`)
+    for (const leer of [null, undefined, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(fmtWaehrung(leer)).toBe('—')
+    }
   })
 })
 

@@ -21,7 +21,8 @@ import type { WarrantyInfo } from '../../../api/admin/projects'
 import type { ProjectStatus } from '../../constants/statuses'
 import type { ToastFn } from '../../components/useToast'
 import { fmtDate, todayISO } from '../../utils/format'
-import { FileSections, WARRANTY_DOC_SECTIONS } from './FileSection'
+import { FileSections } from './FileSection'
+import { WARRANTY_DOC_SECTIONS } from './fileSections'
 import type { UseProjectDocuments } from './useProjectDocuments'
 import {
   CASE_STATUS_BADGE, CASE_STATUS_LABELS, CAUSE_LABELS, CHANNEL_LABELS, DECISION_LABELS,

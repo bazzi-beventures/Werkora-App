@@ -5,6 +5,7 @@ import { countWorkdays } from '../admin/utils/calendarHelpers'
 import { absenzDauer, halberTagFuer } from '../shared/halberTag'
 import { HalberTagWahl } from '../shared/HalberTagWahl'
 import { FerienVorpruefung } from './ferien/FerienVorpruefung'
+import { fmtTag, todayISO } from '../admin/utils/format'
 
 interface Props {
   logoUrl?: string
@@ -30,20 +31,9 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'Abgelehnt',
 }
 
-function fmtDate(iso: string): string {
-  try {
-    const [y, m, d] = iso.split('-')
-    return `${d}.${m}.${y}`
-  } catch {
-    return iso
-  }
-}
-
 function dayCount(start: string, end: string, canton: string, halfDay?: string | null): string {
   return absenzDauer(countWorkdays(start, end, canton), halfDay)
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung = false, onBack, onNavHome, onNavProfile, onLoggedOut }: Props) {
   const [absences, setAbsences] = useState<UserAbsence[]>([])
@@ -54,8 +44,8 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<AbsenceCreatePayload>({
     absence_type: 'vacation',
-    date_start: today(),
-    date_end: today(),
+    date_start: todayISO(),
+    date_end: todayISO(),
     comment: '',
   })
   const [submitting, setSubmitting] = useState(false)
@@ -96,7 +86,7 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
       await createAbsenceRequest({ ...form, half_day: halberTagFuer(form.date_start, form.date_end, form.half_day) })
       setMsg({ text: `${TYPE_LABELS[form.absence_type]} wurde eingereicht.`, isError: false })
       setShowForm(false)
-      setForm({ absence_type: 'vacation', date_start: today(), date_end: today(), comment: '' })
+      setForm({ absence_type: 'vacation', date_start: todayISO(), date_end: todayISO(), comment: '' })
       load()
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) { onLoggedOut(); return }
@@ -321,8 +311,8 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
                 {absences.map((a, i) => (
                   <tr key={a.id ?? i}>
                     <td>{TYPE_LABELS[a.type] ?? a.type}</td>
-                    <td className="bericht-mono">{fmtDate(a.date_start)}</td>
-                    <td className="bericht-mono">{fmtDate(a.date_end)}</td>
+                    <td className="bericht-mono">{fmtTag(a.date_start)}</td>
+                    <td className="bericht-mono">{fmtTag(a.date_end)}</td>
                     <td className="bericht-muted">{dayCount(a.date_start, a.date_end, canton, a.half_day)}</td>
                     <td>
                       <span className={

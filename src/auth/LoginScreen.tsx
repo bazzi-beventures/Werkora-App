@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authenticatePasskey } from './webauthn'
 import { ApiError } from '../api/client'
-import { TenantLogo } from '../App'
+import { TenantLogo } from '../brand/TenantLogo'
 import { loginWithPassword, requestPasswordReset } from '../api/admin'
 import { SK } from '../api/storageKeys'
 

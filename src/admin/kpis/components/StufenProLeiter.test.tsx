@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import StufenProLeiter, { leiterStufenZeilen } from './StufenProLeiter'
+import StufenProLeiter from './StufenProLeiter'
+import { leiterStufenZeilen } from './leiterStufenZeilen'
 import type { PipelineLeiterAgg } from '../pipelineAggregation'
 
 const leiter = (name: string, o: Partial<PipelineLeiterAgg>): PipelineLeiterAgg => ({

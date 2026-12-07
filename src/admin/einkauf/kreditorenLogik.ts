@@ -82,11 +82,6 @@ export const POLL_MS = 4000
 /** Toleranz der Summenprüfung — dieselbe wie die Gegenprobe des Servers (§4.3). */
 export const SUMMEN_TOLERANZ = 0.05
 
-export function fmtBetrag(n: number | null | undefined, currency = 'CHF'): string {
-  if (n === null || n === undefined || !Number.isFinite(n)) return '—'
-  return `${currency} ${n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-}
-
 /**
  * Eingabe → Zahl. Nimmt, was man in der Schweiz tippt: «1'234.50», «1 234,50»,
  * «-12». Leer → null. Unlesbar → NaN (der Aufrufer meldet es).

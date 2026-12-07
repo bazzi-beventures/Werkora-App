@@ -5,7 +5,8 @@ import {
 } from '../../../api/admin/projectTaskTemplates'
 import type { ProjectTaskTemplate } from '../../../api/admin/projectTaskTemplates'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 // Standard-Aufgaben: Checklisten-Punkte, die auf JEDER neuen Baustelle gelten
 // ("Schlüssel beim Hauswart abholen", "Baustelle besenrein übergeben").

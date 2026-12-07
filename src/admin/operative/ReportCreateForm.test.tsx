@@ -5,9 +5,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  ReportCreateForm, materialUnitPrice, materialLineTotal, materialRowsTotal, fixedRowsTotal,
-} from './ReportCreateForm'
+import { ReportCreateForm } from './ReportCreateForm'
+import { materialUnitPrice, materialLineTotal, materialRowsTotal, fixedRowsTotal } from './reportCreateWerte'
 import type { ReportFormProject, ReportFormStaff } from './ReportCreateForm'
 import type { ProjectQuote } from './projectDetail/tabs'
 import { apiFetch } from '../../api/client'

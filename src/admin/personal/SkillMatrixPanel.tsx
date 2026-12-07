@@ -13,7 +13,8 @@ import {
   type AppointmentKind, type Skill, type SkillArt, type SkillMatrix, type StaffSkill,
 } from '../../api/admin'
 import { SkillPill, SkillPillPicker } from '../components/SkillPills'
-import { useToast, ToastHost, type ToastFn } from '../components/useToast'
+import { useToast, type ToastFn } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import './skillMatrix.css'
 
 function fehlerText(e: unknown, fallback: string): string {

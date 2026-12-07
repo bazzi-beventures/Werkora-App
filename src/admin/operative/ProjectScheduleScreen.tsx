@@ -26,7 +26,7 @@ import { AdminScreen } from '../useAdminNav'
 import { downloadSchedulePdf, getProject } from '../../api/admin/projects'
 import type { ProjectKind, ScheduleProject } from '../../api/admin/projects'
 import { ladeKundenstamm } from './useKundenstamm'
-import type { Customer } from '../../api/admin/customers'
+import type { KundenstammEintrag } from '../../api/admin/customers'
 import { CustomerCombobox } from './CustomerCombobox'
 import { PROJECT_KIND_LABELS, kindHasProjektleiter, projectCustomerName } from '../utils/project'
 import ProjectScheduleCalendar, { CalendarEntry, type CalendarFocus } from './ProjectScheduleCalendar'
@@ -35,7 +35,8 @@ import { filterPickerProjects, pickerLabel } from './projectPicker'
 import { setNewProjectPrefill } from './newProjectPrefill'
 import { ProjektleiterFilter } from '../components/ProjektleiterFilter'
 import { shiftISO, hhmmToMin, minToHHMM, toDateStr } from '../utils/calendarHelpers'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { useVisibilityPolling } from '../../hooks/useVisibilityPolling'
 import { patchVormerkung, type Vormerkung } from '../../api/admin/hagelschadenDispo'
 import { VorschlagPanel } from './hagelschaden/dispo/VorschlagPanel'
@@ -100,7 +101,7 @@ export default function ProjectScheduleScreen({
   // Kundenstamm: nur für die «Kunde»-Auswahl im Planungs-Panel. Er lag früher im
   // Erst-Ladepaket des Kalenders und hielt ihn auf — eine volle Tabelle, die der
   // Planer erst sieht, wenn er das Panel überhaupt öffnet.
-  const [customers, setCustomers] = useState<Customer[]>([])
+  const [customers, setCustomers] = useState<KundenstammEintrag[]>([])
   const customersLoaded = useRef(false)
   // Anzeige-Config: aus dem Cache vorbelegt, damit die Reiterleiste beim
   // Wiederöffnen sofort stimmt. `configPending` bleibt true, bis die Antwort da

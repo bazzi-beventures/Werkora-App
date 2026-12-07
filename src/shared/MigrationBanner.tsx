@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react'
 import { WerkoraMark } from '../brand/WerkoraMark'
 import { toDateStr } from '../admin/utils/calendarHelpers'
-import {
-  istWeggeklickt,
-  migrationStufe,
-  migrationText,
-  tageBisStichtag,
-  wegklickWert,
-  zielHost,
-  type MigrationStufe,
-} from './migrationNotice'
+import { istWeggeklickt, migrationText, tageBisStichtag, wegklickWert, zielHost } from './migrationNotice'
+import { aktuelleMigrationStufe } from './migrationStufe'
 
 /** Höhe des Streifens. App.tsx schiebt die anderen Banner darum nach unten.
  *  Zweizeilig, seit die Adresse lesbar dastehen muss und nicht nur als
@@ -22,14 +15,6 @@ export const MIGRATION_STREIFEN_HOEHE = 58
 // APP_DATA_VERSION-Schritt.
 const KEY_WEGGEKLICKT = 'migrationHinweisWeggeklickt'
 const KEY_UEBERSPRUNGEN = 'migrationVorschaltUebersprungen'
-
-export function aktuelleMigrationStufe(now: Date = new Date()): MigrationStufe {
-  return migrationStufe(
-    now,
-    import.meta.env.VITE_MIGRATION_NOTICE,
-    import.meta.env.VITE_MIGRATION_DEADLINE,
-  )
-}
 
 function lies(key: string, store: Storage): string | null {
   try { return store.getItem(key) } catch { return null }
@@ -153,7 +138,6 @@ export function MigrationBanner({ now = new Date() }: { now?: Date }) {
     </div>
   )
 }
-
 
 /**
  * Wie man die alte App wieder loswird — aufgeklappt nur, wer sie braucht.

@@ -5,8 +5,8 @@ import { holeKreditorDatei } from '../../api/kreditoren'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import KreditorProjektWahl from '../einkauf/KreditorProjektWahl'
 import type { ToastFn } from '../components/useToast'
-import { fmtDate, formatDateTime } from '../utils/format'
-import { fmtChf, herkunftLabel, standLabel, zeilenBetrag } from './buchhaltungLogik'
+import { fmtDate, fmtWaehrung, formatDateTime } from '../utils/format'
+import { herkunftLabel, standLabel, zeilenBetrag } from './buchhaltungLogik'
 import { entferneKarte, setzeKarte, verlaufNeuLaden } from './useBuchhaltung'
 
 /**
@@ -75,7 +75,7 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
       <header className="bh-karte-kopf">
         <strong>{k.lieferant || k.file_name || 'Beleg'}</strong>
         <span className="bh-muted">{k.beleg_datum ? fmtDate(k.beleg_datum) : ''}</span>
-        <span className="bh-betrag">{fmtChf(k.betrag, k.waehrung)}</span>
+        <span className="bh-betrag">{fmtWaehrung(k.betrag, k.waehrung)}</span>
         <span className={`bh-stand${k.gebucht ? ' ok' : ''}`}>{standLabel(k)}</span>
         {k.beleg_nr && <span className="bh-nr">{k.beleg_nr}</span>}
         <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
@@ -138,7 +138,7 @@ export default function BelegKarte({ karte: k, aktiv, konten, showToast, onAktiv
               ))}
               {k.privatanteil !== null && k.privatanteil !== undefined && (
                 <li className="bh-pos bh-privat">
-                  <div className="bh-pos-kopf"><span>Privatanteil — nicht gebucht</span><span className="bh-zahl">{fmtChf(k.privatanteil, '')}</span></div>
+                  <div className="bh-pos-kopf"><span>Privatanteil — nicht gebucht</span><span className="bh-zahl">{fmtWaehrung(k.privatanteil, '')}</span></div>
                 </li>
               )}
             </ul>

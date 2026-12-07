@@ -1,7 +1,7 @@
 import type { KreditorSummary } from '../../api/kreditoren'
 import { AdminCardList } from '../components/AdminCardList'
-import { fmtDate } from '../utils/format'
-import { fmtBetrag, leseFehlerLabel, projektText, statusBadgeClass, statusLabel } from './kreditorenLogik'
+import { fmtDate, fmtWaehrung } from '../utils/format'
+import { leseFehlerLabel, projektText, statusBadgeClass, statusLabel } from './kreditorenLogik'
 
 /**
  * Liste der Lieferantenrechnungen — Tabelle am Desktop, Karten am Handy.
@@ -51,7 +51,7 @@ export default function KreditorListe({ bills, isMobile, empty, onOpen }: {
           <>
             <div className="admin-card-head">
               <span className="admin-card-title">{lieferant(b)}</span>
-              <span className="kred-num" style={{ fontWeight: 600 }}>{fmtBetrag(b.gross_total, b.currency)}</span>
+              <span className="kred-num" style={{ fontWeight: 600 }}>{fmtWaehrung(b.gross_total, b.currency)}</span>
             </div>
             <div className="admin-card-meta">
               {[b.bill_number, b.bill_date ? fmtDate(b.bill_date) : null].filter(Boolean).join(' · ') || '—'}
@@ -92,7 +92,7 @@ export default function KreditorListe({ bills, isMobile, empty, onOpen }: {
             </td>
             <td>{b.bill_number || '—'}</td>
             <td>{fmtDate(b.bill_date)}</td>
-            <td className="kred-num">{fmtBetrag(b.gross_total, b.currency)}</td>
+            <td className="kred-num">{fmtWaehrung(b.gross_total, b.currency)}</td>
             <td><Projekte b={b} /></td>
             <td>
               <span className={statusBadgeClass(b.status)}>{statusLabel(b.status)}</span>{' '}

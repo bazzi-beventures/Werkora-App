@@ -26,7 +26,8 @@ import {
   type NewsletterEdition,
 } from '../../api/newsletter'
 import type { PlatformTenant } from '../../api/platform'
-import { useToast, ToastHost } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import { ConfirmDialog } from '../../admin/components/ConfirmDialog'
 
 const ROLLEN = ['user', 'user_light', 'admin', 'management_light', 'management', 'superadmin']

@@ -3,7 +3,8 @@
 // Prüfung (auch «nicht unter zwei Wochen am Stück») macht der Server.
 import { useState } from 'react'
 import { fehlerText, type FerienRegel, type FerienStammdaten } from '../../api/admin/ferienplanung'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import {
   FORMULIERUNGEN, LEERE_REGEL, regelDaten, regelEingabe, regelSatz, vorlageAlsRegel, type RegelEingabe,
 } from './regelFormular'

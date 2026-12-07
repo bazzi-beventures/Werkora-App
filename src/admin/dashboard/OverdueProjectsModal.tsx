@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { OverdueProject, getOverdueProjects, updateProjectSchedule, closeProject } from '../../api/admin'
 import { daysSince, fmtDate, istPlausiblesDatum, todayISO } from '../utils/format'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { DateTimeInput } from '../components/DateTimeInput'
 
 export interface OverdueProjectsModalProps {
@@ -75,6 +76,7 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
       // Ein Lesefehler ist kein «Keine überfälligen Projekte» — das hiesse
       // «alles erledigt», obwohl niemand weiss, wie es steht.
       .catch(() => setLoadError(true))
+    // Einmal beim Öffnen; onCount siehe oben.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

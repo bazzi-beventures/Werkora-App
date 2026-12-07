@@ -19,6 +19,7 @@ import { listMyStockCounts } from '../api/inventory'
 import type { StockCount } from '../api/inventory'
 import CountWizard from '../shared/count/CountWizard'
 import { useOnline } from '../shared/useOnline'
+import { toDateStr } from '../admin/utils/calendarHelpers'
 
 function datum(iso: string | null | undefined): string {
   if (!iso) return '—'
@@ -27,7 +28,7 @@ function datum(iso: string | null | undefined): string {
 }
 
 function ueberfaellig(dueOn: string | null | undefined): boolean {
-  return Boolean(dueOn) && String(dueOn).slice(0, 10) < new Date().toISOString().slice(0, 10)
+  return Boolean(dueOn) && String(dueOn).slice(0, 10) < toDateStr(new Date())
 }
 
 interface Props {

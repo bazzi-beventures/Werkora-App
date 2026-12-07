@@ -14,11 +14,13 @@ import { apiFetch, ApiError, isOfflineError } from '../../api/client'
 import { UserInfo } from '../../api/auth'
 import { breakInputValue, correctionError, correctionIncomplete, parseBreakMinutes } from '../../api/correction'
 import BerichtScreen, { BerichtType } from '../../screens/BerichtScreen'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { halberTagFuer } from '../../shared/halberTag'
 import { HalberTagWahl } from '../../shared/HalberTagWahl'
 import { useKorrekturVorbelegung } from '../../shared/useKorrekturVorbelegung'
 import { StempelDesTages } from '../../shared/StempelDesTages'
+import { toDateStr } from '../utils/calendarHelpers'
 
 interface SessionStatus {
   status: 'active' | 'inactive' | 'on_break'
@@ -31,7 +33,7 @@ function formatClockIn(isoUtc: string): string {
   return dt.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' })
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => toDateStr(new Date())
 
 const ABSENCE_TYPE_LABELS: Record<AbsenceCreatePayload['absence_type'], string> = {
   vacation: 'Urlaub',

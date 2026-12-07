@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { cleanCcList, recipientSummary } from './CcEmailRows'
+import { cleanCcList, recipientSummary } from './ccEmailListe'
 
 describe('cleanCcList', () => {
   it('trimmt und lässt die leeren Zeilen des Dialogs weg', () => {

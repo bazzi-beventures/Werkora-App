@@ -92,8 +92,7 @@ const RULES: { test: RegExp; module: UsageModule }[] = [
   // /schedul/ vor /project/: `admin_update_project_schedule` ist Einsatzplanung.
   { test: /schedul|appointment|^termin_farben_/, module: 'scheduling' },
   { test: /document_backup/,                     module: 'document_backup' },
-  // Skill-Matrix (Personal, Spec mitarbeiterdisposition-faehigkeiten-routen.md §4.5) —
-  // vor /reorder/: `admin_reorder_skills` gehört zum Personal, nicht zum Lager.
+  // Skill-Matrix (Personal, Spec mitarbeiterdisposition-faehigkeiten-routen.md §4.5).
   { test: /skill/,                               module: 'grundfunktion' },
   // `reorder` ausdrücklich: die Bestellvorschläge heissen
   // `admin_reorder_draft_send`/`_discard` und tragen weder "material" noch
@@ -352,7 +351,6 @@ const ACTION_LABELS: Record<string, string> = {
   admin_ferien_jahresabschluss: 'Ferienkonten: Jahresabschluss',
   admin_create_skill: 'Skill angelegt',
   admin_update_skill: 'Skill geändert',
-  admin_reorder_skills: 'Skills sortiert',
   admin_delete_skill: 'Skill gelöscht',
   admin_set_staff_skill: 'Skill am Mitarbeiter geändert',
   admin_set_project_skills: 'Skills am Projekt geändert',

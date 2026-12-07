@@ -16,9 +16,10 @@
 import { useRef, useState } from 'react'
 import { extractQuotePdf } from '../../../api/admin/quotes'
 import { getProject, uploadProjectFile } from '../../../api/admin/projects'
-import { pdfUploadErrorMessage } from '../QuoteFormParts'
+import { pdfUploadErrorMessage } from '../quoteFormPruefung'
 import { renameFile, supplierDocFilename } from './supplierDocName'
-import type { ConfirmedExtraProduct, PdfExtractionResponse } from '../PdfExtractionReviewModal'
+import type { PdfExtractionResponse } from '../PdfExtractionReviewModal'
+import type { ConfirmedExtraProduct } from '../pdfExtractionRows'
 
 const NO_PRODUCTS_HINT =
   'Keine Produkte in der PDF erkannt. Am zuverlässigsten sind Offerten von Griesser und Stobag; '

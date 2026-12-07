@@ -6,7 +6,8 @@ import {
   SCHEDULING_BLOCKER_CATEGORY_MAX, SCHEDULING_BLOCKER_CATEGORY_MAXLEN,
 } from '../../../api/admin'
 import { useTenantSetting } from '../../../admin/configuration/useTenantSetting'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 
 // ─── Einsatzplanung-Tab: Anzeige-Felder + Einsatz-Art-Farben pro Tenant ──────
 

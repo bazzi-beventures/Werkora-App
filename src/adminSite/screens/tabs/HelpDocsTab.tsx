@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'reac
 import { ApiError } from '../../../api/client'
 import * as scoped from '../../tenantScopedApi'
 import type { HelpDoc, ReindexStatus } from '../../../api/help'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 
 // ─── Hilfe-Bot-Tab: Handbücher hochladen/löschen + Reindex ───────────────────
 //

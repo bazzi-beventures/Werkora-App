@@ -22,7 +22,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as scoped from '../tenantScopedApi'
 import type { AuthUser } from '../../api/admin/users'
-import { useToast, ToastHost } from '../../admin/components/useToast'
+import { useToast } from '../../admin/components/useToast'
+import { ToastHost } from '../../admin/components/ToastHost'
 import { PasswordDialog } from '../PasswordDialog'
 
 const ROLLE_LABEL: Record<string, string> = {

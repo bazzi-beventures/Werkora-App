@@ -17,7 +17,7 @@ import {
 } from '../../../api/admin/reports'
 import type { ProjectInvoice, ProjectQuote, ProjectReport } from './types'
 import { hasBillableReport } from './billingRules'
-import { recipientSummary } from '../CcEmailRows'
+import { recipientSummary } from '../ccEmailListe'
 import { invoiceWarningHint, sammelrechnungHint } from '../../utils/invoiceHints'
 import { generateOptionsPayload, type GenerateInvoiceOptions } from '../../utils/invoiceMode'
 

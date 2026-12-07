@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { sendMessageStream, sendVoice, confirmReport, cancelReport, disambiguateMaterial, chooseProject, chooseStaff, uploadPhoto, downloadRapportPdf, deleteOwnRapport, ChatResponse, DisambiguationOption, ProjectChoiceOption, StaffChoiceOption, SummaryItem } from '../api/chat'
 import { ApiError, isNetworkError, isOfflineError } from '../api/client'
 import { chatFehlertext } from './chatFehlertext'
-import { PersonenAuswahl, offenePersonenAuswahl } from './PersonenAuswahl'
+import { PersonenAuswahl } from './PersonenAuswahl'
+import { offenePersonenAuswahl } from './offenePersonenAuswahl'
 import {
   countPending, drainPhotoQueue, enqueuePhoto, recordedAtLabel, serverGrund,
   EnqueueResult, MAX_PENDING_PHOTOS,
@@ -14,13 +15,15 @@ import ChatInput from './ChatInput'
 import SignaturePad from './SignaturePad'
 import KleinmaterialPrompt, { KleinmaterialSelection } from './KleinmaterialPrompt'
 import ErsatzteilPrompt, { ErsatzteilSelection } from './ErsatzteilPrompt'
-import LeistungsartPrompt, { WORK_TYPES } from './LeistungsartPrompt'
+import LeistungsartPrompt from './LeistungsartPrompt'
+import { WORK_TYPES } from './leistungsarten'
 import { loadDraft, saveDraft } from './rapportDraft'
 import { LeaveWarning, rapportLeaveWarning } from './rapportStart'
 import { RAPPORT_CLOCK_IN_HINT, useRapportClockInBlocked } from '../shared/rapportClockIn'
 import { useOnline } from '../shared/useOnline'
 import { useConnectionDown } from '../shared/useConnectionDown'
 import { registerReloadBlocker } from '../api/reloadGuard'
+import { projectChoiceLabel } from './projectChoiceLabel'
 
 // Offline gesperrt statt nach dem Tippen abgelehnt (docs/specs/offline-modus.md
 // §4.1): jede Chat-Antwort braucht das LLM, offline gibt es keine. Der Entwurf
@@ -98,20 +101,6 @@ function nextId() { return ++_idCounter }
 
 function now() {
   return new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
-}
-
-/**
- * Beschriftung eines Projekt-Auswahlknopfs.
- *
- * Die ADRESSE steht mit drauf, nicht nur die Projektnummer: Der Monteur
- * unterscheidet zwei gleichnamige Liegenschaften über sie — auf die reine
- * Nummernfrage antwortete er deshalb mit der Adresse, und das war die Antwort,
- * an der die Zuordnung vorher zerbrach.
- */
-export function projectChoiceLabel(opt: ProjectChoiceOption): string {
-  const detail = [opt.object_name, opt.object_address].filter(Boolean).join(', ')
-  const number = opt.project_number || 'ohne Nummer'
-  return detail ? `${number} — ${detail}` : number
 }
 
 export default function ChatScreen({ displayName, user, logoUrl, activeNav, initialMessage, initialProject, initialProjectId, onInitialMessageConsumed, onSwitchToOfflineRapport, onNavHome, onNavArbeitszeit, onNavProjekte, onNavProfile, onLoggedOut }: Props) {

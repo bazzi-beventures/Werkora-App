@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import * as scoped from '../../tenantScopedApi'
 import { useTenantSetting } from '../../../admin/configuration/useTenantSetting'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 import { BetaBadge } from '../../../shared/BetaBadge'
 
 // Modul-Kategorien für die gruppierte Darstellung im Module-Tab.

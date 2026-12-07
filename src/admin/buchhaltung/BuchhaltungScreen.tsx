@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ToastHost, useToast } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { BUCHHALTUNG_TITEL } from '../screenTitles'
 import ChatTab from './ChatTab'
 import RegelnTab from './RegelnTab'

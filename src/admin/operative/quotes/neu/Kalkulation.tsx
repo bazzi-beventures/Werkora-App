@@ -9,7 +9,7 @@
 import type { ReactNode, RefObject } from 'react'
 import type { QuotePreview } from '../../../../api/admin/quotes'
 import { fmtCHF } from '../../../utils/format'
-import { hasFixedPrice } from '../../QuoteFormParts'
+import { hasFixedPrice } from '../../quoteFormPruefung'
 import { Feld, Marke } from './Bausteine'
 import { fixpreisText, mwstSatz, pct } from './kalkulationText'
 

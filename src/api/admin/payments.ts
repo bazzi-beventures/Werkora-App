@@ -20,10 +20,3 @@ export async function reconcileCamt(file: File, dryRun: boolean): Promise<Reconc
   )
 }
 
-export async function getInvoicePdf(id: string): Promise<Blob> {
-  const resp = await fetch(`/pwa/admin/invoices/${id}/pdf`, {
-    credentials: 'include',
-  })
-  if (!resp.ok) throw new Error('PDF-Download fehlgeschlagen')
-  return resp.blob()
-}

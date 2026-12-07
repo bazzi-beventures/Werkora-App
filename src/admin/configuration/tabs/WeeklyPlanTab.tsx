@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { getOvertimeResetSettings, getWeeklyPlan, saveWeeklyPlan } from '../../../api/admin/hr'
 import type { WeeklyPlanEntry } from '../../../api/admin/hr'
 import { useTenantSetting } from '../useTenantSetting'
-import { useToast, ToastHost } from '../../components/useToast'
+import { useToast } from '../../components/useToast'
+import { ToastHost } from '../../components/ToastHost'
 
 function isoWeeksInYear(year: number): number {
   const jan1 = new Date(year, 0, 1).getDay()

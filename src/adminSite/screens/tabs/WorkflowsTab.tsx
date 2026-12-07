@@ -3,7 +3,8 @@ import * as scoped from '../../tenantScopedApi'
 import type {
   TenantFeaturesResponse, FeatureRegistryEntry, FeatureFieldSchema,
 } from '../../../api/admin'
-import { useToast, ToastHost } from '../../../admin/components/useToast'
+import { useToast } from '../../../admin/components/useToast'
+import { ToastHost } from '../../../admin/components/ToastHost'
 import { BetaBadge } from '../../../shared/BetaBadge'
 import { matchesWorkflowSearch } from './workflowSearch'
 import { fehlendesModul, gruppiereWorkflows } from './workflowGruppen'

@@ -22,13 +22,3 @@ export function useToast(timeoutMs = 3000): { toast: ToastState | null; showToas
 
   return { toast, showToast }
 }
-
-// Rendert den Toast von useToast — ans Ende des Screens setzen.
-export function ToastHost({ toast }: { toast: ToastState | null }) {
-  if (!toast) return null
-  return (
-    <div className="admin-toast-container">
-      <div className={`admin-toast ${toast.kind}`}>{toast.msg}</div>
-    </div>
-  )
-}

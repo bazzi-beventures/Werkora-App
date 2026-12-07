@@ -1,4 +1,5 @@
-import { TenantTextSetting, type UseTenantTextResult } from '../../components/TenantTextSetting'
+import { TenantTextSetting } from '../../components/TenantTextSetting'
+import { type UseTenantTextResult } from '../../components/useTenantText'
 
 // Die reinen Textbausteine des Offert-Panels — je Baustein ein useTenantText-Hook
 // im Panel, hier nur Titel/Hilfetexte und die Editor-Art. Zwei Gruppen, weil

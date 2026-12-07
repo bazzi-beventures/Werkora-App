@@ -8,7 +8,8 @@ import {
   type LieferscheinProjekt,
 } from '../../api/lieferscheine'
 import LieferscheinProjektAuswahl from '../../shared/LieferscheinProjektAuswahl'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 /**
  * «Lieferschein-Eingang» des Büros — docs/specs/lieferschein-erfassung.md §3.3.

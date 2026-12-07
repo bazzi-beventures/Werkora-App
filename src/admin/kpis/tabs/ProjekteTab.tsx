@@ -7,6 +7,8 @@ import KpiCards from '../components/KpiCards'
 import DataTable from '../components/DataTable'
 import BiBarChart from '../components/BiBarChart'
 import MultiDropdown from '../components/MultiDropdown'
+import { presetFrom, presetTo } from '../zeitraum'
+import type { DatePreset as ZeitraumPreset } from '../zeitraum'
 
 // `finite` statt `typeof v === 'number'`: NaN ist eine Zahl und stand sonst als
 // Text „CHF NaN" auf dem Schirm (siehe aggregate.ts).
@@ -34,7 +36,7 @@ const signedColor = (v: number | null) =>
 
 /* ── Date presets ─────────────────────────────────────── */
 
-type DatePreset = 'all' | 'year' | '3months' | 'month'
+type DatePreset = Exclude<ZeitraumPreset, 'custom'>
 
 const PRESETS: { key: DatePreset; label: string }[] = [
   { key: 'all', label: 'Alles' },
@@ -42,25 +44,6 @@ const PRESETS: { key: DatePreset; label: string }[] = [
   { key: '3months', label: 'Letzte 3 Monate' },
   { key: 'month', label: 'Letzter Monat' },
 ]
-
-function presetFrom(p: DatePreset): string | null {
-  const now = new Date()
-  if (p === 'year') return `${now.getFullYear()}-01-01`
-  if (p === '3months') {
-    const d = new Date(now); d.setMonth(d.getMonth() - 3)
-    return d.toISOString().slice(0, 10)
-  }
-  if (p === 'month') return new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 10)
-  return null
-}
-
-function presetTo(p: DatePreset): string | null {
-  if (p === 'month') {
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth(), 0).toISOString().slice(0, 10)
-  }
-  return null
-}
 
 /* ── Table columns ────────────────────────────────────── */
 

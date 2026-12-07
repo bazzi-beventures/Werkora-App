@@ -22,16 +22,9 @@ import {
 } from '../../api/inventory'
 import type { CountSummary, StockCountDetail, StockCountItem } from '../../api/inventory'
 import { AbschlussDialog } from './AbschlussDialog'
+import { toDateStr } from '../../admin/utils/calendarHelpers'
 import './count.css'
-
-/** Komma als Dezimaltrenner: Auf der Schweizer Handytastatur liegt es näher
- *  als der Punkt, und `parseFloat('2,5')` wäre sonst stillschweigend 2. */
-export function parseMenge(roh: string): number | null {
-  const t = roh.trim().replace(',', '.')
-  if (t === '') return null
-  const n = Number(t)
-  return Number.isFinite(n) && n >= 0 ? n : null
-}
+import { parseMenge } from './parseMenge'
 
 function datumKurz(iso: string | null | undefined): string {
   if (!iso) return ''
@@ -42,7 +35,7 @@ function datumKurz(iso: string | null | undefined): string {
 }
 
 function istUeberfaellig(dueOn: string | null | undefined): boolean {
-  return Boolean(dueOn) && String(dueOn).slice(0, 10) < new Date().toISOString().slice(0, 10)
+  return Boolean(dueOn) && String(dueOn).slice(0, 10) < toDateStr(new Date())
 }
 
 interface Props {

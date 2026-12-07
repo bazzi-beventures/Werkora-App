@@ -4,7 +4,8 @@ import type { Customer, CustomersListResponse } from '../../api/admin/customers'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { CustomerForm } from './CustomerForm'
 
 const PAGE_SIZE = 50
@@ -64,7 +65,7 @@ export default function CustomersScreen({
     getCustomer(openCustomerId)
       .then(c => setEditing(c))
       .catch(() => showToast('Kunde nicht gefunden', 'error'))
-  }, [openCustomerId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [openCustomerId]) // eslint-disable-line react-hooks/exhaustive-deps -- nur ein neues Sprungziel löst den Sprung aus (siehe oben)
 
   async function handleDelete() {
     if (!confirmDelete) return

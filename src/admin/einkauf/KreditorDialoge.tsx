@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { KreditorDetail, KreditorSupplierNeu } from '../../api/kreditoren'
-import { fmtBetrag, praefixVorschlag } from './kreditorenLogik'
-import { fmtDate } from '../utils/format'
+import { praefixVorschlag } from './kreditorenLogik'
+import { fmtDate, fmtWaehrung } from '../utils/format'
 
 /**
  * Die Rückfragen der Lieferantenrechnung — alle über `ConfirmDialog`, damit kein
@@ -32,7 +32,7 @@ export function VisumDialog({ bill, busy, onConfirm, onCancel }: {
         <>
           {bill.supplier_name ?? 'Lieferant unbekannt'}
           {bill.bill_number ? `, Nr. ${bill.bill_number}` : ''} über{' '}
-          <strong>{fmtBetrag(bill.gross_total, bill.currency)}</strong>. Mit dem Visum gilt die Rechnung
+          <strong>{fmtWaehrung(bill.gross_total, bill.currency)}</strong>. Mit dem Visum gilt die Rechnung
           als sachlich richtig; ihre Kosten erscheinen in der Nachkalkulation.
         </>
       }

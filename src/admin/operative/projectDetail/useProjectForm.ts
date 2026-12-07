@@ -3,7 +3,7 @@ import {
   createAppointment, deleteAppointment, getProjectAppointments, updateAppointment,
 } from '../../../api/admin'
 import { saveProjectForm } from '../../../api/admin/projects'
-import { customerAttentionLine, customerRecipientName, type Customer } from '../../../api/admin/customers'
+import { customerAttentionLine, customerRecipientName, type KundenstammEintrag } from '../../../api/admin/customers'
 import type { DisposalDetails, Eigentuemer, Kontakt, Project, RechnungsReferenz } from '../../../api/admin/projects'
 import {
   AppointmentDraft, appointmentsFollowingProjectTeam, apptToDraft, diffAppointments, draftPayload,
@@ -76,8 +76,8 @@ export interface UseProjectForm {
    * steht dann noch nicht in `customers`, die der Aufrufer im selben Klick
    * nachführt, und ohne ihn bliebe die Vorbelegung aus.
    */
-  selectCustomer: (id: string, known?: Customer) => void
-  selectedCustomer: Customer | null
+  selectCustomer: (id: string, known?: KundenstammEintrag) => void
+  selectedCustomer: KundenstammEintrag | null
   /** Empfaenger/Adresse nach derselben Vorrang-Kette wie das Backend. */
   billingRecipient: string
   billingAddress: string
@@ -253,7 +253,7 @@ export interface UseProjectForm {
 }
 
 /** Die Objektadresse, die ein Kunde beim Auswählen vorschlägt. */
-export function customerSeedAddress(c: Customer): string {
+export function customerSeedAddress(c: KundenstammEintrag): string {
   return c.object_address || c.billing_address || c.address || ''
 }
 
@@ -262,7 +262,7 @@ export function customerSeedAddress(c: Customer): string {
  * genau der Vorschlag des bisherigen Kunden — dann ist sie seine, nicht die des
  * Projekts. Eine abweichende Adresse hat jemand bewusst gesetzt und bleibt.
  */
-export function addressFollowsCustomer(address: string, prev: Customer | null): boolean {
+export function addressFollowsCustomer(address: string, prev: KundenstammEintrag | null): boolean {
   const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
   if (!norm(address)) return true
   return !!prev && norm(address) === norm(customerSeedAddress(prev))
@@ -271,7 +271,7 @@ export function addressFollowsCustomer(address: string, prev: Customer | null): 
 export function useProjectForm(opts: {
   project: Project | null
   /** Fuer das Seeden beim Kundenwechsel; leer, solange die Liste laedt. */
-  customers: Customer[]
+  customers: KundenstammEintrag[]
   /** Ohne Modul «scheduling» antworten die Termin-Endpunkte 403 — dann gar nicht erst rufen. */
   schedulingEnabled: boolean
   /** Fehler stehen im Detail-Reiter; wer aus einem anderen heraus speichert, muss dorthin. */
@@ -528,7 +528,7 @@ export function useProjectForm(opts: {
     if (isEigentuemerEmpty(eigentuemer) && ref.eigentuemer) setEigentuemer(ref.eigentuemer)
   }
 
-  function selectCustomer(id: string, known?: Customer) {
+  function selectCustomer(id: string, known?: KundenstammEintrag) {
     const prev = customerId ? customers.find(x => x.id === customerId) ?? null : null
     setCustomerId(id)
     const c = id ? (known?.id === id ? known : customers.find(x => x.id === id) ?? null) : null
@@ -826,7 +826,7 @@ export function useProjectForm(opts: {
   // Eigene Funktionen statt eines Wrappers um die Setter — ein Wrapper, der
   // beim Rendern gebaut wird, hielte der React Compiler für einen Ref-Zugriff
   // während des Renderns.
-  function selectCustomerNow(id: string, known?: Customer) { immediate.current = true; selectCustomer(id, known) }
+  function selectCustomerNow(id: string, known?: KundenstammEintrag) { immediate.current = true; selectCustomer(id, known) }
   function setBillingDiffersNow(v: boolean) { immediate.current = true; setBillingDiffers(v) }
   function toggleArtNow(value: string) { immediate.current = true; toggleArt(value) }
   function setGeruestfaecherNow(v: string[]) { immediate.current = true; setGeruestfaecher(v) }

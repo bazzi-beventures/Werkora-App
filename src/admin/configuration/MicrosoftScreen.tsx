@@ -5,7 +5,8 @@ import {
 } from '../../api/admin/microsoft'
 import { queryClient } from '../../shared/queryClient'
 import { ZWECK_TEXT, gueltigeAdresse, kartenZustand, zustandText } from '../../shared/microsoftKarte'
-import { ToastHost, type ToastFn, useToast } from '../components/useToast'
+import { type ToastFn, useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 import { BetaBadge } from '../../shared/BetaBadge'
 import './MicrosoftScreen.css'
 

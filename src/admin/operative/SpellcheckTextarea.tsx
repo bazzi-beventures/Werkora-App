@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { checkSpelling, composeQuoteDescription } from '../../api/admin/spellcheck'
 import { AutoGrowTextarea } from '../components/AutoGrowTextarea'
-import { mdToHtml, RichTextField } from '../components/RichTextField'
+import { RichTextField } from '../components/RichTextField'
+import { mdToHtml } from '../components/richTextMarkdown'
 
 interface Props {
   value: string

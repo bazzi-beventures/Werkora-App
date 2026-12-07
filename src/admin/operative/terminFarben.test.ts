@@ -8,7 +8,7 @@ import { appointmentEntries } from './scheduleScreenModel'
 import { pillBg, pillClass, KIND_COLORS } from './scheduleShared'
 import { farbeJeKategorie, istHell } from './terminFarben'
 import { apptToDraft, draftPayload, emptyDraft, sameDraft } from './projectAppointments'
-import { fehlerDerListe, markierungSetzen, standardSetzen } from '../configuration/tabs/TerminFarbenTab'
+import { fehlerDerListe, markierungSetzen, standardSetzen } from '../configuration/tabs/terminFarbenListe'
 
 function appt(over: Partial<ProjectAppointment> = {}): ProjectAppointment {
   return {

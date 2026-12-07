@@ -1,5 +1,6 @@
 import { BeschaffungStep, daysSince } from '../../constants/beschaffungSteps'
-import { FileSections, PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './FileSection'
+import { FileSections } from './FileSection'
+import { PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './fileSections'
 import type { ProjectFile, ProjectFileCategory } from './types'
 
 export interface DocumentsTabProps {

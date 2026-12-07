@@ -6,7 +6,8 @@ import {
 import type { Supplier, SupplierLookupHit } from '../../api/admin/suppliers'
 import { AdminCardList } from '../components/AdminCardList'
 import { useIsMobile } from '../useIsMobile'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 const EMPTY_FORM = {
   name: '',

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { moveItem } from './QuoteRowControls'
+import { moveItem } from './useReorder'
 
 describe('moveItem', () => {
   it('verschiebt ein Element nach oben', () => {

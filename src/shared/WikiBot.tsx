@@ -5,6 +5,7 @@ import {
   WikiChoice, WikiHandbook, WikiSource,
 } from '../api/wiki'
 import { ApiError, isOfflineError } from '../api/client'
+import { dedupeSources } from './dedupeSources'
 
 // ────────────────────────────────────────────────────────────────────────────
 // Lieferanten-Wiki in der Hilfe-Blase (Spec docs/specs/lieferanten-wiki.md).
@@ -57,20 +58,6 @@ function formatBytes(n?: number | null): string {
   if (!n || n <= 0) return ''
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`
   return `${(n / (1024 * 1024)).toFixed(1)} MB`
-}
-
-/** Eine Quelle je Handbuch, stärkster Treffer zuerst — drei Zeilen zum selben
- *  PDF sind keine drei Quellen, sondern eine. */
-export function dedupeSources(sources: WikiSource[]): WikiSource[] {
-  const seen = new Set<string>()
-  const out: WikiSource[] = []
-  for (const s of sources) {
-    const key = s.handbook_id || s.source_file || s.section
-    if (!key || seen.has(key)) continue
-    seen.add(key)
-    out.push(s)
-  }
-  return out
 }
 
 export default function WikiBot({ tenantName }: Props) {

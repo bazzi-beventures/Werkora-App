@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCustomerProjects } from '../../api/admin/customers'
 import type { CustomerProject } from '../../api/admin/customers'
 import { fmtDate } from '../utils/format'
-import { isPlainClick } from '../components/CustomerLink'
+import { isPlainClick } from '../components/customerLinkZiel'
 
 // Projekte auf der Kundenstammseite (Feature-Anfrage WF-3).
 //
@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
 }
 
 /** Offene Projekte zuerst, innerhalb davon die Server-Reihenfolge (jüngste zuerst). */
-export function sortCustomerProjects(rows: CustomerProject[]): CustomerProject[] {
+function sortCustomerProjects(rows: CustomerProject[]): CustomerProject[] {
   const rank = (p: CustomerProject) => (p.status === 'offen' ? 0 : p.status === 'abgeschlossen' ? 1 : 2)
   return rows
     .map((p, i) => ({ p, i }))

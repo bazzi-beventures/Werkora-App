@@ -8,18 +8,15 @@ import type {
 } from '../../../api/admin/warranty'
 import type { ProjectStatus } from '../../constants/statuses'
 import { parseIsoDate, startOfDay } from '../../../shared/warranty'
+import { fmtTag } from '../../utils/format'
 
 /**
- * «14.03.2027» aus einem ISO-Datum — über `parseIsoDate`, nicht über
- * `new Date(s)`: das liest UTC-Mitternacht und zeigt westlich von Greenwich den
- * Vortag. Bei einer Frist gegenüber dem Kunden ist ein Tag daneben ein Fehler.
+ * «14.03.2027» aus einem ISO-Datum — nicht über `new Date(s)`: das liest
+ * UTC-Mitternacht und zeigt westlich von Greenwich den Vortag. Bei einer Frist
+ * gegenüber dem Kunden ist ein Tag daneben ein Fehler. Der Formatierer ist der
+ * Kanon aus admin/utils/format.
  */
-export function fmtTag(value: string | null | undefined): string {
-  const d = parseIsoDate(value)
-  if (!d) return '—'
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`
-}
+export { fmtTag }
 
 export const CASE_STATUS_LABELS: Record<WarrantyCaseStatus, string> = {
   gemeldet: 'Gemeldet',

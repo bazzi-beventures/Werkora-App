@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { createUnit, deleteUnit, listUnits, renameUnit } from '../../api/admin/units'
 import type { Unit } from '../../api/admin/units'
-import { useToast, ToastHost } from '../components/useToast'
+import { useToast } from '../components/useToast'
+import { ToastHost } from '../components/ToastHost'
 
 /**
  * Einheiten-Vokabular pflegen — Reiter im Materialstamm.
