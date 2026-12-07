@@ -427,9 +427,6 @@
 .admin-kpi-icon.blue   { background: var(--primary-soft); color: var(--primary); }
 .admin-kpi-icon.orange { background: var(--warning-soft); color: var(--warning); }
 .admin-kpi-icon.green  { background: var(--success-soft); color: var(--success); }
-.admin-kpi-icon.red    { background: var(--danger-soft);  color: var(--danger); }
-.admin-kpi-icon.purple { background: rgba(168,85,247,0.15); color: #a855f7; }
-.admin-kpi-icon.yellow { background: var(--warning-soft); color: var(--warning); }
 
 .admin-kpi-badge {
   position: absolute;

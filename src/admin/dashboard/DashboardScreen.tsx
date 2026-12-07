@@ -7,6 +7,7 @@ import { OpenQuotesPanel, type QuotePanelArt } from './OpenQuotesPanel'
 import { MahnungModal } from './MahnungModal'
 import { DraftInvoicesPanel } from './DraftInvoicesPanel'
 import { ApprovalModal } from './ApprovalModal'
+import { KpiKachel } from './KpiKachel'
 
 // Nachgeladen: nur mit Modul `reminders` gebraucht, und der Haupt-Chunk der
 // Mandanten-App steht an der 2-MiB-Grenze des Precache (siehe AdminApp).
@@ -20,26 +21,6 @@ interface Props {
   showReminders?: boolean
   /** Der Überfällig-Dialog hat frisch gezählt — die Kachel übernimmt die Zahl. */
   onOverdueCount?: (n: number) => void
-}
-
-interface KpiCardProps {
-  label: string
-  value: number | null
-  colorClass: 'blue' | 'orange' | 'green' | 'red' | 'purple' | 'yellow'
-  onClick: () => void
-  icon: React.ReactNode
-  badge?: boolean
-}
-
-function KpiCard({ label, value, colorClass, onClick, icon, badge }: KpiCardProps) {
-  return (
-    <div className="admin-kpi-card" onClick={onClick}>
-      {badge && value ? <span className="admin-kpi-badge">{value}</span> : null}
-      <div className={`admin-kpi-icon ${colorClass}`}>{icon}</div>
-      <div className="admin-kpi-value">{value ?? '—'}</div>
-      <div className="admin-kpi-label">{label}</div>
-    </div>
-  )
 }
 
 function IconClock() {
@@ -114,69 +95,69 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
         </Suspense>
       )}
 
-      <section className="admin-kpi-section">
+      {/* Gruppen nebeneinander, je Gruppe eine Spalte: die ganze Übersicht steht
+          ohne Scrollen da, und die Zahlen einer Gruppe stehen untereinander. */}
+      <div className="dash-gruppen">
+      <section className="dash-gruppe">
         <h3 className="admin-kpi-group-title">Personal & Zeit</h3>
-        <div className="admin-kpi-grid">
-          <KpiCard
+        <div className="dash-kacheln">
+          <KpiKachel
             label="Zeitkorrekturen offen"
             value={dashboard?.pending_corrections ?? null}
-            colorClass="orange"
+            ton="pendent"
             onClick={() => onNav('corrections')}
             icon={<IconClock />}
           />
-          <KpiCard
+          <KpiKachel
             label="Eingestempelt"
             value={dashboard?.open_sessions ?? null}
-            colorClass="green"
+            ton="info"
             onClick={() => onNav('hr-reports')}
             icon={<IconUsers />}
           />
-          <KpiCard
+          <KpiKachel
             label="Absenzen pendent"
             value={dashboard?.pending_absences ?? null}
-            colorClass="blue"
+            ton="pendent"
             onClick={() => onNav('absences')}
             icon={<IconCalendar />}
           />
         </div>
       </section>
 
-      <section className="admin-kpi-section">
+      <section className="dash-gruppe">
         <h3 className="admin-kpi-group-title">Finanzen & Einkauf</h3>
-        <div className="admin-kpi-grid">
-          <KpiCard
+        <div className="dash-kacheln">
+          <KpiKachel
             label="Rechnungen offen"
             value={dashboard?.open_invoices ?? null}
-            colorClass="red"
+            ton="info"
             onClick={() => onNav('invoices', 'gesendet')}
             icon={<IconCash />}
           />
           {/* Pendenz, nicht Liste: erstellt, aber nie versendet — sollte am Ende
               des Tages auf 0 stehen. «Rechnungen offen» daneben führt bewusst
               weiter in die gefilterte Rechnungsliste. */}
-          <KpiCard
+          <KpiKachel
             label="Rechnungsentwürfe"
             value={dashboard ? dashboard.draft_invoices ?? 0 : null}
-            colorClass="orange"
+            ton="pendent"
             onClick={() => setShowDraftInvoices(true)}
             icon={<IconDocument />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Rechnungen überfällig"
             value={dashboard?.invoices_pending_action ?? null}
-            colorClass="red"
+            ton="kritisch"
             onClick={() => setShowMahnungModal(true)}
             icon={<IconExclamation />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Bestellfreigaben für mich"
             value={dashboard?.pending_approvals ?? null}
-            colorClass="blue"
+            ton="pendent"
             onClick={() => setShowApprovalModal(true)}
             icon={<IconApproval />}
-            badge
           />
         </div>
       </section>
@@ -186,13 +167,13 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
           zählen» wäre sonst eine Zahl ohne Bedeutung, und der Klick führte in
           einen Reiter, den es gar nicht gibt. */}
       {dashboard?.inventory_count_open_items != null && (
-        <section className="admin-kpi-section">
+        <section className="dash-gruppe">
           <h3 className="admin-kpi-group-title">Lager</h3>
-          <div className="admin-kpi-grid">
-            <KpiCard
+          <div className="dash-kacheln">
+            <KpiKachel
               label="Inventur: zu zählen"
               value={dashboard.inventory_count_open_items}
-              colorClass="orange"
+              ton="pendent"
               onClick={() => onNav(
                 'materials',
                 dashboard.inventory_count_open_id
@@ -200,72 +181,66 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
                   : 'inventur',
               )}
               icon={<IconClipboardCount />}
-              badge
             />
-            <KpiCard
+            <KpiKachel
               label="Unter Meldebestand"
               value={dashboard.inventory_below_min ?? null}
-              colorClass="red"
+              ton="kritisch"
               onClick={() => onNav('materials', 'lager')}
               icon={<IconBoxLow />}
-              badge
             />
           </div>
         </section>
       )}
 
-      <section className="admin-kpi-section">
+      <section className="dash-gruppe">
         <h3 className="admin-kpi-group-title">Vertrieb & Projekte</h3>
-        <div className="admin-kpi-grid">
-          <KpiCard
+        <div className="dash-kacheln">
+          <KpiKachel
             label="Offerten in Bearbeitung"
             value={dashboard?.draft_quotes ?? null}
-            colorClass="purple"
+            ton="info"
             onClick={() => setQuotePanel('offen')}
             icon={<IconReceipt />}
           />
-          <KpiCard
+          <KpiKachel
             label="Angenommen, nicht verrechnet"
             value={dashboard?.recently_accepted_quotes ?? null}
-            colorClass="green"
+            ton="pendent"
             onClick={() => setQuotePanel('akzeptiert')}
             icon={<IconCheckCircle />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Abgelehnte Offerten (14 Tage)"
             value={dashboard?.recently_rejected_quotes ?? null}
-            colorClass="red"
+            ton="kritisch"
             onClick={() => setQuotePanel('abgelehnt')}
             icon={<IconXCircle />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Offerten-Erinnerungen"
             value={dashboard?.quotes_pending_reminder ?? null}
-            colorClass="yellow"
+            ton="pendent"
             onClick={() => setShowReminderModal(true)}
             icon={<IconBell />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Projekte überfällig"
             value={dashboard?.projects_overdue ?? null}
-            colorClass="red"
+            ton="kritisch"
             onClick={() => setShowOverdueProjectsModal(true)}
             icon={<IconCalendarAlert />}
-            badge
           />
-          <KpiCard
+          <KpiKachel
             label="Projekt-Entwürfe"
             value={dashboard?.pending_drafts ?? null}
-            colorClass="orange"
+            ton="pendent"
             onClick={() => onNav('project-drafts')}
             icon={<IconDocument />}
-            badge
           />
         </div>
       </section>
+      </div>
 
       {dashboard === null && (
         <div className="admin-loading">
