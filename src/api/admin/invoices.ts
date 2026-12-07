@@ -256,6 +256,17 @@ export async function setInvoiceMahnstopp(id: number, mahnstopp: boolean): Promi
   })
 }
 
+/**
+ * «Ausgeführte Arbeiten» und «Bemerkung» einer erstellten, noch nicht versendeten
+ * Rechnung ändern (WW-130); das PDF wird neu abgelegt. Leer = Block weglassen.
+ */
+export async function setInvoiceTexte(id: number, workDescription: string, remark: string): Promise<void> {
+  await apiFetch(`/pwa/admin/invoices/${id}/texte`, {
+    method: 'PUT',
+    body: JSON.stringify({ work_description: workDescription, remark }),
+  })
+}
+
 // ─── bexio-Badge (docs/specs/bexio-anbindung.md §8.2) ───────────────────────
 
 /** Zustand in bexio — generiert aus `BexioBadge` (Zustände als Literal im Modell). */

@@ -1266,6 +1266,22 @@
         }
       }
     },
+    "/pwa/admin/invoices/{invoice_id}/texte": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/invoices/{invoice_id}/unmark-paid": {
       "post": {
         "responses": {

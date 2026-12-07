@@ -13,6 +13,8 @@ import { InvoiceModeField } from '../../components/InvoiceModeField'
 import { ReportSelectField } from '../../components/ReportSelectField'
 import { AnzahlungAbzugField, AnzahlungField } from '../../components/AnzahlungFields'
 import { TravelCostField } from '../../components/TravelCostField'
+import { RechnungTexteDialog } from '../../components/RechnungTexteDialog'
+import { texteAenderbar } from '../../utils/rechnungTexte'
 import {
   anzahlungPayload, defaultCheckedReports, hasActiveInvoice, initialInvoiceMode, isAdditional, parseAnzahlung, ANZAHLUNG_VORGABE, reportSelectionPayload,
   type GenerateInvoiceOptions, type InvoiceMode,
@@ -72,6 +74,8 @@ interface InvoicesTabProps {
   onMarkPaid: (invoiceId: number, paidDate: string, paidAmount?: number | null) => Promise<boolean>
   onUnmarkPaid: (invoiceId: number) => Promise<void>
   onArchive: (invoiceId: number) => Promise<void>
+  /** Texte einer unversendeten Rechnung ändern (WW-130); true = gespeichert. */
+  onSaveTexte?: (invoiceId: number, workDescription: string, remark: string) => Promise<boolean>
   onSendInvoice: (invoiceId: number, recipientEmail: string, cc: string[]) => Promise<boolean>
   // Postversand: markiert als gesendet, ohne zu mailen. `sentDate` ist das
   // Aufgabedatum bei der Post (ISO), aus dem das Zahlungsziel läuft.
@@ -80,7 +84,7 @@ interface InvoicesTabProps {
   bexioOn?: boolean
 }
 
-export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, defaultEmail, hasSignedReport, grundlageHinweis, generalDeduction = null, onUseAcceptedQuoteChange, onGenerateInvoice, onPreviewInvoice, loadQuoteCoverage, loadWorkDescription, loadBillableReports, loadAnzahlungen, onMarkPaid, onUnmarkPaid, onArchive, onSendInvoice, onMarkSentByPost, bexioOn = false }: InvoicesTabProps) {
+export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, defaultEmail, hasSignedReport, grundlageHinweis, generalDeduction = null, onUseAcceptedQuoteChange, onGenerateInvoice, onPreviewInvoice, loadQuoteCoverage, loadWorkDescription, loadBillableReports, loadAnzahlungen, onMarkPaid, onUnmarkPaid, onArchive, onSaveTexte, onSendInvoice, onMarkSentByPost, bexioOn = false }: InvoicesTabProps) {
   // bexio-Pille (docs/specs/bexio-anbindung.md §8.2) — dieselbe Abfrage wie die
   // Rechnungsliste, nur für die ausgestellten Rechnungen dieses Projekts. Ein
   // Fehler kostet nur die Pille, nie den Reiter.
@@ -134,6 +138,7 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
   const genLoadSeq = useRef(0)
   const descSeq = useRef(0)
   const [confirmArchive, setConfirmArchive] = useState<ProjectInvoice | null>(null)
+  const [texteInvoice, setTexteInvoice] = useState<ProjectInvoice | null>(null)
   const [confirmUnpay, setConfirmUnpay] = useState<ProjectInvoice | null>(null)
   const [acting, setActing] = useState(false)
 
@@ -426,6 +431,9 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
                             <button className="admin-btn admin-btn-success admin-btn-sm" onClick={() => openPaid(inv)}>Bezahlt</button>
                           </>
                         )}
+                        {onSaveTexte && texteAenderbar(inv) && (
+                          <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => setTexteInvoice(inv)}>Text bearbeiten</button>
+                        )}
                         {(inv.status === 'ausstehend' || inv.status === 'offen' || inv.status === 'gesendet') && (
                           <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => { setBexioCancel(true); setConfirmArchive(inv) }}>
                             Archivieren
@@ -444,6 +452,16 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
             )
           })}
         </div>
+      )}
+
+      {texteInvoice && onSaveTexte && (
+        <RechnungTexteDialog
+          invoiceNumber={texteInvoice.invoice_number}
+          workDescription={texteInvoice.work_description}
+          remark={texteInvoice.remark}
+          onSave={(work, remark) => onSaveTexte(texteInvoice.id, work, remark)}
+          onClose={() => setTexteInvoice(null)}
+        />
       )}
 
       {/* Dialog: Rechnung archivieren (annullieren) */}

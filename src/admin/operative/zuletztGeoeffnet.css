@@ -1,0 +1,75 @@
+/* «Zuletzt geöffnet» in der Projektliste (ZuletztGeoeffnet.tsx). */
+.zuletzt-geoeffnet {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.zuletzt-geoeffnet-titel {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.zuletzt-geoeffnet-hinweis,
+.zuletzt-geoeffnet-leer {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.zuletzt-geoeffnet-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.zuletzt-geoeffnet-zeile {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 220px);
+  gap: 12px;
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zuletzt-geoeffnet-zeile:hover {
+  background: var(--primary-soft);
+}
+
+.zuletzt-geoeffnet-zeit,
+.zuletzt-geoeffnet-kunde {
+  color: var(--text-muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zuletzt-geoeffnet-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zuletzt-geoeffnet-nummer {
+  margin-right: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .zuletzt-geoeffnet-zeile {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

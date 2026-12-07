@@ -207,6 +207,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_archive_invoice: 'Rechnung archiviert',
   admin_send_mahnung: 'Mahnung versendet',
   admin_set_mahnstopp: 'Mahnstopp gesetzt/aufgehoben',
+  admin_set_invoice_texte: 'Rechnungstext geändert',
   admin_send_zahlungserinnerung: 'Zahlungserinnerung versendet',
 
   // ── Nachbetreuung ──

@@ -200,6 +200,7 @@ export function ProjectTabContent({
           onMarkPaid={billing.markPaid}
           onUnmarkPaid={billing.unmarkPaid}
           onArchive={billing.archive}
+          onSaveTexte={billing.saveTexte}
           onSendInvoice={billing.send}
           onMarkSentByPost={billing.markSentByPost}
           bexioOn={bexioEnabled}

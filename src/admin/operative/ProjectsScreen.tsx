@@ -17,6 +17,8 @@ import { MobileFilterSheet } from '../components/MobileFilterSheet'
 import { useListState } from '../hooks/useListState'
 import { addressLocality, type StaffLite } from './scheduleShared'
 import ProjectTermine from './ProjectTermine'
+import { ZuletztKnopf, ZuletztListe } from './ZuletztGeoeffnet'
+import { useZuletztGeoeffnet } from './useZuletztGeoeffnet'
 import { readSpalten, writeSpalten } from './projektlisteSpalten'
 import { useIsMobile } from '../useIsMobile'
 import { SortIcon } from '../components/SortableTh'
@@ -215,6 +217,9 @@ export default function ProjectsScreen({
   // Direkteingabe der Seitenzahl (Sprung). String, um Zwischenzustände beim Tippen zu erlauben.
   const [pageInput, setPageInput] = useState(String(state.page))
   const [selected, setSelected] = useState<Project | null>(null)
+  const [meineId, setMeineId] = useState<string | null>(null)
+  const [zeigeZuletzt, setZeigeZuletzt] = useState(false)
+  const zuletzt = useZuletztGeoeffnet(meineId, selected)
   const [showNew, setShowNew] = useState(false)
   // Reiter, auf dem die Maske aufgeht — nur beim Direktsprung gesetzt (Deep-Link
   // aus einer Info-Mail). Beim Schliessen wieder null, sonst oeffnete das
@@ -272,6 +277,7 @@ export default function ProjectsScreen({
   useEffect(() => {
     getMe()
       .then(me => {
+        setMeineId(me.authorized_user_id ?? null)
         setShowProjektleiterCol(isFeatureEnabled(me, 'projektleiter_spalte'))
         setShowBeschaffungCol(isFeatureEnabled(me, 'beschaffungsstatus'))
         // Garantie-Vermerk je Zeile (Spec docs/specs/garantiefall.md §6.3).
@@ -586,6 +592,12 @@ export default function ProjectsScreen({
     if (onReturnFromJump) setReturnPending(true)
   }
 
+  // Projekt per ID öffnen (Nacharbeit-Sprung, «Zuletzt geöffnet»): Zeile holen,
+  // `selected` setzen — der `key` der Maske baut sie sauber neu auf.
+  const oeffneProjekt = (id: string) => {
+    getProject(id).then(p => { setInitialTab(null); setShowNew(false); setSelected(p) }).catch(() => {})
+  }
+
   if (selected || showNew) {
     return (
       <ProjectDetailScreen
@@ -608,13 +620,7 @@ export default function ProjectsScreen({
         // kein Neuaufbau, die Maske liest ihren Stand nur beim Mount.
         onProjectUpdated={patch => setSelected(prev => (prev ? { ...prev, ...patch } : prev))}
         // Sprung zwischen Ursprungsprojekt und Nacharbeit (Spec garantiefall.md).
-        // Derselbe Weg wie der Doppelklick aus der Einsatzplanung: Zeile holen,
-        // `selected` setzen — der `key` oben baut die Maske sauber neu auf.
-        onOpenProject={id => {
-          getProject(id)
-            .then(p => { setInitialTab(null); setShowNew(false); setSelected(p) })
-            .catch(() => {})
-        }}
+        onOpenProject={oeffneProjekt}
         onOpenCustomer={onOpenCustomer}
         onOpenSchedule={onOpenSchedule}
       />
@@ -638,6 +644,7 @@ export default function ProjectsScreen({
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
+          <ZuletztKnopf offen={zeigeZuletzt} onToggle={() => setZeigeZuletzt(v => !v)} />
           <button
             type="button"
             className={`admin-btn admin-btn-sm ${spalten.termine ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
@@ -667,6 +674,7 @@ export default function ProjectsScreen({
         </div>
       </div>
 
+      {zeigeZuletzt && <ZuletztListe eintraege={zuletzt} onOpen={oeffneProjekt} />}
       <div className="admin-table-wrap">
         <div className="admin-filter-bar">
           <input

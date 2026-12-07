@@ -42,6 +42,10 @@ export interface ProjectInvoice {
   /** Offene Rechnung, obwohl schon eine bezahlte in der Höhe von Offerte/Rapport
    *  (±10 %) auf dem Projekt liegt — services/verrechnung_check.py. */
   evtl_bereits_verrechnet?: boolean | null
+  /** «Ausgeführte Arbeiten» wie im PDF; '' = bewusst weggelassen (WW-130). */
+  work_description?: string | null
+  remark?: string | null
+  sent_at?: string | null
 }
 
 // Ein Rapport in der Liste des Projekt-Details — generiert aus `RapportZeile`

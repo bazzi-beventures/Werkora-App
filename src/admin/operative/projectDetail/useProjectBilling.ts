@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  archiveInvoice, generateInvoice, previewInvoice, getAnzahlungen, getBillableReports, getInvoiceQuoteCoverage,
+  archiveInvoice, setInvoiceTexte, generateInvoice, previewInvoice, getAnzahlungen, getBillableReports, getInvoiceQuoteCoverage,
   getInvoiceWorkDescription, markInvoicePaid, markInvoiceSentByPost, sendInvoice, unmarkInvoicePaid,
   type BillableReport, type InvoiceQuoteCoverage, type OpenAnzahlung,
 } from '../../../api/admin/invoices'
@@ -70,6 +70,7 @@ export interface UseProjectBilling {
   markPaid: (invoiceId: number, paidDate: string, paidAmount?: number | null) => Promise<boolean>
   unmarkPaid: (invoiceId: number) => Promise<void>
   archive: (invoiceId: number) => Promise<void>
+  saveTexte: (invoiceId: number, workDescription: string, remark: string) => Promise<boolean>
   send: (invoiceId: number, recipientEmail: string) => Promise<boolean>
   markSentByPost: (invoiceId: number, sentDate: string) => Promise<boolean>
 }
@@ -407,6 +408,18 @@ export function useProjectBilling(
     }
   }
 
+  async function saveTexte(invoiceId: number, workDescription: string, remark: string): Promise<boolean> {
+    try {
+      await setInvoiceTexte(invoiceId, workDescription, remark)
+      cb.onToast('Rechnungstext gespeichert — PDF neu erstellt')
+      await reloadInvoices()
+      return true
+    } catch (err) {
+      cb.onToast(err instanceof Error ? err.message : 'Speichern fehlgeschlagen')
+      return false
+    }
+  }
+
   async function send(invoiceId: number, recipientEmail: string, cc: string[] = []): Promise<boolean> {
     try {
       await sendInvoice(invoiceId, recipientEmail, cc)
@@ -456,7 +469,7 @@ export function useProjectBilling(
     regenerateReportPdf: regenerateReportPdfFor,
     aggregateReports, dissolveAggregate, acceptAggregate, markPartial,
     regenerate, addVariant, updateQuoteStatus, sendRejection, generate, preview, loadQuoteCoverage, loadWorkDescription, loadBillableReports, loadAnzahlungen,
-    markPaid, unmarkPaid, archive, send, markSentByPost,
+    markPaid, unmarkPaid, archive, saveTexte, send, markSentByPost,
     markQuoteSentByPost: markQuoteSentByPostFor,
   }
 }
