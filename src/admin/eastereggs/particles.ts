@@ -80,6 +80,22 @@ export function fitCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D |
   return ctx
 }
 
+/**
+ * Leert das ganze Canvas — in Gerätepixeln, ohne die Skalierung aus `fitCanvas`.
+ *
+ * Vorher lief `clearRect(0, 0, canvas.width, canvas.height)` unter dieser
+ * Skalierung. Bei einer Pixeldichte unter 1 (Browser-Zoom 90 % auf einem
+ * normalen Bildschirm) deckte das nur 90 % der Breite und Höhe ab: rechts und
+ * unten blieb jeder Frame stehen, und der Schnee zog lange Spuren (Luca,
+ * 2026-12-07, Screenshot am Desktop).
+ */
+export function leeren(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.restore()
+}
+
 export interface RunHandle {
   /** Wirft weitere Partikel in die laufende Szene. */
   add: (particles: Particle[]) => void
@@ -110,7 +126,7 @@ export function runScene(
   let elapsed = 0
   let stopped = false
 
-  const clear = () => ctx.clearRect(0, 0, canvas.width, canvas.height)
+  const clear = () => leeren(ctx, canvas)
 
   const frame = (ts: number) => {
     if (stopped) return

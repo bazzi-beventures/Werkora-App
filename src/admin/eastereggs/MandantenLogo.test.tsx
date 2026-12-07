@@ -3,6 +3,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import MandantenLogo from './MandantenLogo'
 import type { UserInfo } from '../../api/auth'
 
+const stop = vi.hoisted(() => vi.fn())
+vi.mock('./snow', () => ({
+  lassSchneien: () => ({ add: vi.fn(), stop }),
+  mehrSchnee: vi.fn(),
+}))
+
 // Spec docs/specs/eastereggs.md §8 — Weihnachts-Eier am Mandantenlogo.
 
 function nutzer(flag: Record<string, unknown> | null = { enabled: true }): UserInfo {
@@ -24,6 +30,7 @@ function zeige(user: UserInfo, jetzt = ADVENT2) {
 }
 
 beforeEach(() => {
+  stop.mockReset()
   localStorage.clear()
   HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never
 })
@@ -86,5 +93,22 @@ describe('MandantenLogo', () => {
     const { container } = zeige(nutzer())
     fireEvent.error(screen.getByAltText('Gehlhaar'))
     expect(container.firstChild).toBeNull()
+  })
+
+  it('beendet den Schnee mit einem Klick irgendwohin', () => {
+    zeige(nutzer())
+    const logo = screen.getByRole('button', { name: 'Schnee fallen lassen' })
+    fireEvent.click(logo)
+    fireEvent.pointerDown(logo)
+    expect(stop).not.toHaveBeenCalled()
+    fireEvent.pointerDown(document.body)
+    expect(stop).toHaveBeenCalledTimes(1)
+  })
+
+  it('beendet den Schnee mit Escape', () => {
+    zeige(nutzer())
+    fireEvent.click(screen.getByRole('button', { name: 'Schnee fallen lassen' }))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(stop).toHaveBeenCalledTimes(1)
   })
 })

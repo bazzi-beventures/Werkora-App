@@ -1,4 +1,4 @@
-// Die zwei Eastereggs der Admin-App (Feature `eastereggs`, Beta).
+// Die zwei Eastereggs der Admin-App (Feature `eastereggs`).
 //
 // Gefragt wird beim Start der Admin-App und danach jedes Mal, wenn eine Aktion
 // einen Meilenstein bewegt haben kann — eine erstellte Rechnung, ein

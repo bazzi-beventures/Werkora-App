@@ -557,7 +557,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
           inventur={user.inventur_offen ?? null}
         />
       )}
-      {/* Meilenstein-Animationen (Feature `eastereggs`, Beta). Prueft Flag und
+      {/* Meilenstein-Animationen (Feature `eastereggs`). Prueft Flag und
           Rolle selbst und rendert sonst nichts — siehe eastereggs/EasterEggs.tsx. */}
       <EasterEggs user={user} />
       {showHelpBubble && (

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { stepParticle, type Particle } from './particles'
+import { leeren, stepParticle, type Particle } from './particles'
 
 // Die Physik beider Animationen. Prüfbar, weil der Schritt rein ist —
 // am Canvas selbst liesse sich das nur mit dem Auge kontrollieren.
@@ -55,5 +55,24 @@ describe('stepParticle', () => {
     expect(p.y).toBe(100)
     stepParticle(p, 0.3, OPTS)
     expect(p.y).not.toBe(100)
+  })
+})
+
+describe('leeren', () => {
+  it('leert das ganze Canvas auch bei Pixeldichte unter 1 (Browser-Zoom)', () => {
+    // Eine Mini-Attrappe: merkt sich die Transformation, mit der clearRect lief.
+    let skala = 0.9
+    const geleert: Array<[number, number]> = []
+    const stapel: number[] = []
+    const ctx = {
+      save: () => { stapel.push(skala) },
+      restore: () => { skala = stapel.pop() ?? skala },
+      setTransform: (a: number) => { skala = a },
+      clearRect: (_x: number, _y: number, w: number, h: number) => { geleert.push([w * skala, h * skala]) },
+    } as unknown as CanvasRenderingContext2D
+    const canvas = { width: 1000, height: 500 } as HTMLCanvasElement
+    leeren(ctx, canvas)
+    expect(geleert).toEqual([[1000, 500]])
+    expect(skala).toBe(0.9)
   })
 })

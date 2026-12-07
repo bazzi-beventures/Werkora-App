@@ -98,6 +98,30 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
 
   useEffect(() => () => szeneRef.current?.handle.stop(), [])
 
+  // Klick irgendwohin (ausser aufs Logo, das wirft nach) oder Escape beendet
+  // den Schnee sofort — Lucas Wunsch. Der Klick selbst geht normal weiter.
+  const knopfRef = useRef<HTMLButtonElement | null>(null)
+  const [schneit, setSchneit] = useState(false)
+  useEffect(() => {
+    if (!schneit) return
+    const beenden = () => {
+      szeneRef.current?.handle.stop()
+      szeneRef.current = null
+      setSchneit(false)
+    }
+    const onPointer = (ev: PointerEvent) => {
+      if (knopfRef.current?.contains(ev.target as Node)) return
+      beenden()
+    }
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') beenden() }
+    window.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onPointer, true)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [schneit])
+
   const schneien = useCallback(() => {
     setBlase(false)
     const canvas = canvasRef.current
@@ -109,6 +133,7 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
     }
     laufend?.handle.stop()
     szeneRef.current = { handle: lassSchneien(canvas, farbeRef.current), seit: Date.now() }
+    setSchneit(true)
   }, [])
 
   if (!logoUrl || logoFehler) return null
@@ -134,6 +159,7 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
     <div className="xmas-logo">
       {schnee ? (
         <button
+          ref={knopfRef}
           type="button"
           className="xmas-logo-knopf"
           onClick={schneien}
