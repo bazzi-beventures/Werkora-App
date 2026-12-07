@@ -45,7 +45,7 @@ export interface UseProjectBilling {
   deleteReport: (reportId: number) => Promise<void>
   regenerateReportPdf: (reportId: number) => Promise<void>
   /** Teilrapporte bündeln bzw. eine Bündelung auflösen (docs/specs/teilrapport.md §6.3). */
-  aggregateReports: (reportIds: number[]) => Promise<void>
+  aggregateReports: (reportIds: number[], abschliessen?: boolean) => Promise<void>
   dissolveAggregate: (reportId: number) => Promise<void>
   /** Gesamtrapport ohne Kundenunterschrift abschliessen (docs/specs/teilrapport.md, Nachtrag). */
   acceptAggregate: (reportId: number) => Promise<void>
@@ -159,14 +159,28 @@ export function useProjectBilling(
     }
   }
 
-  async function aggregateReports(reportIds: number[]) {
+  async function aggregateReports(reportIds: number[], abschliessen = false) {
     if (!project) return
     try {
-      await aggregateProjectReports(project.id, reportIds)
+      const res = await aggregateProjectReports(project.id, reportIds)
+      if (abschliessen) {
+        // Zweiter Schritt getrennt: scheitert er, steht der Gesamtrapport schon und
+        // lässt sich in der Liste mit «Ohne Unterschrift abschliessen» nachholen.
+        try {
+          await acceptAggregateReport(project.id, res.report_id)
+        } catch (err) {
+          await reloadReports()
+          cb.onToast(`Gesamtrapport erstellt, aber nicht abgeschlossen: ${
+            err instanceof Error ? err.message : 'unbekannter Fehler'}`)
+          return
+        }
+      }
       await reloadReports()
-      cb.onToast(
-        `Gesamtrapport über ${reportIds.length} Einsätze erstellt — `
-        + 'die Unterschrift holt der Monteur in der App.',
+      cb.onToast(abschliessen
+        ? `Gesamtrapport über ${reportIds.length} Einsätze erstellt und abgeschlossen — `
+          + 'sie sind jetzt verrechenbar.'
+        : `Gesamtrapport über ${reportIds.length} Einsätze erstellt — `
+          + 'die Unterschrift holt der Monteur in der App.',
       )
     } catch (err) {
       // Wirft weiter: der Dialog bleibt offen und die Auswahl erhalten, damit ein
@@ -212,12 +226,13 @@ export function useProjectBilling(
     try {
       const res = await acceptAggregateReport(project.id, reportId)
       await reloadReports()
-      cb.onToast(
-        `Gesamtrapport ohne Kundenunterschrift abgeschlossen — `
-        + `${res.children} Einsätze sind jetzt verrechenbar.`,
+      cb.onToast(res.children
+        ? `Gesamtrapport ohne Kundenunterschrift abgeschlossen — `
+          + `${res.children} Einsätze sind jetzt verrechenbar.`
+        : 'Rapport ohne Kundenunterschrift abgeschlossen — er ist jetzt verrechenbar.',
       )
     } catch (err) {
-      cb.onToast(err instanceof Error ? err.message : 'Gesamtrapport konnte nicht abgeschlossen werden')
+      cb.onToast(err instanceof Error ? err.message : 'Rapport konnte nicht abgeschlossen werden')
       throw err
     }
   }

@@ -45,9 +45,12 @@ interface ReportsTabProps {
   // damit ein Mandant, der das Feature versehentlich abschaltet, nicht auf
   // gebündelten und damit gesperrten Rapporten sitzenbleibt (Spec §5.5).
   teilrapportEnabled?: boolean
-  onAggregate?: (reportIds: number[]) => Promise<void>
+  // `abschliessen`: gleich danach ohne Kundenunterschrift abschliessen (ein Klick
+  // statt Bündeln + «Ohne Unterschrift abschliessen»).
+  onAggregate?: (reportIds: number[], abschliessen?: boolean) => Promise<void>
   onDissolve?: (reportId: number) => Promise<void>
-  // Gesamtrapport ohne Kundenunterschrift abschliessen. Wie das Auflösen bewusst
+  // Ohne Kundenunterschrift abschliessen — Gesamtrapport oder (seit 2026-12-07)
+  // gewöhnlicher Monteur-Rapport. Wie das Auflösen bewusst
   // NICHT ans Feature gebunden: ein Mandant, der es abschaltet, muss bestehende
   // Bündelungen noch abschliessen können — sonst bleiben die Stunden gefangen.
   onAccept?: (reportId: number) => Promise<void>
@@ -85,20 +88,23 @@ export function ReportsTab({
   // dass eine Baustelle über mehrere Tage geht, merkt man meist erst, wenn der erste
   // Tag längst als gewöhnlicher Rapport gespeichert ist. Das Bündeln macht die
   // Angehakten zu Teilrapporten. Der unterschriebene bleibt draussen — seine Abnahme
-  // steht schon (dieselbe Regel serverseitig in `aggregate_blocker`).
+  // steht schon (dieselbe Regel serverseitig in `aggregate_blocker`). Ausser er ist
+  // schon Teilrapport («Weiterer Einsatz» an einem unterschriebenen): dann zählt seine
+  // Unterschrift nicht mehr, und ohne Bündeln sässe er fest (is_bundleable).
   const bundleable = reports.filter(
-    r => !r.is_aggregate && !r.merged_into_report_id && !r.invoice_id && !r.signature_timestamp,
+    r => !r.is_aggregate && !r.merged_into_report_id && !r.invoice_id
+      && (r.is_partial || (!r.signature_timestamp && !r.pl_accepted_at)),
   )
   // Ein laufender Teilrapport wartet immer auf seinen Gesamtrapport; bei gewöhnlichen
   // Rapporten braucht es mindestens zwei, sonst stünde der Knopf an jedem Projekt mit
   // einem einzigen offenen Rapport.
   const showAggregateButton = bundleable.some(r => r.is_partial) || bundleable.length >= 2
 
-  async function handleAggregate() {
+  async function handleAggregate(abschliessen = false) {
     if (!onAggregate || !aggregateSelection?.length) return
     setAggregating(true)
     try {
-      await onAggregate(aggregateSelection)
+      await onAggregate(aggregateSelection, abschliessen)
       setAggregateSelection(null)
     } catch {
       // Grund steht im Toast des Aufrufers (z.B. «bitte Liste neu laden») — der
@@ -250,6 +256,7 @@ export function ReportsTab({
           <div style={{ fontSize: 12, color: 'var(--muted)', margin: '8px 0' }}>
             Der Gesamtrapport entsteht ohne Unterschrift — sie holt der Monteur in der
             App beim Kunden. Bis dahin ist keiner der gebündelten Einsätze verrechenbar.
+            Braucht es keine Unterschrift mehr, schliesst du ihn gleich hier ab.
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
@@ -260,6 +267,17 @@ export function ReportsTab({
             >
               {aggregating ? 'Wird erstellt…' : 'Gesamtrapport erstellen'}
             </button>
+            {onAccept && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-sm admin-btn-secondary"
+                onClick={() => void handleAggregate(true)}
+                disabled={aggregating || aggregateSelection.length === 0}
+                title="Bündeln und sofort ohne Kundenunterschrift abschliessen — die Einsätze sind danach verrechenbar."
+              >
+                Erstellen und ohne Unterschrift abschliessen
+              </button>
+            )}
             <button
               type="button"
               className="admin-btn admin-btn-sm admin-btn-secondary"
@@ -298,8 +316,10 @@ export function ReportsTab({
             const canDissolve = !!onDissolve && !!r.is_aggregate && !billed && !r.dissolved_at
             // Abschliessen: nur der noch nicht abgenommene Behälter. Unterschrieben
             // ist die stärkere Abnahme, aufgelöst und verrechnet sind Endzustände.
-            const canAccept = !!onAccept && !!r.is_aggregate && !billed && !r.dissolved_at
-              && !signed && !r.pl_accepted_at
+            // Seit 2026-12-07 auch der gewöhnliche Monteur-Rapport (Spiegel von
+            // `accept_blocker`): nicht der Teilrapport, nicht der manuelle.
+            const canAccept = !!onAccept && !billed && !r.dissolved_at && !signed && !r.pl_accepted_at
+              && !merged && (r.is_aggregate || (!r.is_partial && !manual))
             // «Weiterer Einsatz»: Spiegel von `mark_partial_blocker` — verrechnet,
             // gebündelt oder selbst ein Behälter geht nicht. Ein bereits freier
             // Teilrapport darf: dann entfällt nur die Umstellung, und der Knopf
@@ -351,7 +371,9 @@ export function ReportsTab({
                       type="button"
                       className="admin-btn admin-btn-sm admin-btn-secondary"
                       onClick={() => setConfirmAccept(r)}
-                      title="Ohne Kundenunterschrift abschliessen — wenn beim Kunden keine Unterschrift mehr zu holen ist. Danach sind die gebündelten Einsätze verrechenbar."
+                      title={r.is_aggregate
+                        ? 'Ohne Kundenunterschrift abschliessen — wenn beim Kunden keine Unterschrift mehr zu holen ist. Danach sind die gebündelten Einsätze verrechenbar.'
+                        : 'Ohne Kundenunterschrift abschliessen — der Rapport gilt dann als abgenommen und ist verrechenbar.'}
                     >
                       Ohne Unterschrift abschliessen
                     </button>
@@ -428,10 +450,19 @@ export function ReportsTab({
           title="Ohne Kundenunterschrift abschliessen?"
           message={
             <>
-              Der Gesamtrapport vom {fmtDate(confirmAccept.report_date)} gilt danach als
-              abgenommen — {' '}
-              {reports.filter(x => x.merged_into_report_id === confirmAccept.id).length}{' '}
-              Einsätze werden verrechenbar. Auf dem PDF steht statt der Unterschrift
+              {confirmAccept.is_aggregate ? (
+                <>
+                  Der Gesamtrapport vom {fmtDate(confirmAccept.report_date)} gilt danach als
+                  abgenommen — {' '}
+                  {reports.filter(x => x.merged_into_report_id === confirmAccept.id).length}{' '}
+                  Einsätze werden verrechenbar.
+                </>
+              ) : (
+                <>
+                  Der Rapport vom {fmtDate(confirmAccept.report_date)} gilt danach als
+                  abgenommen und wird verrechenbar.
+                </>
+              )} Auf dem PDF steht statt der Unterschrift
               «Abgeschlossen durch {'{'}dein Name{'}'} — ohne Kundenunterschrift».
               <div style={{ marginTop: 8, color: 'var(--muted)' }}>
                 Gedacht für die Baustelle, auf der keine Unterschrift mehr zu holen ist.

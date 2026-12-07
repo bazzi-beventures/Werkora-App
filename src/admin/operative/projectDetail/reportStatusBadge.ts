@@ -39,6 +39,10 @@ export function reportStatusBadge(r: ProjectReport): { label: string; cls: strin
           title: 'Noch keinem Gesamtrapport zugeordnet — dieser Einsatz wird NICHT verrechnet.' }
   }
   if (r.signature_timestamp) return { label: 'Unterschrieben', cls: 'admin-badge-paid' }
+  if (r.pl_accepted_at) {
+    return { label: 'Ohne Unterschrift abgeschlossen', cls: 'admin-badge-sent',
+             title: 'Vom Projektleiter abgeschlossen — zählt als Abnahme, ist verrechenbar.' }
+  }
   if (r.source === 'admin_manual') return { label: 'Manuell', cls: 'admin-badge-sent' }
   return { label: 'Pendent', cls: 'admin-badge-open' }
 }

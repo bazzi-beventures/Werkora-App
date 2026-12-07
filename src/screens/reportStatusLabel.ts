@@ -28,6 +28,7 @@ export function reportStatusLabel(
       ? { text: 'Teilrapport – im Gesamtrapport', tone: 'neutral' }
       : { text: 'Teilrapport – offen', tone: 'warn' }
   }
+  if (!r.signature_timestamp && r.pl_accepted_at) return { text: 'vom Büro abgeschlossen', tone: 'neutral' }
   return {
     text: r.signature_timestamp ? 'unterschrieben' : 'ohne Unterschrift',
     tone: 'neutral',

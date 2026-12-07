@@ -39,6 +39,7 @@ import { useWishAttention } from '../shared/useMyWishes'
 import { useNewsUngelesen } from '../shared/news/useNews'
 import { SCREEN_TITLES, screenTitel } from './screenTitles'
 import EasterEggs from './eastereggs/EasterEggs'
+import { ProjektAbgeschlossenDialog } from './components/ProjektAbgeschlossenDialog'
 import MandantenLogo from './eastereggs/MandantenLogo'
 import { trackNav } from '../shared/breadcrumbs'
 import { zaehleSprung, type SprungWeg } from './querverweisZaehler'
@@ -560,6 +561,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       {/* Meilenstein-Animationen (Feature `eastereggs`). Prueft Flag und
           Rolle selbst und rendert sonst nichts — siehe eastereggs/EasterEggs.tsx. */}
       <EasterEggs user={user} />
+      <ProjektAbgeschlossenDialog />
       {showHelpBubble && (
         <HelpBubble
           showHelp={showHelp}

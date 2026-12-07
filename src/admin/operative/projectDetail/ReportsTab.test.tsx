@@ -302,6 +302,11 @@ describe('ReportsTab — Teilrapport-Badges', () => {
     })).label).toBe('Gesamtrapport – aufgelöst')
   })
 
+  it('zeigt den ohne Unterschrift abgeschlossenen gewöhnlichen Rapport', () => {
+    expect(reportStatusBadge(makeReport({ pl_accepted_at: '2026-12-07T10:00:00Z' })).label)
+      .toBe('Ohne Unterschrift abgeschlossen')
+  })
+
   it('lässt «Abgerechnet» alles andere schlagen', () => {
     expect(reportStatusBadge(makeReport({ is_partial: true, invoice_id: 9 })).label)
       .toBe('Abgerechnet')
@@ -372,7 +377,53 @@ describe('ReportsTab — Bündeln und Auflösen', () => {
 
     await user.click(boxes[0])
     await user.click(screen.getByRole('button', { name: 'Gesamtrapport erstellen' }))
-    expect(onAggregate).toHaveBeenCalledWith([2])
+    expect(onAggregate).toHaveBeenCalledWith([2], false)
+  })
+
+  // Welti Steinmaur (2026-12-07): unterschrieben, dann «Weiterer Einsatz». Als
+  // Teilrapport zählt die Unterschrift nicht mehr — er muss bündelbar bleiben.
+  it('bietet den unterschriebenen Teilrapport zum Bündeln an', () => {
+    render(
+      <ReportsTab
+        reports={[
+          makeReport({ id: 1, is_partial: true, signature_timestamp: '2026-11-27T10:54:00Z' }),
+          makeReport({ id: 2, is_partial: true, source: 'admin_manual' }),
+        ]}
+        teilrapportEnabled onAggregate={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Gesamtrapport erstellen \(2\)/ })).toBeInTheDocument()
+  })
+
+  it('bündelt und schliesst in einem Klick ab', async () => {
+    const user = userEvent.setup()
+    const onAggregate = vi.fn(async () => {})
+    render(
+      <ReportsTab
+        reports={[makeReport({ id: 1, is_partial: true })]}
+        teilrapportEnabled onAggregate={onAggregate} onAccept={vi.fn(async () => {})}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: /Gesamtrapport erstellen \(1\)/ }))
+    await user.click(screen.getByRole('button', { name: 'Erstellen und ohne Unterschrift abschliessen' }))
+    expect(onAggregate).toHaveBeenCalledWith([1], true)
+  })
+
+  it('schliesst den gewöhnlichen Monteur-Rapport ohne Unterschrift ab', () => {
+    render(
+      <ReportsTab
+        reports={[
+          makeReport({ id: 1, source: 'chat' }),
+          makeReport({ id: 2, source: 'admin_manual' }),
+          makeReport({ id: 3, source: 'chat', is_partial: true }),
+          makeReport({ id: 4, source: 'chat', signature_timestamp: '2026-08-06T16:00:00Z' }),
+        ]}
+        onAccept={vi.fn(async () => {})}
+      />,
+    )
+    // Nur Nr. 1: manuell ist schon abgenommen, Teilrapport läuft über den
+    // Gesamtrapport, unterschrieben ist die stärkere Abnahme.
+    expect(screen.getAllByRole('button', { name: 'Ohne Unterschrift abschliessen' })).toHaveLength(1)
   })
 
   it('sperrt Bearbeiten und Löschen am gebündelten Teilrapport', () => {

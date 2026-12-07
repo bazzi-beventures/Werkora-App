@@ -2,6 +2,7 @@ import { trackApiError } from '../shared/breadcrumbs'
 import { noteNetworkFailure, noteRequestSuccess } from './connectionHealth'
 import { beginMutation, endMutation } from './reloadGuard'
 import { kontoHeader, meldeKontoWechsel, vergissKonto } from './sitzungsKonto'
+import { alsProjektSperre, frageProjektSperre, mitTrotzdem } from '../shared/projektSperre'
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
 // Absolute URL für direkte Browser-Navigation (z.B. <a href> in neuem Tab).
@@ -78,7 +79,7 @@ function meldeFehlendeBestaetigung(status: number, code: string | undefined, tex
   meldeKontoWechsel(status, code, text)
 }
 
-async function parseErrorDetail(res: Response): Promise<{ text: string; code?: string }> {
+async function parseErrorDetail(res: Response): Promise<{ text: string; code?: string; raw?: unknown }> {
   // Diagnose-Breadcrumb (Spec docs/specs/support-ticket.md §5.3). Hier, weil
   // JEDER Fehlerpfad des Clients durch diese Funktion läuft — ein Aufruf statt
   // drei. Festgehalten werden nur Pfad und Statuscode, nie Inhalte: die Spur
@@ -90,8 +91,10 @@ async function parseErrorDetail(res: Response): Promise<{ text: string; code?: s
   }
   let detail: unknown = res.statusText
   let code: string | undefined
+  let raw: unknown
   try {
     const body = await res.json()
+    raw = body.detail
     // detail ist meist ein String-Code; strukturierte Fehler (z.B. Passwort-Policy)
     // liefern {code, message} — dann den Klartext zeigen statt "[object Object]".
     if (body.detail && typeof body.detail === 'object' && typeof body.detail.message === 'string') {
@@ -130,7 +133,7 @@ async function parseErrorDetail(res: Response): Promise<{ text: string; code?: s
   //   2. FastAPI-Validierungsfehler liefern `detail` als Array von Objekten.
   //      (Das app-eigene `{errors: [...]}` fängt der Zweig oben ab.)
   const text = typeof detail === 'string' ? detail.trim() : ''
-  return { text: text || `Serverfehler (HTTP ${res.status})`, code }
+  return { text: text || `Serverfehler (HTTP ${res.status})`, code, raw }
 }
 
 // Server-Code für «Sitzung liess sich gerade nicht prüfen» — ausdrücklich KEIN
@@ -184,7 +187,7 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
     if (mutating) noteRequestSuccess()
 
     if (!res.ok) {
-      let { text, code } = await parseErrorDetail(res)
+      let { text, code, raw } = await parseErrorDetail(res)
       // Die Sitzungsprüfung kam gerade nicht an die DB (Server: 503
       // auth_unavailable, agents/routers/_deps.py). Der Request ist dabei nie
       // bis zum Handler gelangt — ein zweiter Versuch ist auch für POST/PATCH
@@ -195,7 +198,15 @@ export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptio
         await new Promise(resolve => setTimeout(resolve, AUTH_RETRY_DELAY_MS))
         res = await send()
         if (res.ok) return res.json()
-        ;({ text, code } = await parseErrorDetail(res))
+        ;({ text, code, raw } = await parseErrorDetail(res))
+      }
+      // Abgeschlossenes Projekt: die Admin-App fragt «reaktivieren?» und der
+      // Aufruf läuft danach ein zweites Mal (shared/projektSperre.ts).
+      const sperre = res.status === 409 ? alsProjektSperre(raw) : null
+      if (sperre) {
+        const antwort = await frageProjektSperre(sperre)
+        if (antwort === 'nochmal') return apiFetch<T>(path, options)
+        if (antwort === 'trotzdem') return apiFetch<T>(mitTrotzdem(path), options)
       }
       if (handleExpiredSession(res.status, text, path)) {
         throw new ApiError(res.status, 'Sitzung abgelaufen')

@@ -28,6 +28,7 @@ import { useProjectApprovals } from './projectDetail/useProjectApprovals'
 import { useProjectTasks } from './projectDetail/useProjectTasks'
 import { useProjectDocuments } from './projectDetail/useProjectDocuments'
 import { useProjectBilling } from './projectDetail/useProjectBilling'
+import { useProjektReaktiviert } from './projectDetail/useProjektReaktiviert'
 import { useProjectForm } from './projectDetail/useProjectForm'
 import { useProjectAutosave } from './projectDetail/useProjectAutosave'
 import { useProjectBeschaffung } from './projectDetail/useProjectBeschaffung'
@@ -247,6 +248,7 @@ export default function ProjectDetailScreen({
   // im JSX als Ref-Zugriff während des Renderns.
   const { bindFileInput: bindApprovalFile, ...approvals } = useProjectApprovals(project?.id, showToast)
 
+  useProjektReaktiviert(project?.id, onProjectUpdated)
   const effectiveStatus: ProjectStatus = project?.status ?? (project?.is_closed ? 'abgeschlossen' : 'offen')
   const isClosed = effectiveStatus === 'abgeschlossen'
   const isArchived = effectiveStatus === 'archiviert'

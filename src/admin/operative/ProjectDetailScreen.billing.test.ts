@@ -17,6 +17,9 @@ describe('hasBillableReport', () => {
 
   it('ignoriert einen Chat-Rapport ohne Unterschrift', () => {
     expect(hasBillableReport([{ signature_timestamp: null, source: 'chat' }])).toBe(false)
+    // Seit 2026-12-07: vom PL ohne Unterschrift abgeschlossen
+    expect(hasBillableReport([{ signature_timestamp: null, source: 'chat',
+      pl_accepted_at: '2026-12-07T10:00:00Z' } as never])).toBe(true)
   })
 
   it('ist false für eine leere Rapportliste', () => {

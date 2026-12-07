@@ -15,6 +15,7 @@ import { ToastHost } from '../components/ToastHost'
 import { fmtDate } from '../utils/format'
 import { ReminderEditor } from '../reminders/ReminderPanel'
 import { useListState } from '../hooks/useListState'
+import { useBoardNachladen } from './useBoardNachladen'
 import { dueBucket, formatDue, targetLabel } from '../reminders/reminderLogic'
 import {
   BoardView, CardAction, COLUMN_LABELS, cardAction, daysSince, displayTitle, dropSortOrder,
@@ -538,6 +539,7 @@ export default function TaskBoardScreen({ onNav, onBadgeChange, showReminders = 
   }
 
   useEffect(() => { load(filter) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Start; einen Filterwechsel lädt switchFilter selbst
+  useBoardNachladen(() => { load(filter) })
 
   function switchFilter(next: string) {
     patchListState({ filter: next })
