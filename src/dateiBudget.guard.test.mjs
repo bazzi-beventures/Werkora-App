@@ -39,7 +39,7 @@ const BESTAND = {
   // dafür eine alte heraus. Kandidaten zeigt `npm run css:unbenutzt`.
   'admin/admin.css': 5138, // 5322, nach Charge O1 (12 tote Klassen gelöscht) 5243, Ansprechpersonen → eigene Datei (WW-110) 5170, Mitarbeiter-Dropdown weg (WW-113) 5143, Dashboard-Kachel → eigene Datei 5138
   // Dasselbe für das globale Stylesheet der Monteur-App (Charge O5: 13 tote Klassen gelöscht).
-  'index.css': 2631, // 2705, nach Charge O5 2631
+  'index.css': 2606, // 2705, nach Charge O5 2631, iOS-Zoom-Regel → shared/iosZoom.css (WS-57) 2606
   'admin/operative/ProjectScheduleScreen.tsx': 1500, // 1428 (Charge M4c; M4b 1732, M4a 1915, vorher 2343)
   'admin/operative/ProjectScheduleCalendar.tsx': 660, // 672 (Mitarbeiter-Filter → StaffFilterPills; vorher 713, Charge M4d), Mitarbeiter-Wahl → StaffSwitcherPills (WW-113) 656
   'admin/operative/ReportCreateForm.tsx': 1250, // 1194 — Werte nach reportCreateWerte.ts (20261206)

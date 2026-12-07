@@ -1,0 +1,50 @@
+/* ── iOS: kein Auto-Zoom beim Fokus in ein Eingabefeld ───────────
+   Mobile Safari zoomt beim Antippen in jedes Feld mit Schriftgrösse < 16px
+   hinein — und zoomt danach NICHT von selbst wieder heraus. Im Korrektur-
+   Formular (Datum, Einstempel, Ausstempel, Pause, Grund) passiert das bei
+   jedem Feld erneut: der Monteur muss die Seite nach jedem Tipp von Hand
+   wieder verkleinern, die Feldbeschriftungen liegen währenddessen ausserhalb
+   des Bildschirms. Im Admin am iPhone dasselbe (WS-57, 2026-12-07): «Ansicht
+   verzieht sich, wird grösser und man sieht nicht mehr alles».
+
+   Darum auf Touch-Geräten überall mindestens 16px. Auf Maus-Geräten
+   (pointer: fine) bleibt das Layout unverändert — dort gibt es das
+   Zoom-Verhalten nicht.
+
+   Bis WS-57 stand die Regel als `#root input …` ohne !important in index.css.
+   Das liess zwei Lücken, beide genau dort, wo man am Handy tippt:
+   - Portale: die Hilfe-/Support-Blase (shared/HelpBubble.tsx) und die
+     Filter-Sheets hängen direkt an <body>, nicht unter #root.
+   - Inline-Styles: Hilfe-Bot, Wiki-Bot, Support-Meldung, Nachtrag, Login/PIN
+     setzen fontSize bzw. font inline (13–15px), und die schlagen jede
+     Klassen- und ID-Regel.
+   Deshalb jetzt ohne Präfix und mit !important. Das schrumpft nichts: kein
+   Eingabefeld der App ist grösser als 16px gesetzt (Ratchet
+   iosZoom.guard.test.mjs).
+
+   Checkbox/Radio/Range sind ausgenommen: sie zeigen keinen Text, ihre
+   Grösse hängt aber an font-size (siehe .ersatzteil-pick input). */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* ── iOS: kein Zoom beim Doppeltipp ─────────────────────────────
+   Zweimal rasch auf dieselbe Stelle getippt, zoomt Safari ebenfalls hinein
+   und bleibt dort — auch auf Knöpfen. Genau dazu laden Stellen ein, die man
+   mehrmals antippt: das Schnee-Logo (jeder Klick bringt mehr Schnee), +/–,
+   Tabs, Listeneinträge. `manipulation` lässt Wischen und Pinch-Zoom zu (wer
+   grössere Schrift braucht, zoomt weiter mit zwei Fingern) und nimmt nur den
+   Doppeltipp-Zoom weg.
+
+   Auf jedem Element statt nur an <html>: WebKit rechnet touch-action ab dem
+   nächsten Scroll-Container neu (.admin-content-mobile, .app-screen, Dialoge),
+   ein Wert am Dokument käme dort nicht an. Der Universalselektor hat keine
+   Spezifität — jede Klassenregel mit eigenem Wert (none für Unterschrift und
+   Drag-Griff, pan-y im Wochenplan) gewinnt weiterhin. */
+* {
+  touch-action: manipulation;
+}

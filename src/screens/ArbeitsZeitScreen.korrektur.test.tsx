@@ -7,7 +7,7 @@ import ArbeitsZeitScreen from './ArbeitsZeitScreen'
 //      und bekam "0695" zu sehen. 695 Min Pause auf 11 h Anwesenheit ergibt bei
 //      der Genehmigung 0 Arbeitsminuten (max(0, spanne - pause)) — ohne Hinweis.
 //   2. Das Feld liess sich nicht sinnvoll bedienen, weil iOS bei jedem Fokus in
-//      die Seite hineinzoomte (Ursache: font-size < 16px, behoben in index.css —
+//      die Seite hineinzoomte (Ursache: font-size < 16px, behoben in shared/iosZoom.css —
 //      dort nicht testbar, jsdom kennt kein Safari-Zoomverhalten).
 
 vi.mock('../api/chat', () => ({
