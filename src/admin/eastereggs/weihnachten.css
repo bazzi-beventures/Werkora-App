@@ -1,0 +1,160 @@
+/* Weihnachts-Eier am Mandantenlogo (Feature `eastereggs`, Spec
+   docs/specs/eastereggs.md §8). Nur Rot und Gold, kein Grün. Die Höhe des
+   Logos kommt aus admin.css (36px) bzw. mobile.css (26px); Mütze und Kerzen
+   richten sich über --xmas-h danach. */
+
+.xmas-logo {
+  --xmas-h: 36px;
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.xmas-logo-knopf {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border-radius: 6px;
+}
+
+button.xmas-logo-knopf {
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+button.xmas-logo-knopf:hover {
+  transform: rotate(-2deg) scale(1.04);
+}
+
+button.xmas-logo-knopf:focus-visible {
+  outline: 2px solid #D4A017;
+  outline-offset: 3px;
+}
+
+.xmas-muetze {
+  position: absolute;
+  top: calc(var(--xmas-h) * -0.3);
+  left: calc(var(--xmas-h) * -0.34);
+  width: calc(var(--xmas-h) * 0.9);
+  height: auto;
+  transform: rotate(-20deg);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.xmas-kerzen {
+  height: calc(var(--xmas-h) * 0.85);
+  width: auto;
+  flex-shrink: 0;
+}
+
+.xmas-flamme {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xmas-flackern 1.6s ease-in-out infinite alternate;
+}
+
+.xmas-flamme:nth-of-type(2n) {
+  animation-duration: 1.2s;
+}
+
+@keyframes xmas-flackern {
+  0%   { transform: scale(1, 1) skewX(0deg); }
+  40%  { transform: scale(0.92, 1.08) skewX(3deg); }
+  70%  { transform: scale(1.05, 0.95) skewX(-2deg); }
+  100% { transform: scale(0.97, 1.04) skewX(1deg); }
+}
+
+/* Sprechblase unter dem Logo, Spitze nach oben rechts. Liegt über dem
+   Screen-Inhalt, aber unter Dialogen (admin.css 300) — ein offener Dialog
+   gewinnt. */
+.xmas-blase {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 200;
+  white-space: nowrap;
+  padding: 9px 14px;
+  border: 1.5px solid #D4A017;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  animation: xmas-blase-rein 520ms cubic-bezier(0.16, 1.2, 0.3, 1) both,
+    xmas-blase-wippen 2.4s ease-in-out 600ms infinite;
+}
+
+.xmas-blase::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 22px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-top: 1.5px solid #D4A017;
+  border-left: 1.5px solid #D4A017;
+  transform: rotate(45deg);
+}
+
+@keyframes xmas-blase-rein {
+  from { opacity: 0; transform: translateY(-6px) scale(0.85); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes xmas-blase-wippen {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -3px; }
+}
+
+/* Der Schnee liegt über allem, nimmt aber keine Klicks: man arbeitet weiter,
+   während es schneit. Unter dem Meilenstein-Overlay (3000). */
+.xmas-schnee {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  height: var(--app-vh, 100dvh);
+  z-index: 2900;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .xmas-logo {
+    --xmas-h: 26px;
+    gap: 4px;
+  }
+
+  .xmas-blase {
+    font-size: 12px;
+    padding: 7px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flamme,
+  .xmas-blase {
+    animation: none;
+  }
+}
+
+/* SVG-Farben von Mütze und Kerzen — Bildfarben, wechseln nicht mit dem Theme. */
+.xmas-rot { fill: #C8102E; }
+.xmas-rot-hell { fill: #E8475F; }
+.xmas-falte { fill: none; stroke: #8E0B20; }
+.xmas-gold { fill: #D4A017; }
+.xmas-gold-hell { fill: #F4D27A; }
+.xmas-glanz { fill: #FFF4CF; }
+.xmas-glut { fill: #F4B400; }
+.xmas-glut-kern { fill: #FFE08A; }
+.xmas-docht { stroke: #3A2A1A; }

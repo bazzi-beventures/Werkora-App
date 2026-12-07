@@ -1,0 +1,56 @@
+// Kalender der Weihnachts-Eier (Feature `eastereggs`, Parameter
+// `weihnachtsmuetze`, `adventskerzen`, `sprechblase`, `schneeflocken`).
+//
+// Rein und ohne DOM, damit die eine Stelle, die falsch sein kann — welcher
+// Sonntag der erste Advent ist und wie viele Kerzen heute brennen — prüfbar
+// bleibt (advent.test.ts). Gerechnet wird im lokalen Datum des Browsers: die
+// Kerze soll am Sonntagmorgen brennen, an dem der Nutzer die App öffnet.
+
+/** Der vierte Advent: der letzte Sonntag am oder vor dem 24. Dezember. */
+export function vierterAdvent(jahr: number): Date {
+  const heiligabend = new Date(jahr, 11, 24)
+  return new Date(jahr, 11, 24 - heiligabend.getDay())
+}
+
+/** Der erste Advent: drei Wochen vor dem vierten (27. November bis 3. Dezember). */
+export function ersterAdvent(jahr: number): Date {
+  const vierter = vierterAdvent(jahr)
+  return new Date(jahr, vierter.getMonth(), vierter.getDate() - 21)
+}
+
+function tagesbeginn(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
+/**
+ * Ist Weihnachtszeit? Vom ersten Advent bis und mit Dreikönig (6. Januar).
+ * Danach verschwinden Mütze, Kerzen und Schnee von selbst — niemand muss im
+ * Januar daran denken, das Ei auszuschalten.
+ */
+export function istWeihnachtszeit(jetzt: Date): boolean {
+  const tag = tagesbeginn(jetzt)
+  if (tag.getMonth() === 0) return tag.getDate() <= 6
+  return tag >= ersterAdvent(tag.getFullYear())
+}
+
+/**
+ * Wie viele Adventskerzen brennen heute (0–4)?
+ *
+ * Je erreichtem Adventssonntag eine mehr, ab Heiligabend und bis Dreikönig
+ * alle vier. Ausserhalb der Weihnachtszeit 0.
+ */
+export function brennendeKerzen(jetzt: Date): number {
+  if (!istWeihnachtszeit(jetzt)) return 0
+  const tag = tagesbeginn(jetzt)
+  if (tag.getMonth() === 0 || (tag.getMonth() === 11 && tag.getDate() >= 24)) return 4
+  const erster = ersterAdvent(tag.getFullYear())
+  const tage = Math.round((tag.getTime() - erster.getTime()) / 86_400_000)
+  return Math.min(4, Math.floor(tage / 7) + 1)
+}
+
+/** Lokales Datum als `JJJJ-MM-TT` — Schlüssel für «einmal am Tag». */
+export function tagesSchluessel(jetzt: Date): string {
+  const mm = String(jetzt.getMonth() + 1).padStart(2, '0')
+  const dd = String(jetzt.getDate()).padStart(2, '0')
+  return `${jetzt.getFullYear()}-${mm}-${dd}`
+}

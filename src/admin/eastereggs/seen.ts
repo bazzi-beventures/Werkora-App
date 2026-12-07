@@ -54,3 +54,29 @@ export function markSeen(kind: EggKind, userId: string, milestone: number): void
     /* Speicher voll oder gesperrt — kein Grund, irgendetwas abzubrechen. */
   }
 }
+
+// ── Sprechblase der Weihnachts-Eier: einmal am Tag je Konto ─────────────
+// Wert ist der lokale Tag (`JJJJ-MM-TT`), an dem die Blase zuletzt stand.
+// Wieder kein Migrationsfall: ein fehlender Wert heisst «heute noch nicht».
+
+function hinweisKey(userId: string): string {
+  return `easteregg-xmas-hinweis:${userId}${SK_SUFFIX}`
+}
+
+/** Stand die Sprechblase an diesem Tag schon? Unlesbarer Speicher: nein. */
+export function hinweisGezeigt(userId: string, tag: string): boolean {
+  try {
+    return localStorage.getItem(hinweisKey(userId)) === tag
+  } catch {
+    return false
+  }
+}
+
+/** Merkt sich, dass die Sprechblase an diesem Tag stand. */
+export function merkeHinweis(userId: string, tag: string): void {
+  try {
+    localStorage.setItem(hinweisKey(userId), tag)
+  } catch {
+    /* gesperrt — dann kommt sie beim nächsten Start noch einmal, harmlos */
+  }
+}

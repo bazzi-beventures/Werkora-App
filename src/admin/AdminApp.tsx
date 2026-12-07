@@ -39,6 +39,7 @@ import { useWishAttention } from '../shared/useMyWishes'
 import { useNewsUngelesen } from '../shared/news/useNews'
 import { SCREEN_TITLES, screenTitel } from './screenTitles'
 import EasterEggs from './eastereggs/EasterEggs'
+import MandantenLogo from './eastereggs/MandantenLogo'
 import { trackNav } from '../shared/breadcrumbs'
 import { zaehleSprung, type SprungWeg } from './querverweisZaehler'
 import { DEEP_LINK_EVENT, takeCustomerDeepLink, takeKpiDeepLink, takeProjectDeepLink } from '../shared/deepLink'
@@ -128,7 +129,6 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
   const { screen, detailId, resetTick, nav, clearDetail, previous } = useAdminNav()
   const isMobile = useIsMobile()
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null)
-  const [logoError, setLogoError] = useState(false)
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
   // Jede Navigation läuft über `guardedNav`: hat die offene Detailmaske
   // ungespeicherte Änderungen, wird erst gefragt (Speichern / Verwerfen / Abbrechen).
@@ -532,14 +532,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
           <div className={isMobile ? 'admin-content-topbar admin-content-topbar--mobile' : 'admin-content-topbar'}>
             {isMobile && <div className="admin-mobile-topbar-title">{screenTitel(screen, user.enabled_modules)}</div>}
             {themeToggle}
-            {logoUrl && !logoError && (
-              <img
-                className="admin-content-logo"
-                src={logoUrl}
-                alt={tenantName}
-                onError={() => setLogoError(true)}
-              />
-            )}
+            <MandantenLogo user={user} logoUrl={logoUrl} tenantName={tenantName} />
           </div>
           <Fragment key={`${screen}:${resetTick}`}>
             <Suspense fallback={<div className="admin-loading"><div className="admin-spinner" /> Laden…</div>}>

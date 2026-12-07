@@ -195,3 +195,16 @@ describe('EasterEggs — Nachfragen nach einer Aktion', () => {
     expect(screen.getByRole('button', { name: 'Nochmal Geld werfen' })).toBeTruthy()
   })
 })
+
+describe('EasterEggs – Einzelschalter', () => {
+  it('lässt das Konfetti weg, wenn `konfetti` aus ist', async () => {
+    await zeige(nutzer({ feature_flags: { eastereggs: { enabled: true, konfetti: false } } }))
+    expect(getEasterEggs).toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('fragt gar nicht, wenn Konfetti und Geldregen aus sind', async () => {
+    await zeige(nutzer({ feature_flags: { eastereggs: { enabled: true, konfetti: false, geldregen: false } } }))
+    expect(getEasterEggs).not.toHaveBeenCalled()
+  })
+})

@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { EASTEREGG_RECHECK_EVENT, getEasterEggs } from '../../api/admin/eastereggs'
 import { UserInfo } from '../../api/auth'
-import { isFeatureEnabled } from '../../api/modules'
+import { getFeature, isFeatureEnabled } from '../../api/modules'
 import { drawConfettiStill, playConfetti } from './confetti'
 import { drawMoneyStill, playMoneyRain, throwMore } from './moneyRain'
 import type { RunHandle } from './particles'
@@ -58,7 +58,13 @@ export default function EasterEggs({ user }: { user: UserInfo }) {
 
   const active = queue[0] ?? null
 
+  // Einzeln abschaltbar (Parameter `konfetti`, `geldregen`); ein fehlender
+  // Parameter (älterer Server) gilt als an — so war es vor den Schaltern.
+  const cfg = getFeature<{ konfetti?: boolean; geldregen?: boolean }>(user, EASTEREGG_FEATURE)
+  const konfetti = cfg?.konfetti !== false
+  const geldregen = cfg?.geldregen !== false
   const enabled = isFeatureEnabled(user, EASTEREGG_FEATURE) && ROLES.includes(user.role)
+    && (konfetti || geldregen)
 
   // Läuft gerade eine Abfrage? Ein Klick auf «Rechnung generieren» kann zwei
   // Ereignisse dicht hintereinander auslösen (Rechnung erstellt, Projekt
@@ -80,7 +86,7 @@ export default function EasterEggs({ user }: { user: UserInfo }) {
     // Updater unten muss rein bleiben (React ruft ihn doppelt auf).
     const pending: Egg[] = []
     const p = status.projects
-    if (p.milestone !== null && !alreadySeen('projects', user.authorized_user_id, p.milestone)) {
+    if (konfetti && p.milestone !== null && !alreadySeen('projects', user.authorized_user_id, p.milestone)) {
       pending.push({
         kind: 'projects',
         milestone: p.milestone,
@@ -88,7 +94,7 @@ export default function EasterEggs({ user }: { user: UserInfo }) {
       })
     }
     const r = status.revenue
-    if (r.milestone !== null && !alreadySeen('revenue', user.authorized_user_id, r.milestone)) {
+    if (geldregen && r.milestone !== null && !alreadySeen('revenue', user.authorized_user_id, r.milestone)) {
       pending.push({
         kind: 'revenue',
         milestone: r.milestone,
@@ -104,7 +110,7 @@ export default function EasterEggs({ user }: { user: UserInfo }) {
       const neu = pending.filter((e) => !bekannt.has(e.kind))
       return neu.length > 0 ? [...prev, ...neu] : prev
     })
-  }, [user.authorized_user_id])
+  }, [user.authorized_user_id, konfetti, geldregen])
 
   useEffect(() => {
     if (!enabled) return
