@@ -158,6 +158,11 @@ describe('cardAction', () => {
     expect(cardAction(task({ task_type: 'quote_followup', ref_id: '42' }))?.kind).toBe('quote_reminder')
   })
 
+  it('«Abschliessen & verrechnen» → abschliessen, danach übernimmt «Rechnung erstellen»', () => {
+    expect(cardAction(task({ task_type: 'project_ready_to_bill', project_id: 'p-1' }))?.kind).toBe('close_project')
+    expect(cardAction(task({ task_type: 'invoice_draft_send', project_id: 'p-1' }))).toBeNull()
+  })
+
   it('«Rechnung erstellen» → «Keine Rechnung nötig» nur als Nebenknopf im Detail', () => {
     const spec = cardAction(task({ task_type: 'invoice_missing', project_id: 'p-1' }))
     expect(spec?.kind).toBe('archive_project')

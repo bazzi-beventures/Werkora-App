@@ -211,7 +211,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
             icon={<IconCheckCircle />}
           />
           <KpiKachel
-            label="Abgelehnte Offerten (14 Tage)"
+            label="Abgelehnte Offerten"
             value={dashboard?.recently_rejected_quotes ?? null}
             ton="kritisch"
             onClick={() => setQuotePanel('abgelehnt')}

@@ -58,13 +58,13 @@ describe('OpenQuotesPanel', () => {
     expect([...q.statuses]).toEqual(['entwurf'])
   })
 
-  it('«Abgelehnte Offerten» lässt ersetzte Absagen weg, wie die Kachel', async () => {
+  it('«Abgelehnte Offerten» lädt ohne Zeitfenster nur verlorene Absagen, wie die Kachel', async () => {
     listQuotes.mockResolvedValue([quote({ status: 'abgelehnt' })])
     render(<OpenQuotesPanel art="abgelehnt" onClose={vi.fn()} onChanged={vi.fn()} />)
     expect(await screen.findByText('Abgelehnte Offerten')).toBeTruthy()
     const q = listQuotes.mock.calls[0][0] as { statuses: Iterable<string>; entschiedenSeitTagen?: number; nurVerlorene?: boolean }
     expect([...q.statuses]).toEqual(['abgelehnt'])
-    expect(q.entschiedenSeitTagen).toBe(14)
+    expect(q.entschiedenSeitTagen).toBeUndefined()
     expect(q.nurVerlorene).toBe(true)
   })
 

@@ -2,7 +2,7 @@
 // Ohne React/DOM, unit-getestet in assistent.test.ts.
 
 import type {
-  KpiAnalyse, KpiBriefingKurz, KpiDiagramm, KpiReiter, KpiVergleichWert, KpiVerlaufEintrag,
+  KpiAnalyse, KpiBriefingKurz, KpiDiagramm, KpiReiter, KpiVerlaufEintrag,
 } from '../../api/admin/kpiAssistent'
 
 export interface ChatNachricht {
@@ -86,19 +86,6 @@ export function erstellAngebot(liste: KpiBriefingKurz[], heute: Date): 'erstelle
 
 export function wochenLabel(b: Pick<KpiBriefingKurz, 'iso_year' | 'iso_week'>): string {
   return `KW ${b.iso_week} ${b.iso_year}`
-}
-
-function zahl(v: number, einheit: string): string {
-  const text = v.toLocaleString('de-CH', { minimumFractionDigits: 0, maximumFractionDigits: einheit === 'CHF' ? 0 : 1 })
-  return einheit === 'CHF' ? `CHF ${text}` : text
-}
-
-/** «Offene Rechnungen: 5 → 7 (+2)» — für die Rohwerte, wenn die KI fehlt. */
-export function vergleichZeile(w: KpiVergleichWert): string {
-  const diff = w.differenz
-  const vorzeichen = diff > 0 ? '+' : diff < 0 ? '−' : '±'
-  const betrag = zahl(Math.abs(diff), w.einheit)
-  return `${w.label}: ${zahl(w.vorwoche, w.einheit)} → ${zahl(w.jetzt, w.einheit)} (${vorzeichen}${betrag})`
 }
 
 /** Der Sprung aus der Montags-Push kommt als `detailId` des Kennzahlen-Screens:

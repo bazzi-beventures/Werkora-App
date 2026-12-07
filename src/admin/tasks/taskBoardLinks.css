@@ -1,0 +1,40 @@
+/* Sprung von der Aufgabe direkt ins Projekt — ohne Umweg über das Detail-Panel. */
+
+.tb-project-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--primary);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.tb-project-link:hover,
+.tb-project-link:focus-visible {
+  text-decoration: underline;
+}
+
+.tb-card-project .tb-project-link {
+  font-size: 12px;
+}
+
+.tb-card-open-btn {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tb-card-open-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}

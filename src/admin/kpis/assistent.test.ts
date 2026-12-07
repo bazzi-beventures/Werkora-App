@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
-  erstellAngebot, isoWoche, parseAssistentLink, vergleichZeile, verlaufFuer, vorschlaege, wochenLabel,
+  erstellAngebot, isoWoche, parseAssistentLink, verlaufFuer, vorschlaege, wochenLabel,
   type ChatNachricht,
 } from './assistent'
 import type { KpiBriefingKurz } from '../../api/admin/kpiAssistent'
@@ -67,13 +67,8 @@ describe('vorschlaege', () => {
   })
 })
 
-describe('vergleichZeile und wochenLabel', () => {
-  it('formatiert CHF und Anzahlen mit Vorzeichen', () => {
-    expect(vergleichZeile({ kennzahl: 'x', label: 'Offene Rechnungen', einheit: 'Anzahl',
-      vorwoche: 5, jetzt: 7, differenz: 2, veraendert: true })).toBe('Offene Rechnungen: 5 → 7 (+2)')
-    expect(vergleichZeile({ kennzahl: 'y', label: 'Offene Offerten', einheit: 'CHF',
-      vorwoche: 12000, jetzt: 9500, differenz: -2500, veraendert: true }))
-      .toMatch(/^Offene Offerten: CHF 12.000 → CHF 9.500 \(−CHF 2.500\)$/)
+describe('wochenLabel', () => {
+  it('nennt Woche und Jahr', () => {
     expect(wochenLabel({ iso_year: 2026, iso_week: 45 })).toBe('KW 45 2026')
   })
 })

@@ -56,6 +56,21 @@ describe('AssistentTab', () => {
     expect(screen.queryByText('Wochenanalyse jetzt erstellen')).toBeNull()
   })
 
+  it('zeigt den Wochenvergleich als Kacheln statt als Sätze des Modells', async () => {
+    api.getKpiBriefing.mockResolvedValue({
+      ...KW45,
+      snapshot: { _vergleich: { basis: 'b-44', werte: [
+        { kennzahl: 'rechnungen_ueberfaellig_anzahl', label: 'Überfällige Rechnungen', einheit: 'Anzahl',
+          vorwoche: 23, jetzt: 42, differenz: 19, veraendert: true },
+      ] } },
+    })
+    await zeige()
+    const kacheln = screen.getByTestId('wa-kacheln')
+    expect(kacheln.textContent).toContain('Überfällige Rechnungen')
+    expect(kacheln.textContent).toContain('+19')
+    expect(screen.queryByText('Zwei Rechnungen mehr überfällig.')).toBeNull()
+  })
+
   it('öffnet aus der Push die verlinkte Woche statt der jüngsten', async () => {
     await zeige({ initialBriefingId: 'b-44' })
     expect(api.getKpiBriefing).toHaveBeenCalledWith('b-44')

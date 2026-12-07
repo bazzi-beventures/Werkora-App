@@ -697,28 +697,6 @@
   border-radius: 10px;
 }
 
-.kpi-assistent-analyse {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 18px;
-  color: var(--text);
-}
-
-.kpi-assistent-analyse h3 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-  margin: 10px 0 4px;
-}
-
-.kpi-assistent-analyse section:first-child h3 { margin-top: 0; }
-.kpi-assistent-analyse p { margin: 0; line-height: 1.5; }
-.kpi-assistent-analyse ul,
-.kpi-assistent-analyse ol { margin: 0; padding-left: 20px; line-height: 1.5; }
-.kpi-assistent-punkte li { margin: 4px 0; }
-
 .kpi-assistent-reiter {
   margin-left: 8px;
   border: none;

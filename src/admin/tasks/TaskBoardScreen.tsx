@@ -21,6 +21,7 @@ import {
   groupByAssignee, groupByColumn, groupByField, isOverdue, isProcessBound,
   matchesQuery, navTarget, processBoundHint, urgency,
 } from './taskBoardLogic'
+import './taskBoardLinks.css'
 
 interface Props {
   /** `tab`: Reiter, auf dem die Projektmaske aufgeht (nur mit Projekt-id). */
@@ -55,13 +56,15 @@ interface CardProps {
   showStatusChip: boolean
   onClick: () => void
   onComplete?: () => void
+  /** Sprung direkt ins Projekt der Aufgabe (nur mit Projekt-id). */
+  onOpenProject?: () => void
   /** Direktaktion der Karte (cardAction) samt Auslöser. */
   action?: { spec: CardAction; busy: boolean; run: () => void }
   onDragStart?: (e: React.DragEvent) => void
   onDropBefore?: (e: React.DragEvent) => void
 }
 
-function TaskCard({ task, typeLabel, assigneeName, draggable, showStatusChip, onClick, onComplete, action, onDragStart, onDropBefore }: CardProps) {
+function TaskCard({ task, typeLabel, assigneeName, draggable, showStatusChip, onClick, onComplete, onOpenProject, action, onDragStart, onDropBefore }: CardProps) {
   const overdue = isOverdue(task)
   const urg = urgency(task)
   const chip = task.source === 'manuell' ? 'Manuell' : (typeLabel ?? task.task_type)
@@ -85,7 +88,12 @@ function TaskCard({ task, typeLabel, assigneeName, draggable, showStatusChip, on
       </div>
       <div className="tb-card-title">{task.source === 'manuell' ? task.title : displayTitle(task.title, typeLabel)}</div>
       {task.project_name && task.ref_kind !== 'project' && (
-        <div className="tb-card-project">{task.project_name}</div>
+        <div className="tb-card-project">
+          {onOpenProject ? (
+            <button type="button" className="tb-project-link" title="Projekt öffnen"
+              onClick={e => { e.stopPropagation(); onOpenProject() }}>{task.project_name} ↗</button>
+          ) : task.project_name}
+        </div>
       )}
       <div className="tb-card-meta">
         {task.due_date
@@ -103,6 +111,10 @@ function TaskCard({ task, typeLabel, assigneeName, draggable, showStatusChip, on
             >
               {action.busy ? '…' : action.spec.label}
             </button>
+          )}
+          {onOpenProject && task.ref_kind === 'project' && (
+            <button className="tb-card-open-btn" title="Projekt öffnen" aria-label="Projekt öffnen"
+              onClick={e => { e.stopPropagation(); onOpenProject() }}>↗</button>
           )}
           {onComplete && task.status !== 'erledigt' && (
           <button
@@ -289,7 +301,12 @@ function TaskDetailModal({ task, board, onClose, onChanged, onNav, onReminderCre
             task.description && <div className="tb-detail-desc">{task.description}</div>
           )}
 
-          {task.project_name && <div className="tb-detail-row">Projekt: <strong>{task.project_name}</strong></div>}
+          {task.project_name && (
+            <div className="tb-detail-row">Projekt: {task.project_id ? (
+              <button type="button" className="tb-project-link" title="Projekt öffnen"
+                onClick={() => { onClose(); onNav('projects', task.project_id!) }}><strong>{task.project_name}</strong> ↗</button>
+            ) : <strong>{task.project_name}</strong>}</div>
+          )}
           {task.created_by_name && <div className="tb-detail-row">Erstellt von {task.created_by_name}</div>}
           {task.source === 'auto' && task.status !== 'erledigt' && (
             <div className="tb-detail-row">
@@ -649,6 +666,7 @@ export default function TaskBoardScreen({ onNav, onBadgeChange, showReminders = 
         draggable={opts.draggable}
         showStatusChip={!opts.draggable}
         onClick={() => setDetailTask(task)}
+        onOpenProject={task.project_id ? () => onNav('projects', task.project_id!) : undefined}
         onComplete={opts.draggable || isProcessBound(task, board.task_types) ? undefined : () => completeTask(task)}
         action={(() => {
           const spec = cardAction(task)

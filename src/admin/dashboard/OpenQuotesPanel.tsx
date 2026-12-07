@@ -1,5 +1,5 @@
 // Seitenpanel hinter den Offerten-Kacheln des Dashboards («Offerten in
-// Bearbeitung», «Angenommen, nicht verrechnet», «Abgelehnte Offerten (14 Tage)») mit denselben
+// Bearbeitung», «Angenommen, nicht verrechnet», «Abgelehnte Offerten») mit denselben
 // Aktionen wie in der Offertenliste — Handler und Dialoge kommen aus quotes/useQuoteActions, die
 // Knöpfe aus QuoteListParts. Ein Klick auf die Karte (nicht auf einen Knopf)
 // öffnet das Projekt der Offerte; eine freistehende Offerte ohne Projekt bleibt
@@ -31,9 +31,9 @@ const QUOTE_PANELS = {
   // db/offerten_kacheln.py::list_offene_annahmen — ohne Zeitfenster: eine Annahme
   // bleibt, bis ihr Projekt eine Rechnung hat oder geschlossen ist.
   akzeptiert: { titel: 'Angenommen, nicht verrechnet', statuses: ['akzeptiert'], untertitel: 'ohne Rechnung und ohne geplanten Einsatz', leer: 'Keine angenommenen Offerten ohne Rechnung', tage: undefined, nurVerlorene: false, nurOffeneProjekte: false, nurUnverrechnete: true },
-  // db/quotes.py::list_recently_rejected_quotes
-  // Ohne Absagen, deren Projekt eine weitere offene/angenommene Offerte hat.
-  abgelehnt: { titel: 'Abgelehnte Offerten', statuses: ['abgelehnt'], untertitel: 'abgelehnt in den letzten 14 Tagen, ohne Ersatz im Projekt', leer: 'Keine abgelehnten Offerten in den letzten 14 Tagen', tage: 14, nurVerlorene: true, nurOffeneProjekte: false, nurUnverrechnete: false },
+  // db/quotes.py::list_verlorene_absagen — ohne Zeitfenster: nur offene Projekte,
+  // ohne Absagen, deren Projekt eine weitere offene/angenommene Offerte hat.
+  abgelehnt: { titel: 'Abgelehnte Offerten', statuses: ['abgelehnt'], untertitel: 'Projekt noch offen, keine weitere Offerte', leer: 'Keine abgelehnten Offerten in offenen Projekten', tage: undefined, nurVerlorene: true, nurOffeneProjekte: false, nurUnverrechnete: false },
 } as const
 export type QuotePanelArt = keyof typeof QUOTE_PANELS
 

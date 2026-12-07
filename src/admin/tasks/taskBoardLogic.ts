@@ -65,6 +65,8 @@ const PROCESS_BOUND_HINTS: Record<string, string> = {
   quote_accepted_followup: 'Erledigt sich, sobald ein Termin geplant ist — oder das Projekt abgeschlossen bzw. archiviert wird.',
   quote_draft_stale: 'Erledigt sich, sobald die Offerte versendet ist. Wird sie nicht mehr gebraucht: Entwurf archivieren.',
   invoice_missing: 'Erledigt sich, sobald eine Rechnung existiert. Braucht das Projekt keine: «Keine Rechnung nötig».',
+  project_ready_to_bill: 'Erledigt sich, sobald das Projekt abgeschlossen ist (dann folgt «Rechnung erstellen»), eine Rechnung existiert oder ein neuer Termin geplant ist.',
+  invoice_draft_send: 'Erledigt sich, sobald die Rechnung versendet ist. Wird sie nicht gebraucht: Rechnung inaktiv setzen.',
   project_draft_review: 'Erledigt sich, sobald der Entwurf in ein Projekt umgewandelt oder verworfen ist.',
   approval_pending: 'Erledigt sich, sobald der eingetragene Freigeber entscheidet — oder der Ersteller die Anfrage löscht.',
   aftersales_review: 'Erledigt sich, sobald der Text freigegeben ist. Soll nichts rausgehen: Nachfass-Aufgabe deaktivieren.',
@@ -247,7 +249,8 @@ export interface CardAction {
  * bestehenden Endpoint, und beide machen die Karte im nächsten Sync von selbst
  * erledigt (Projekt nicht mehr offen bzw. reminder_sent_at gesetzt):
  *
- * - «Projekt überfällig» → Projekt abschliessen (wie das Dashboard-Modal).
+ * - «Projekt überfällig» und «Abschliessen & verrechnen» → Projekt abschliessen
+ *   (wie das Dashboard-Modal).
  * - «Offerte nachfassen» → Erinnerungsmail an den Kunden.
  * - «Rechnung erstellen» → «Keine Rechnung nötig»: Projekt archivieren (nur im
  *   Detail, `secondary`). Für Projekte, die versehentlich eröffnet wurden oder
@@ -261,7 +264,7 @@ export interface CardAction {
  */
 export function cardAction(task: Pick<BoardTask, 'source' | 'task_type' | 'status' | 'project_id' | 'ref_id' | 'title'>): CardAction | null {
   if (task.source !== 'auto' || task.status === 'erledigt') return null
-  if (task.task_type === 'project_overdue' && task.project_id) {
+  if ((task.task_type === 'project_overdue' || task.task_type === 'project_ready_to_bill') && task.project_id) {
     return {
       kind: 'close_project',
       label: 'Abschliessen',

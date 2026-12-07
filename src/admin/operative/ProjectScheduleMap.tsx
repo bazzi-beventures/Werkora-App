@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { maplibregl } from './maplibre'
+import { kartenFehlerBehandeln } from './kartenFehler'
 import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -135,7 +136,7 @@ export default function ProjectScheduleMap({
   const theme = useTheme()
   const [wochen, setWochen] = useState(readPeriod)
   const [ready, setReady] = useState(false)
-  const [ladefehler, setLadefehler] = useState(false)
+  const [ladefehler, setLadefehler] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   const [aggregat, setAggregat] = useState<AggregatState | null>(null)
 
@@ -183,12 +184,15 @@ export default function ProjectScheduleMap({
       })
     } catch {
       // Kein WebGL (alte Maschine, abgeschaltete Hardwarebeschleunigung).
-      setLadefehler(true)
+      setLadefehler('WebGL nicht verfügbar')
       return
     }
     mapRef.current = map
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-    map.on('error', () => setLadefehler(true))
+    // Nur Worker/Stil blenden die Karte aus, eine fehlende Kachel nicht (kartenFehler.ts).
+    let geladen = false
+    map.once('load', () => { geladen = true })
+    map.on('error', e => kartenFehlerBehandeln(e, geladen, setLadefehler))
 
     map.on('load', () => {
       map.addSource(SOURCE_ID, {
@@ -488,6 +492,8 @@ export default function ProjectScheduleMap({
         <div className="admin-empty">
           Karte konnte nicht geladen werden. Die Einsätze stehen unverändert in den
           übrigen Ansichten.
+          <br />
+          <small>Grund: {ladefehler}</small>
         </div>
       ) : (
         <div className="project-map-canvas-wrap">

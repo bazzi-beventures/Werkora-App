@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { maplibregl } from '../../maplibre'
+import { kartenFehlerBehandeln } from '../../kartenFehler'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { DispoPlan, DispoTour } from '../../../../api/admin/hagelschadenDispo'
@@ -26,7 +27,7 @@ export default function DispoKarte({ plan, tag, farbe }: {
   const ref = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const [bereit, setBereit] = useState(false)
-  const [fehler, setFehler] = useState(false)
+  const [fehler, setFehler] = useState<string | null>(null)
 
   useEffect(() => {
     if (!ref.current) return
@@ -37,12 +38,15 @@ export default function DispoKarte({ plan, tag, farbe }: {
         attributionControl: { customAttribution: ATTRIBUTION },
       })
     } catch {
-      setFehler(true)
+      setFehler('WebGL nicht verfügbar')
       return
     }
     mapRef.current = map
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-    map.on('error', () => setFehler(true))
+    // Nur Worker/Stil blenden die Karte aus, eine fehlende Kachel nicht (kartenFehler.ts).
+    let geladen = false
+    map.once('load', () => { geladen = true })
+    map.on('error', e => kartenFehlerBehandeln(e, geladen, setFehler))
     map.on('load', () => {
       // Der Rand folgt dem Token wie in ProjectScheduleMap (Canvas kennt kein CSS);
       // die Nummer steht auf der Equipen-Farbe, die in beiden Themes gleich ist.
@@ -77,6 +81,14 @@ export default function DispoKarte({ plan, tag, farbe }: {
     }
   }, [plan, tag, farbe, bereit])
 
-  if (fehler) return <div className="admin-table-empty">Die Karte lässt sich auf diesem Gerät nicht anzeigen.</div>
+  if (fehler) {
+    return (
+      <div className="admin-table-empty">
+        Die Karte lässt sich auf diesem Gerät nicht anzeigen.
+        <br />
+        <small>Grund: {fehler}</small>
+      </div>
+    )
+  }
   return <div ref={ref} className="dispo-karte" role="img" aria-label="Karte der Touren" />
 }

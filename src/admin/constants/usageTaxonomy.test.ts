@@ -13,7 +13,7 @@ import {
 // (clock_out_reminder, approval_push, morning_briefing …). Spec §7f.
 const KNOWN_MODULES = [
   'timekeeping', 'scheduling', 'quotes', 'invoicing', 'payment_matching',
-  'inventory', 'hr', 'arg_compliance', 'violation_emails', 'kpis', 'kpi_assistent',
+  'inventory', 'hr', 'arg_compliance', 'violation_emails', 'kpis', 'kpi_assistent', 'kpi_briefing_push',
   'ai', 'help_bot', 'clock_in_reminder', 'clock_out_reminder',
   'auto_clockout_correction_reminder', 'approval_push', 'morning_briefing',
   'project_change_push', 'admin_clock_in_push', 'correction_request_push',
@@ -96,7 +96,7 @@ describe('moduleCoverage', () => {
   it.each([
     'admin_clock_in_push', 'ai', 'approval_push', 'auto_clockout_correction_reminder',
     'clock_in_reminder', 'clock_out_reminder', 'correction_request_push', 'help_bot', 'kpis',
-    'morning_briefing', 'project_change_push',
+    'kpi_briefing_push', 'morning_briefing', 'project_change_push',
   ])('%s ist nicht protokolliert', mod => {
     expect(moduleCoverage(mod)).toBe('keine')
   })

@@ -5,9 +5,10 @@ import {
   type KpiBriefing, type KpiBriefingKurz, type KpiReiter,
 } from '../../../api/admin/kpiAssistent'
 import {
-  type ChatNachricht, erstellAngebot, vergleichZeile, verlaufFuer, vorschlaege, wochenLabel,
+  type ChatNachricht, erstellAngebot, verlaufFuer, vorschlaege, wochenLabel,
 } from '../assistent'
 import AssistentDiagramm from '../components/AssistentDiagramm'
+import WochenanalyseKarte, { ReiterKnopf } from '../components/WochenanalyseKarte'
 
 // Reiter «Assistent» der Kennzahlen (docs/specs/kennzahlen-assistent.md §3.2):
 // die Wochenanalyse als erste Nachricht, darunter Vorschlagsfragen und der Chat.
@@ -15,14 +16,6 @@ import AssistentDiagramm from '../components/AssistentDiagramm'
 // Der Verlauf lebt nur im Zustand dieses Reiters (Spec E8) — kein localStorage.
 // Beim Wechsel der Woche beginnt das Gespräch neu: es bezieht sich auf genau eine
 // Analyse.
-
-function ReiterKnopf({ reiter, onOpen }: { reiter: KpiReiter; onOpen: (r: KpiReiter) => void }) {
-  return (
-    <button type="button" className="kpi-assistent-reiter" onClick={() => onOpen(reiter)}>
-      {reiter.label} →
-    </button>
-  )
-}
 
 interface Props {
   /** Aus der Montags-Push: genau diese Woche öffnen. */
@@ -172,51 +165,7 @@ export default function AssistentTab({ initialBriefingId, onOpenReiter }: Props)
         </div>
       )}
 
-      {briefing && (
-        <div className="kpi-assistent-analyse" data-testid="kpi-analyse">
-          {briefing.status === 'laeuft' && <p>Die Analyse wird gerade erstellt …</p>}
-          {briefing.status === 'ki_fehlgeschlagen' && (
-            <>
-              <p className="kpi-assistent-fehler">
-                KI-Analyse momentan nicht verfügbar. Die Zahlen seit letzter Woche:
-              </p>
-              <ul>
-                {(briefing.snapshot._vergleich?.werte ?? []).filter(w => w.veraendert).map(w => (
-                  <li key={w.kennzahl}>{vergleichZeile(w)}</li>
-                ))}
-              </ul>
-            </>
-          )}
-          {analyse && (
-            <>
-              <section>
-                <h3>Gesamtbild</h3>
-                <p>{analyse.gesamtbild}</p>
-              </section>
-              {analyse.veraenderungen.length > 0 && (
-                <section>
-                  <h3>Seit letzter Woche</h3>
-                  <ul>{analyse.veraenderungen.map((v, i) => <li key={i}>{v}</li>)}</ul>
-                </section>
-              )}
-              {analyse.handlungsbedarf.length > 0 && (
-                <section>
-                  <h3>Braucht Aufmerksamkeit</h3>
-                  <ol className="kpi-assistent-punkte">
-                    {analyse.handlungsbedarf.map((p, i) => (
-                      <li key={i}>
-                        <strong>{p.titel}</strong>
-                        {p.text && <span> — {p.text}</span>}
-                        {p.reiter && <ReiterKnopf reiter={p.reiter} onOpen={onOpenReiter} />}
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )}
-            </>
-          )}
-        </div>
-      )}
+      {briefing && <WochenanalyseKarte briefing={briefing} onOpenReiter={onOpenReiter} />}
 
       <div className="kpi-assistent-chat">
         {nachrichten.map(m => (
