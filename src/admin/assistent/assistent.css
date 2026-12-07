@@ -4,6 +4,7 @@
 
 .as-umschalter {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-2);
 }
 

@@ -26,7 +26,7 @@ export const SCREEN_TITLES: Record<AdminScreen, string> = {
   'hagelschaden': 'Hagelschaden',
   'delivery-notes': 'Lieferschein-Eingang',
   'eingang': 'Eingang',
-  'assistent': 'Assistent',
+  'assistent': 'KI-Assistent',
   'kreditoren': 'Lieferantenrechnungen',
   'aftersales': 'After Sales',
   'payment-reconciliation': 'Zahlungsabgleich',

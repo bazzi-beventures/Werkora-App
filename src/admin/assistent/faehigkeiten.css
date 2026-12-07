@@ -1,0 +1,136 @@
+/* Reiter «Was er kann» des KI-Assistenten. Eigenes Stylesheet, nur Tokens. */
+
+.fk-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.fk-intro {
+  margin: 0;
+  color: var(--muted);
+}
+
+.fk-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--s-3);
+}
+
+.fk-karte,
+.fk-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.fk-karte h3,
+.fk-block h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--font-md);
+}
+
+.fk-karte p {
+  flex: 1 0 auto;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+
+.fk-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.fk-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fk-icon-klein {
+  display: inline-flex;
+  color: var(--primary);
+}
+
+.fk-icon-klein svg {
+  width: 18px;
+  height: 18px;
+}
+
+.fk-beispiele {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.fk-beispiel {
+  padding: var(--s-1) var(--s-2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: inherit;
+  font-size: var(--font-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fk-beispiel:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.fk-unten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--s-3);
+}
+
+.fk-schritte,
+.fk-garantien {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fk-schritte li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.fk-nummer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.fk-garantien li {
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--primary-soft);
+  font-size: var(--font-sm);
+}

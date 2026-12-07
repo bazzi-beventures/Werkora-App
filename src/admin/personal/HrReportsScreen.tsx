@@ -9,6 +9,7 @@ import '../kpis/kpi-dashboard.css'
 import { useToast } from '../components/useToast'
 import { ToastHost } from '../components/ToastHost'
 import { monthRangeISO } from '../utils/calendarHelpers'
+import { fmtDecimal, fmtHours, fmtTime, groupByStaff } from './hrReportsHelfer'
 
 const LS_SHOW_MANAGEMENT = 'hr_reports_show_management'
 
@@ -16,33 +17,6 @@ const MANAGEMENT_ROLES: ReadonlySet<StaffRole> = new Set<StaffRole>(['management
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit' })
-}
-
-function fmtHours(minutes: number | null) {
-  if (minutes == null) return '—'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return `${h}:${m.toString().padStart(2, '0')} h`
-}
-
-function fmtDecimal(hours: number) {
-  const sign = hours >= 0 ? '+' : ''
-  return `${sign}${hours.toFixed(1)} h`
-}
-
-function fmtTime(iso: string | null) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' })
-}
-
-function groupByStaff(sessions: Session[]) {
-  const map = new Map<string, Session[]>()
-  for (const s of sessions) {
-    const arr = map.get(s.staff_name) ?? []
-    arr.push(s)
-    map.set(s.staff_name, arr)
-  }
-  return map
 }
 
 export default function HrReportsScreen() {

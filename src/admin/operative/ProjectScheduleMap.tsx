@@ -14,7 +14,7 @@
 // Spec: docs/specs/einsatzplanung-auftragskarte.md §7
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { maplibregl } from './maplibre'
+import { maplibregl, SWISSTOPO_STYLE } from './maplibre'
 import { kartenFehlerBehandeln } from './kartenFehler'
 import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -25,12 +25,10 @@ import { shiftISO, toDateStr } from '../utils/calendarHelpers'
 import { useTheme } from '../../theme'
 import type { CalendarEntry, HoverState, StaffLite } from './scheduleShared'
 
-// Leichte Basiskarte von swisstopo, graue Variante: die Marker müssen sich vom
-// Untergrund abheben. Auf der bunten Landeskarte konkurrieren Kartenfarben und
-// Cluster-Farben, und die Zahlen werden unlesbar.
-const SWISSTOPO_STYLE =
-  'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.leichte-basiskarte-grey.vt/style.json'
-
+// Hintergrund (SWISSTOPO_STYLE in maplibre.ts): swisstopo Light Base Map, eine
+// zurückhaltende Karte, damit sich die Marker abheben. Auf der bunten
+// Landeskarte konkurrieren Kartenfarben und Cluster-Farben, und die Zahlen
+// werden unlesbar.
 // Quellenangabe ist Auflage der swisstopo-Nutzungsbedingungen, nicht Kür.
 const ATTRIBUTION = '© swisstopo'
 

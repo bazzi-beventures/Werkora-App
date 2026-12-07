@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import UebersichtTab from './tabs/UebersichtTab'
 import PipelineTab from './tabs/PipelineTab'
 import ProjekteTab from './tabs/ProjekteTab'
 import FinanzenTab from './tabs/FinanzenTab'
@@ -27,7 +26,7 @@ import './kpi-dashboard.css'
 // jeder andere Reiter liefe in ein 403.
 const MANAGER_LIGHT_TABS: ReadonlySet<string> = new Set(['pipeline', 'projekte'])
 
-type Tab = 'assistent' | 'uebersicht' | 'pipeline' | 'projekte' | 'kunden' | 'finanzen' | 'deckungsbeitrag' | 'arbeitszeit' | 'material' | 'lieferanten' | 'pricing' | 'wartung' | 'garantie' | 'leistungsart'
+type Tab = 'assistent' | 'pipeline' | 'projekte' | 'kunden' | 'finanzen' | 'deckungsbeitrag' | 'arbeitszeit' | 'material' | 'lieferanten' | 'pricing' | 'wartung' | 'garantie' | 'leistungsart'
 
 // Die Kennfarbe kommt als Token, nicht als Hex: ein Literal im Inline-Style
 // kennt kein Theme (dieselbe Regel wie bei den Karten-Farben in tokens.css).
@@ -35,7 +34,6 @@ const TABS: { id: Tab; label: string; color: string }[] = [
   // Nur mit Modul «kpi_assistent» und voller Kennzahlen-Rolle — siehe `visible`
   // (docs/specs/kennzahlen-assistent.md §5.1).
   { id: 'assistent',   label: 'Assistent',          color: 'var(--primary)' },
-  { id: 'uebersicht',  label: 'Übersicht',          color: 'var(--kpi-tab-uebersicht)' },
   { id: 'pipeline',    label: 'Projekt-Pipeline',   color: 'var(--kpi-tab-pipeline)' },
   { id: 'projekte',    label: 'Projekte & Reports', color: 'var(--kpi-tab-projekte)' },
   { id: 'kunden',      label: 'Kunden',             color: 'var(--kpi-tab-kunden)' },
@@ -67,7 +65,7 @@ export default function KpiScreen({ detailId, onNavigate }: Props = {}) {
   const [showGarantie, setShowGarantie] = useState(false)
   // Ebenso der Assistent: /pwa/me filtert das Beta-Häkchen je Konto.
   const [showAssistent, setShowAssistent] = useState(false)
-  // Bis /pwa/me da ist, steht kein Reiter: sonst lüde «Übersicht» schon los und
+  // Bis /pwa/me da ist, steht kein Reiter: sonst lüde ein Reiter schon los und
   // liefe für Manager light in ein 403, bevor die Rolle bekannt ist.
   const [fullAccess, setFullAccess] = useState<boolean | null>(null)
   useEffect(() => {
@@ -77,11 +75,11 @@ export default function KpiScreen({ detailId, onNavigate }: Props = {}) {
       setShowGarantie(hasModule(me, 'warranty'))
       setShowAssistent(assistent)
       setFullAccess(voll)
-      setActiveTab(assistent ? 'assistent' : voll ? 'uebersicht' : 'pipeline')
+      setActiveTab(assistent ? 'assistent' : 'pipeline')
     }).catch(() => {
       // Ohne /pwa/me: wie bisher die volle Sicht — das Backend sperrt ohnehin.
       setFullAccess(true)
-      setActiveTab('uebersicht')
+      setActiveTab('pipeline')
     })
   }, [])
   // Kommt die Push, während die Kennzahlen schon offen sind, wechselt nur der
@@ -105,8 +103,10 @@ export default function KpiScreen({ detailId, onNavigate }: Props = {}) {
       onNavigate?.('invoices', 'ueberfaellig')
       return
     }
+    // Den Reiter «Übersicht» gibt es nicht mehr (2026-12-07); ältere Wochen und
+    // Chat-Antworten verlinken ihn noch — dann bleibt man im Assistenten.
     const ziel = visible.find(t => t.id === reiter.id)
-    if (ziel) setActiveTab(ziel.id)
+    setActiveTab(ziel ? ziel.id : 'assistent')
   }
 
   function renderTab() {
@@ -119,7 +119,6 @@ export default function KpiScreen({ detailId, onNavigate }: Props = {}) {
           onOpenReiter={oeffneReiter}
         />
       )
-      case 'uebersicht':  return <UebersichtTab />
       case 'pipeline':    return <PipelineTab />
       case 'projekte':    return <ProjekteTab />
       case 'kunden':      return <KundenTab />

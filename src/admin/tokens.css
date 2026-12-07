@@ -60,7 +60,6 @@
      Grund wie die Karten-Farben oben: ein Hex im Inline-Style kennt kein Theme.
      Die Werte sind mitteltonig gewaehlt, damit sie auf hellem wie dunklem Grund
      tragen; wer einen Reiter dazunimmt, legt hier eine Farbe an. */
-  --kpi-tab-uebersicht:      #0D9488;
   --kpi-tab-pipeline:        #C026D3;
   --kpi-tab-projekte:        #B45309;
   --kpi-tab-kunden:          #0369A1;

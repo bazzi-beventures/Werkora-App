@@ -8,7 +8,6 @@ import KpiScreen from './KpiScreen'
 const getMe = vi.fn()
 vi.mock('../../api/auth', () => ({ getMe: () => getMe() }))
 vi.mock('../hooks/useTabStrip', () => ({ useTabStrip: () => ({ current: null }) }))
-vi.mock('./tabs/UebersichtTab', () => ({ default: () => <div>Übersicht-Inhalt</div> }))
 vi.mock('./tabs/PipelineTab', () => ({ default: () => <div>Pipeline-Inhalt</div> }))
 
 beforeEach(() => getMe.mockReset())
@@ -28,16 +27,16 @@ describe('KpiScreen — Reiter je Rolle', () => {
       'Material & Lager', 'Lieferanten-Marge', 'Pricing & Supplier', 'Wartungen', 'Leistungsart']) {
       expect(screen.queryByText(label)).toBeNull()
     }
-    expect(screen.queryByText('Übersicht-Inhalt')).toBeNull()
   })
 
-  it('zeigt der Geschäftsleitung alle Reiter, Start auf der Übersicht', async () => {
+  it('zeigt der Geschäftsleitung alle Reiter, ohne Assistent Start auf der Pipeline', async () => {
     getMe.mockResolvedValue(me('management'))
     await act(async () => { render(<KpiScreen />) })
     expect(screen.getByText('Projekt-Pipeline')).toBeTruthy()
     expect(screen.getByText('Projekte & Reports')).toBeTruthy()
     expect(screen.getByText('Finanzen')).toBeTruthy()
-    expect(screen.getByText('Übersicht-Inhalt')).toBeTruthy()
+    expect(screen.queryByText('Übersicht')).toBeNull()
+    expect(screen.getByText('Pipeline-Inhalt')).toBeTruthy()
   })
 })
 
@@ -61,11 +60,18 @@ describe('KpiScreen — Reiter «Assistent»', () => {
     expect(screen.getByText('Assistent-Inhalt neuste')).toBeTruthy()
   })
 
+  it('hat keinen Reiter «Übersicht» mehr (deckt die Wochenanalyse ab)', async () => {
+    getMe.mockResolvedValue(mit('management', ['kpis', 'kpi_assistent']))
+    await act(async () => { render(<KpiScreen />) })
+    expect(screen.queryByText('Übersicht')).toBeNull()
+    expect(screen.getByText('Finanzen')).toBeTruthy()
+  })
+
   it('fehlt ohne Modul', async () => {
     getMe.mockResolvedValue(mit('management', ['kpis']))
     await act(async () => { render(<KpiScreen />) })
     expect(screen.queryByText('Assistent')).toBeNull()
-    expect(screen.getByText('Übersicht-Inhalt')).toBeTruthy()
+    expect(screen.getByText('Pipeline-Inhalt')).toBeTruthy()
   })
 
   it('fehlt für Manager light, auch mit Modul', async () => {

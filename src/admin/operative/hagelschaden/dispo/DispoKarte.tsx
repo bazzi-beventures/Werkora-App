@@ -7,15 +7,13 @@
 // Karte zeigt Reihenfolge und Gegend, keine Strassenroute.
 
 import { useEffect, useRef, useState } from 'react'
-import { maplibregl } from '../../maplibre'
+import { maplibregl, SWISSTOPO_STYLE } from '../../maplibre'
 import { kartenFehlerBehandeln } from '../../kartenFehler'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { DispoPlan, DispoTour } from '../../../../api/admin/hagelschadenDispo'
 import { kartenDaten } from './dispoKartenDaten'
 
-const SWISSTOPO_STYLE =
-  'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.leichte-basiskarte-grey.vt/style.json'
 const ATTRIBUTION = '© swisstopo'
 const SCHWEIZ: [[number, number], [number, number]] = [[5.9, 45.8], [10.5, 47.8]]
 

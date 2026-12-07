@@ -2,38 +2,6 @@ import type React from 'react'
 
 /* ── TypeScript-Interfaces für Supabase KPI-Views ─────────── */
 
-export interface KpiDashboardRow {
-  tenant_id: string
-  mitarbeiter_aktiv: number
-  abwesende_heute: number
-  projekte_aktiv: number
-  projekte_abgeschlossen: number
-  stunden_aktueller_monat: number
-  stunden_vormonat: number
-  stunden_veraenderung_pct: number
-  // null = mindestens eine Position ohne Preis/Stundensatz, die Summe waere
-  // unvollstaendig (Migration 20260815). Die Tabellen rendern das als „—".
-  lohnkosten_aktueller_monat: number | null
-  materialkosten_aktueller_monat: number | null
-  kosten_aktueller_monat: number | null
-  /** Anzahl Lohnpositionen ohne hinterlegten Stundensatz. */
-  lohn_ohne_satz: number
-  /** Anzahl Materialpositionen ohne ermittelbaren VK. */
-  material_ohne_preis: number
-  umsatz_aktueller_monat: number
-  offene_rechnungen_anzahl: number
-  offene_rechnungen_betrag: number
-  offene_offerten_anzahl: number
-  lager_kritisch_anzahl: number
-  ueberstunden_gesamt_stunden: number
-  /** Anteil aktiver Artikel mit einer Zählung in den letzten 365 Tagen.
-   *  `null` ohne Lagerzeilen — eine 0 läse sich als «nichts gezählt», und das
-   *  wäre eine Aussage über ein Lager, das es nicht gibt.
-   *  Das Fenster ist nicht einstellbar: Es ist die Frage des Treuhänders
-   *  (docs/specs/rollierende-inventur.md §5). */
-  inventur_abdeckung_pct: number | null
-}
-
 export interface KpiProjektRow {
   tenant_id: string
   projekt_id: string

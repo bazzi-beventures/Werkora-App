@@ -20,4 +20,12 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 maplibregl.setWorkerUrl(workerUrl)
 
+// Hintergrund beider Admin-Karten: swisstopo «Light Base Map». Der frühere Stil
+// `ch.swisstopo.leichte-basiskarte-grey.vt` ist abgeschaltet und liefert 404
+// (swisstopo hat die alten «leichte-basiskarte»-Stile 2025 entfernt; aktuelle
+// Liste: docs.geo.admin.ch → Vector Tiles). Eine Stelle für beide Karten,
+// damit ein nächster Wechsel nicht wieder nur eine trifft.
+export const SWISSTOPO_STYLE =
+  'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
+
 export { maplibregl }

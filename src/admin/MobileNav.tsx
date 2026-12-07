@@ -188,7 +188,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                 )}
                 {has('buero_assistent') && (
                   <button className={`admin-mobile-drawer-item${screen === 'assistent' ? ' active' : ''}`} onClick={() => navigate('assistent')}>
-                    <IconChat /><span>Assistent <BetaBadge /></span>
+                    <IconChat /><span>KI-Assistent <BetaBadge /></span>
                   </button>
                 )}
                 {showTaskBoard && (

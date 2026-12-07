@@ -3,7 +3,9 @@ import { ApiError } from '../../api/client'
 import type { Nachricht } from '../../api/assistent'
 import type { AdminScreen } from '../useAdminNav'
 import { BEISPIELE, ersetzeNachricht } from './assistentLogik'
+import { PFLEGE_BEISPIELE } from './datenpflegeLogik'
 import { EntwurfKarte, FundstellenKarte, RueckfrageKarte } from './Karten'
+import { DatenleichenKarte, DublettenKarte } from './PflegeKarten'
 
 /**
  * Der Chat des Büro-Assistenten — Spec buero-assistent-chat.md §6.2. Oben die Spur
@@ -64,9 +66,10 @@ export default function ChatTab({ nachrichten, setNachrichten, mailAn, startText
             <p>
               Frag in eigenen Worten. Der Assistent sucht {mailAn ? 'in den Mails des Eingangs, ' : ''}bei Kunden,
               Projekten, Offerten und Rechnungen und schlägt eine Antwort vor, die du kopierst. Er sendet nichts.
+              Er findet auch doppelte Kunden und Projekte und Veraltetes — geändert wird erst nach deinem Klick.
             </p>
             <div className="as-aktionen">
-              {BEISPIELE.map(b => (
+              {[...BEISPIELE, ...PFLEGE_BEISPIELE].map(b => (
                 <button key={b} type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => setText(b)}>
                   {b}
                 </button>
@@ -76,6 +79,8 @@ export default function ChatTab({ nachrichten, setNachrichten, mailAn, startText
         )}
         {nachrichten.map(n => {
           if (n.art === 'fundstellen') return <FundstellenKarte key={n.id} nachricht={n} onNav={onNav} />
+          if (n.art === 'dubletten') return <DublettenKarte key={n.id} nachricht={n} onNav={onNav} />
+          if (n.art === 'datenleichen') return <DatenleichenKarte key={n.id} nachricht={n} onNav={onNav} />
           if (n.art === 'rueckfrage') {
             return <RueckfrageKarte key={n.id} nachricht={n} disabled={sendet} onWahl={o => void senden(o)} />
           }

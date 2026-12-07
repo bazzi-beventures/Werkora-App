@@ -81,6 +81,9 @@ const RULES: { test: RegExp; module: UsageModule }[] = [
   // Kundennotiz, gehören aber zum Modul. Auch `mail_eingang_config_set` (der
   // Betreiber setzt Postfach und Absenderschranke) zählt hierher.
   { test: /^mail_eingang_|^eingang_zustaendigkeiten_/, module: 'mail_eingang' },
+  // Datenpflege im Büro-Assistenten (docs/specs/assistent-datenpflege.md):
+  // zusammenführen, aufräumen und Rückgängig gehören zum Modul, nicht zum Kundenstamm.
+  { test: /^datenpflege_/,                       module: 'buero_assistent' },
   // Servicebegleitung (docs/specs/servicebegleitung.md): die Unterwegs-Meldung an
   // den Kunden und die Einstellung des Betreibers.
   { test: /^einsatz_meldung|^service_begleitung_|^terminanfrage_|^kundenlink_|^termindauer_/, module: 'service_begleitung' },
@@ -442,6 +445,12 @@ const ACTION_LABELS: Record<string, string> = {
   rueckmeldung_testmail: 'Kunden-Rückmeldung: Testmail',
   rueckmeldung_versand: 'Kunden-Rückmeldung: Versand gestartet',
   rueckmeldung_stopp: 'Kunden-Rückmeldung: Versand angehalten',
+
+  // ── Datenpflege im Büro-Assistenten ──
+  datenpflege_kunde_zusammenfuehren: 'Datenpflege: Kunden zusammengeführt',
+  datenpflege_projekt_zusammenfuehren: 'Datenpflege: Projekte zusammengeführt',
+  datenpflege_aufraeumen: 'Datenpflege: Datenleichen aufgeräumt',
+  datenpflege_rueckgaengig: 'Datenpflege: rückgängig gemacht',
 
   // ── Roher DSGVO-Audit-Trail aus db/ ──
   INSERT: 'Datensatz angelegt (Audit)',

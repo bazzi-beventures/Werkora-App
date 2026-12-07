@@ -21,6 +21,54 @@
         }
       }
     },
+    "/pwa/admin/aftersales/{task_id}": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/aftersales/{task_id}/cancel": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/aftersales/{task_id}/send": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/appointments": {
       "get": {
         "responses": {
@@ -352,6 +400,38 @@
         }
       }
     },
+    "/pwa/admin/corrections/{correction_id}/approve": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/corrections/{correction_id}/reject": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/customers": {
       "get": {
         "responses": {
@@ -371,6 +451,164 @@
         }
       }
     },
+    "/pwa/admin/datenpflege/aufraeumen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenpflegeErgebnis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/datenleichen": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenleichenListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/dubletten": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DublettenListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/journal": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/journal/{journal_id}/rueckgaengig": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RueckgaengigErgebnis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/nicht-dieselben": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/vorschau": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZusammenfuehrenVorschau"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenpflege/zusammenfuehren": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenpflegeErgebnis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/eingang/vorlagen/{art}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/eingang/{item_id}": {
       "patch": {
         "responses": {
@@ -380,6 +618,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AufgabeGeaendert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/eingang/{item_id}/dismiss": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
                 }
               }
             }
@@ -656,6 +910,22 @@
         }
       },
       "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/inventory/count-plans/{plan_id}": {
+      "delete": {
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -998,6 +1268,38 @@
     },
     "/pwa/admin/invoices/{invoice_id}/unmark-paid": {
       "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/lieferscheine/{entry_id}/discard": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/materials/{art_nr}/image": {
+      "delete": {
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1884,6 +2186,22 @@
         }
       }
     },
+    "/pwa/admin/reminders/{reminder_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/schedule/absences": {
       "get": {
         "responses": {
@@ -2138,6 +2456,38 @@
         }
       }
     },
+    "/pwa/admin/suppliers/{supplier_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/tasks/{task_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/tenant/termin-farben": {
       "put": {
         "responses": {
@@ -2155,6 +2505,86 @@
       }
     },
     "/pwa/admin/terminanfragen/{anfrage_id}/zurueckziehen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/users/{user_id}": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/auth/mfa/aktivieren": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/auth/mfa/passkey-complete": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/auth/mfa/passkeys/{passkey_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/chat/sign/{report_id}": {
       "post": {
         "responses": {
           "200": {
@@ -2246,6 +2676,38 @@
                   "items": {
                     "$ref": "#/components/schemas/MonteurRapport"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/push/subscribe": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/push/unsubscribe": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
                 }
               }
             }
@@ -2395,6 +2857,22 @@
         }
       }
     },
+    "/pwa/superadmin/tenants/{tenant_id}/bexio/invoices/enqueue": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/superadmin/tenants/{tenant_id}/bexio/queue/retry-all": {
       "post": {
         "responses": {
@@ -2404,6 +2882,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BexioAlleErneut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/tenants/{tenant_id}/bexio/queue/{job_id}/cancel-in-bexio": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/tenants/{tenant_id}/bexio/queue/{job_id}/link-contact": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/tenants/{tenant_id}/bexio/queue/{job_id}/retry": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
                 }
               }
             }
@@ -3244,7 +3770,9 @@
               "text",
               "fundstellen",
               "rueckfrage",
-              "entwurf"
+              "entwurf",
+              "dubletten",
+              "datenleichen"
             ]
           },
           "text": {
@@ -3253,7 +3781,7 @@
           "daten": {
             "additionalProperties": true,
             "type": "object",
-            "description": "fundstellen: treffer[{typ, id, titel, zeile, datum}]; rueckfrage: optionen[]; entwurf: an, an_herkunft, betreff, text, quellen[], hinweise[], erledigt."
+            "description": "fundstellen: treffer[{typ, id, titel, zeile, datum}]; rueckfrage: optionen[]; entwurf: an, an_herkunft, betreff, text, quellen[], hinweise[], erledigt; dubletten: art, suche, gruppen_total, gruppen[] (wie DublettenGruppe); datenleichen: bereich, total, gruppen[] (wie DatenleichenGruppe), aktion_label."
           },
           "created_at": {
             "type": "string"
@@ -4646,6 +5174,226 @@
         ],
         "description": "Antwort eines Chat-Schritts. Die übrigen Felder (Zusammenfassung,\nProjekt-Auswahl, Material-Rückfrage) kommen je nach Schritt dazu."
       },
+      "DatenleicheFall": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string",
+            "enum": [
+              "projekt",
+              "offerte",
+              "entwurf",
+              "kunde"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "grund": {
+            "type": "string"
+          },
+          "aktionen": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "vorschlag": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "typ",
+          "id",
+          "titel",
+          "grund",
+          "aktionen",
+          "vorschlag"
+        ]
+      },
+      "DatenleichenGruppe": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "anzahl": {
+            "type": "integer"
+          },
+          "faelle": {
+            "items": {
+              "$ref": "#/components/schemas/DatenleicheFall"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "titel",
+          "anzahl",
+          "faelle"
+        ]
+      },
+      "DatenleichenListe": {
+        "properties": {
+          "gruppen": {
+            "items": {
+              "$ref": "#/components/schemas/DatenleichenGruppe"
+            },
+            "type": "array"
+          },
+          "aktion_label": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gruppen",
+          "aktion_label"
+        ]
+      },
+      "DatenpflegeEintrag": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "zeile": {
+            "type": "string"
+          },
+          "angelegt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bexio": {
+            "type": "boolean"
+          },
+          "zaehler": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "description": "Kunde: projekte, offerten, rechnungen, notizen, mails; Projekt: dateien, kommentare, termine, rapporte, rechnungen"
+          },
+          "letzte_bewegung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titel",
+          "zeile",
+          "angelegt",
+          "bexio",
+          "zaehler",
+          "letzte_bewegung"
+        ]
+      },
+      "DatenpflegeErgebnis": {
+        "properties": {
+          "journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aenderungen": {
+            "type": "integer"
+          },
+          "verweise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ausgelassen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geblieben": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "journal_id",
+          "aenderungen",
+          "text"
+        ]
+      },
+      "DatenpflegeKurz": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titel"
+        ]
+      },
       "Dauer": {
         "properties": {
           "von": {
@@ -4701,6 +5449,61 @@
         "type": "object",
         "required": [
           "distances"
+        ]
+      },
+      "DublettenGruppe": {
+        "properties": {
+          "art": {
+            "type": "string",
+            "enum": [
+              "kunde",
+              "projekt"
+            ]
+          },
+          "schluessel": {
+            "type": "string"
+          },
+          "signale": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unsicher": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "eintraege": {
+            "items": {
+              "$ref": "#/components/schemas/DatenpflegeEintrag"
+            },
+            "type": "array",
+            "description": "Der erste ist der Vorschlag «bleibt»."
+          }
+        },
+        "type": "object",
+        "required": [
+          "art",
+          "schluessel",
+          "signale",
+          "unsicher",
+          "eintraege"
+        ]
+      },
+      "DublettenListe": {
+        "properties": {
+          "gruppen": {
+            "items": {
+              "$ref": "#/components/schemas/DublettenGruppe"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gruppen"
         ]
       },
       "Einsatz": {
@@ -5053,6 +5856,40 @@
           "travel_cost_table"
         ],
         "description": "Wirksame Fahrspesen-Staffelung: ``[[km_schwelle, chf], …]``, `null` als letzte\nSchwelle heisst «und darüber»."
+      },
+      "FeldErgaenzt": {
+        "properties": {
+          "feld": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feld",
+          "label"
+        ]
+      },
+      "FeldUnterschied": {
+        "properties": {
+          "feld": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "bleibt": {},
+          "geht": {}
+        },
+        "type": "object",
+        "required": [
+          "feld",
+          "label",
+          "bleibt",
+          "geht"
+        ]
       },
       "FerienGekuerzt": {
         "properties": {
@@ -6022,6 +6859,72 @@
           "jahr",
           "personen",
           "uebertrag_summe"
+        ]
+      },
+      "JournalEintrag": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "kunden_zusammenfuehren",
+              "projekte_zusammenfuehren",
+              "aufraeumen",
+              "rueckgaengig"
+            ]
+          },
+          "konto_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "zurueckgenommen_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "rueckgaengig_moeglich": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "art",
+          "konto_name",
+          "created_at",
+          "zurueckgenommen_am",
+          "text",
+          "rueckgaengig_moeglich"
+        ]
+      },
+      "JournalListe": {
+        "properties": {
+          "eintraege": {
+            "items": {
+              "$ref": "#/components/schemas/JournalEintrag"
+            },
+            "type": "array"
+          },
+          "frist_tage": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eintraege",
+          "frist_tage"
         ]
       },
       "Kleinmaterial": {
@@ -9470,6 +10373,29 @@
           "reservationen"
         ]
       },
+      "RueckgaengigErgebnis": {
+        "properties": {
+          "journal_id": {
+            "type": "string"
+          },
+          "zurueck": {
+            "type": "integer"
+          },
+          "geblieben": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "journal_id",
+          "zurueck",
+          "geblieben",
+          "text"
+        ]
+      },
       "RuhenderEintrag": {
         "properties": {
           "aufgabe": {
@@ -11484,6 +12410,58 @@
           "stempel",
           "vorschlag",
           "sitzungen"
+        ]
+      },
+      "ZusammenfuehrenVorschau": {
+        "properties": {
+          "art": {
+            "type": "string",
+            "enum": [
+              "kunde",
+              "projekt"
+            ]
+          },
+          "bleibt": {
+            "$ref": "#/components/schemas/DatenpflegeKurz"
+          },
+          "geht": {
+            "$ref": "#/components/schemas/DatenpflegeKurz"
+          },
+          "unterschiede": {
+            "items": {
+              "$ref": "#/components/schemas/FeldUnterschied"
+            },
+            "type": "array"
+          },
+          "ergaenzt": {
+            "items": {
+              "$ref": "#/components/schemas/FeldErgaenzt"
+            },
+            "type": "array",
+            "description": "Felder, die automatisch ergänzt oder zusammengelegt werden."
+          },
+          "zieht_um": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "art",
+          "bleibt",
+          "geht",
+          "unterschiede",
+          "ergaenzt",
+          "zieht_um",
+          "hinweise"
         ]
       },
       "ZusatzEmail": {

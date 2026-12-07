@@ -60,7 +60,6 @@ const BESTAND = {
   'admin/operative/hagelschaden/HagelschadenScreen.tsx': 700, // 655
   'admin/operative/CustomerForm.tsx': 700, // 648
   'screens/ArbeitsZeitScreen.tsx': 700, // 644
-  'admin/personal/HrReportsScreen.tsx': 650, // 622
 }
 
 /** Zeilen wie `wc -l`: ein abschliessender Zeilenumbruch eröffnet keine Zeile. */

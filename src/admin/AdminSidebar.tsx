@@ -100,7 +100,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
           <NavItem label="Eingang" target="eingang" current={screen} onNav={onNav} icon={<IconMail />} badge={badges?.mailEingang} beta />
         )}
         {has('buero_assistent') && (
-          <NavItem label="Assistent" target="assistent" current={screen} onNav={onNav} icon={<IconChat />} beta />
+          <NavItem label="KI-Assistent" target="assistent" current={screen} onNav={onNav} icon={<IconChat />} beta />
         )}
         {showTaskBoard && (
           <NavItem label="Aufgaben" target="tasks" current={screen} onNav={onNav} icon={<IconTasks />} badge={badges?.tasks} />

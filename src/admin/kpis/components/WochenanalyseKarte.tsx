@@ -7,7 +7,12 @@ import './wochenanalyse.css'
 // Bewegungen seit der Vorwoche als Kacheln (gerechnet, nicht vom Modell), dann
 // das Gesamtbild Satz für Satz, dann die Punkte mit Handlungsbedarf als Karten.
 
+// Reiter, die es nicht mehr gibt («Übersicht», 2026-12-07): der Knopf führte
+// ins Leere. Gespeicherte Wochen und Chat-Verläufe verlinken sie noch.
+const OHNE_REITER: ReadonlySet<string> = new Set(['uebersicht'])
+
 export function ReiterKnopf({ reiter, onOpen }: { reiter: KpiReiter; onOpen: (r: KpiReiter) => void }) {
+  if (OHNE_REITER.has(reiter.id)) return null
   return (
     <button type="button" className="kpi-assistent-reiter" onClick={() => onOpen(reiter)}>
       {reiter.label} →
