@@ -4,21 +4,23 @@
 // langsam: kaum Schwerkraft, dafür ein seitliches Pendeln, das beim Zeichnen
 // aus der Spin-Phase entsteht — die Physik bleibt so die gemeinsame.
 //
-// Farben nach Lucas Weihnachtsvorgabe nur Gold, Rot und Weiss, kein Grün. Die
-// weissen Flocken tragen einen goldenen Rand, sonst verschwinden sie im
-// hellen Theme auf weissem Grund.
+// Farbe: die des Mandantenlogos (logoDeko.ts), dazu Weiss. Die weissen Flocken
+// tragen einen Rand in der Logofarbe, sonst verschwinden sie im hellen Theme
+// auf weissem Grund. Ohne Logofarbe das Werkora-Blau.
 
 import { Particle, rand, runScene, type RunHandle } from './particles'
 
-const FARBEN = ['#FFFFFF', '#FFFFFF', '#F4D27A', '#D4A017', '#C8102E']
+const WEISS = '#FFFFFF'
+const ERSATZ = '#3081AB'
 
 interface Flocke extends Particle {
   r: number
+  weiss: boolean
   farbe: string
   pendel: number
 }
 
-function flocke(w: number, spawnAt: number): Flocke {
+function flocke(w: number, spawnAt: number, farbe: string): Flocke {
   return {
     x: rand(-20, w + 20),
     y: rand(-60, -10),
@@ -31,15 +33,16 @@ function flocke(w: number, spawnAt: number): Flocke {
     spawnAt,
     age: 0,
     r: rand(4, 11),
-    farbe: FARBEN[Math.floor(Math.random() * FARBEN.length)],
+    weiss: Math.random() < 0.5,
+    farbe,
     pendel: rand(10, 28),
   }
 }
 
 /** Ein Schneefall: `anzahl` Flocken, über `dauer` Sekunden verteilt. */
-export function schneefall(w: number, anzahl = 140, dauer = 3): Flocke[] {
+export function schneefall(w: number, farbe: string | null = null, anzahl = 140, dauer = 3): Flocke[] {
   const out: Flocke[] = []
-  for (let i = 0; i < anzahl; i++) out.push(flocke(w, rand(0, dauer)))
+  for (let i = 0; i < anzahl; i++) out.push(flocke(w, rand(0, dauer), farbe ?? ERSATZ))
   return out
 }
 
@@ -68,12 +71,14 @@ function zeichneFlocke(ctx: CanvasRenderingContext2D, p: Particle) {
     }
     ctx.stroke()
   }
-  if (f.farbe === '#FFFFFF') {
-    ctx.strokeStyle = 'rgba(180, 130, 20, 0.55)'
+  if (f.weiss) {
+    ctx.strokeStyle = f.farbe
+    ctx.globalAlpha = 0.55
     ctx.lineWidth = 3
     arme()
+    ctx.globalAlpha = 1
   }
-  ctx.strokeStyle = f.farbe
+  ctx.strokeStyle = f.weiss ? WEISS : f.farbe
   ctx.lineWidth = 1.6
   arme()
   ctx.restore()
@@ -82,11 +87,11 @@ function zeichneFlocke(ctx: CanvasRenderingContext2D, p: Particle) {
 const OPTIONEN = { gravity: 14, drag: 0.995, maxParticles: 450 }
 
 /** Startet den Schneefall auf dem Canvas. */
-export function lassSchneien(canvas: HTMLCanvasElement): RunHandle {
-  return runScene(canvas, schneefall(canvas.clientWidth || 1200), zeichneFlocke, OPTIONEN)
+export function lassSchneien(canvas: HTMLCanvasElement, farbe: string | null = null): RunHandle {
+  return runScene(canvas, schneefall(canvas.clientWidth || 1200, farbe), zeichneFlocke, OPTIONEN)
 }
 
 /** Noch ein Klick: neue Flocken kommen zum laufenden Schnee dazu. */
-export function mehrSchnee(handle: RunHandle, canvas: HTMLCanvasElement): void {
-  handle.add(schneefall(canvas.clientWidth || 1200, 90, 1.5))
+export function mehrSchnee(handle: RunHandle, canvas: HTMLCanvasElement, farbe: string | null = null): void {
+  handle.add(schneefall(canvas.clientWidth || 1200, farbe, 90, 1.5))
 }

@@ -1,7 +1,7 @@
 /* Weihnachts-Eier am Mandantenlogo (Feature `eastereggs`, Spec
-   docs/specs/eastereggs.md §8). Nur Rot und Gold, kein Grün. Die Höhe des
-   Logos kommt aus admin.css (36px) bzw. mobile.css (26px); Mütze und Kerzen
-   richten sich über --xmas-h danach. */
+   docs/specs/eastereggs.md §8). Mütze und Kerzen sind ins Logo gerendert
+   (logoDeko.ts); --xmas-h ist die Logohöhe aus admin.css (36px) bzw.
+   mobile.css (26px), nach der sich das höhere Bild richtet. */
 
 .xmas-logo {
   --xmas-h: 36px;
@@ -33,42 +33,8 @@ button.xmas-logo-knopf:hover {
 }
 
 button.xmas-logo-knopf:focus-visible {
-  outline: 2px solid #D4A017;
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
-}
-
-.xmas-muetze {
-  position: absolute;
-  top: calc(var(--xmas-h) * -0.3);
-  left: calc(var(--xmas-h) * -0.34);
-  width: calc(var(--xmas-h) * 0.9);
-  height: auto;
-  transform: rotate(-20deg);
-  pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-}
-
-.xmas-kerzen {
-  height: calc(var(--xmas-h) * 0.85);
-  width: auto;
-  flex-shrink: 0;
-}
-
-.xmas-flamme {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: xmas-flackern 1.6s ease-in-out infinite alternate;
-}
-
-.xmas-flamme:nth-of-type(2n) {
-  animation-duration: 1.2s;
-}
-
-@keyframes xmas-flackern {
-  0%   { transform: scale(1, 1) skewX(0deg); }
-  40%  { transform: scale(0.92, 1.08) skewX(3deg); }
-  70%  { transform: scale(1.05, 0.95) skewX(-2deg); }
-  100% { transform: scale(0.97, 1.04) skewX(1deg); }
 }
 
 /* Sprechblase unter dem Logo, Spitze nach oben rechts. Liegt über dem
@@ -81,7 +47,7 @@ button.xmas-logo-knopf:focus-visible {
   z-index: 200;
   white-space: nowrap;
   padding: 9px 14px;
-  border: 1.5px solid #D4A017;
+  border: 1.5px solid var(--primary);
   border-radius: 14px;
   background: var(--surface-2);
   color: var(--text-strong);
@@ -102,8 +68,8 @@ button.xmas-logo-knopf:focus-visible {
   width: 12px;
   height: 12px;
   background: inherit;
-  border-top: 1.5px solid #D4A017;
-  border-left: 1.5px solid #D4A017;
+  border-top: 1.5px solid var(--primary);
+  border-left: 1.5px solid var(--primary);
   transform: rotate(45deg);
 }
 
@@ -142,19 +108,13 @@ button.xmas-logo-knopf:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas-flamme,
   .xmas-blase {
     animation: none;
   }
 }
 
-/* SVG-Farben von Mütze und Kerzen — Bildfarben, wechseln nicht mit dem Theme. */
-.xmas-rot { fill: #C8102E; }
-.xmas-rot-hell { fill: #E8475F; }
-.xmas-falte { fill: none; stroke: #8E0B20; }
-.xmas-gold { fill: #D4A017; }
-.xmas-gold-hell { fill: #F4D27A; }
-.xmas-glanz { fill: #FFF4CF; }
-.xmas-glut { fill: #F4B400; }
-.xmas-glut-kern { fill: #FFE08A; }
-.xmas-docht { stroke: #3A2A1A; }
+/* Mit Kerzen ist das gerenderte Bild breiter als das Logo — die Breiten-
+   Deckelung aus mobile.css würde es sonst stauchen. */
+.xmas-logo .admin-content-logo {
+  max-width: none;
+}

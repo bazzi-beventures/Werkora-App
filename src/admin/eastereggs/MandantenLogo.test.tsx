@@ -40,22 +40,23 @@ describe('MandantenLogo', () => {
     expect(container.querySelector('.xmas-logo')).toBeNull()
   })
 
-  it('setzt im Advent Mütze, Kerzen, Sprechblase und Schnee-Knopf', () => {
-    const { container } = zeige(nutzer())
-    expect(container.querySelector('.xmas-muetze')).not.toBeNull()
-    expect(screen.getByRole('img', { name: '2. Advent' })).toBeTruthy()
-    expect(screen.getAllByTestId('kerze-brennt')).toHaveLength(2)
+  it('zeigt im Advent Sprechblase und Schnee-Knopf', () => {
+    zeige(nutzer())
     expect(screen.getByText(/klick mal aufs Logo/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Schnee fallen lassen' })).toBeTruthy()
   })
 
   it('lässt jeden Effekt einzeln abschalten', () => {
     const { container } = zeige(nutzer({
-      enabled: true, weihnachtsmuetze: false, adventskerzen: true,
+      enabled: true, weihnachtsmuetze: false, adventskerzen: false,
       sprechblase: false, schneeflocken: false,
     }))
-    expect(container.querySelector('.xmas-muetze')).toBeNull()
-    expect(screen.getAllByTestId('kerze-brennt')).toHaveLength(2)
+    expect(container.querySelector('.xmas-logo')).toBeNull()
+    expect(screen.getByAltText('Gehlhaar')).toBeTruthy()
+  })
+
+  it('zeigt ohne Schnee auch keine Sprechblase', () => {
+    zeige(nutzer({ enabled: true, schneeflocken: false }))
     expect(screen.queryByText(/klick mal aufs Logo/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Schnee fallen lassen' })).toBeNull()
   })
