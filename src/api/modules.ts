@@ -38,6 +38,7 @@ export type ModuleName =
   | 'beleg_assistent'
   | 'buero_assistent'
   | 'service_begleitung'
+  | 'datenuebergabe'
 
 export function hasModule(user: UserInfo | null, name: ModuleName): boolean {
   if (!user) return false

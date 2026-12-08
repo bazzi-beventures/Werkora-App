@@ -8,6 +8,8 @@ import { daysSince, fmtDate, istPlausiblesDatum, todayISO } from '../utils/forma
 import { useToast } from '../components/useToast'
 import { ToastHost } from '../components/ToastHost'
 import { DateTimeInput } from '../components/DateTimeInput'
+import { LEER_FUER_PROJEKTLEITER, nachProjektleiter, type ProjektleiterAuswahl } from './projektleiterAuswahl'
+import { PanelProjektleiterFilter } from './PanelProjektleiterFilter'
 
 export interface OverdueProjectsModalProps {
   onClose: () => void
@@ -20,6 +22,9 @@ export interface OverdueProjectsModalProps {
   /** Projekt öffnen — für Projekte mit mehreren Terminen, die hier nicht
    *  verschoben werden (Spec §3.4). */
   onOpenProject?: (projectId: string) => void
+  /** Projektleiter-Filter des Dashboards (nur Manager/Manager light). Wirkt nur
+   *  auf die Liste — `onCount` meldet weiter die Zahl des ganzen Betriebs. */
+  projektleiter?: ProjektleiterAuswahl
 }
 
 interface RowDraft {
@@ -51,7 +56,7 @@ const LABEL_STYLE = { display: 'flex', flexDirection: 'column', gap: 4, fontSize
 /** Ab wie vielen ausgewählten Projekten das Sammel-Schliessen rückfragt. */
 const BULK_CLOSE_CONFIRM_FROM = 50
 
-export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProject }: OverdueProjectsModalProps) {
+export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProject, projektleiter }: OverdueProjectsModalProps) {
   const [projects, setProjects] = useState<OverdueProject[] | null>(null)
   const [drafts, setDrafts] = useState<Record<string, RowDraft>>({})
   const [busy, setBusy] = useState<{ id: string; type: 'save' | 'close' } | null>(null)
@@ -92,10 +97,15 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
     })
   }
 
+  // Was der Projektleiter-Filter zeigt. «Alle» und «Ausgewählte schliessen» wirken
+  // nur darauf: ein ausgeblendetes Projekt wird nie mitgeschlossen.
+  const sichtbar = projects && nachProjektleiter(projects, projektleiter?.value)
+  const gewaehlt = (sichtbar ?? []).filter(p => selected.has(p.id))
+
   function toggleAll() {
-    setSelected(prev => (
-      projects && prev.size < projects.length ? new Set(projects.map(p => p.id)) : new Set()
-    ))
+    setSelected(
+      sichtbar && gewaehlt.length < sichtbar.length ? new Set(sichtbar.map(p => p.id)) : new Set()
+    )
   }
 
   async function handleSave(p: OverdueProject) {
@@ -161,8 +171,8 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
   // bestehenden Endpoint — kein Auto-Schliessen durch das System: die Auswahl bleibt
   // eine bewusste Handlung des Admins (Spec §4.6/§6.2).
   async function handleCloseSelected() {
-    if (!projects || selected.size === 0) return
-    const ids = projects.filter(p => selected.has(p.id)).map(p => p.id)
+    if (gewaehlt.length === 0) return
+    const ids = gewaehlt.map(p => p.id)
     if (ids.length >= BULK_CLOSE_CONFIRM_FROM
       && !window.confirm(`${ids.length} Projekte als abgeschlossen markieren?`)) return
 
@@ -279,8 +289,8 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
     )
   }
 
-  const ueberfaellig = (projects ?? []).filter(p => p.gruppe !== 'abschlussreif')
-  const abschlussreif = (projects ?? []).filter(p => p.gruppe === 'abschlussreif')
+  const ueberfaellig = (sichtbar ?? []).filter(p => p.gruppe !== 'abschlussreif')
+  const abschlussreif = (sichtbar ?? []).filter(p => p.gruppe === 'abschlussreif')
 
   return (
     <div className="admin-modal-overlay" {...backdropCloseProps(onClose)}>
@@ -297,8 +307,10 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
               Die überfälligen Projekte konnten nicht geladen werden. Bitte später erneut öffnen.
             </div>
           )}
+          {projektleiter && <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}><PanelProjektleiterFilter auswahl={projektleiter} /></div>}
           {projects !== null && projects.length === 0 && <div className="admin-empty">Keine überfälligen Projekte</div>}
-          {projects !== null && projects.length > 0 && (
+          {projects !== null && projects.length > 0 && sichtbar?.length === 0 && <div className="admin-empty">{LEER_FUER_PROJEKTLEITER}</div>}
+          {sichtbar && sichtbar.length > 0 && (
             <div
               style={{
                 display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
@@ -308,20 +320,20 @@ export function OverdueProjectsModal({ onClose, onChanged, onCount, onOpenProjec
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                 <input
                   type="checkbox"
-                  checked={selected.size === projects.length}
-                  ref={el => { if (el) el.indeterminate = selected.size > 0 && selected.size < projects.length }}
+                  checked={gewaehlt.length === sichtbar.length}
+                  ref={el => { if (el) el.indeterminate = gewaehlt.length > 0 && gewaehlt.length < sichtbar.length }}
                   onChange={toggleAll}
                   disabled={bulkClosing}
                 />
-                <span>Alle ({projects.length})</span>
+                <span>Alle ({sichtbar.length})</span>
               </label>
               <button
                 className="admin-btn admin-btn-secondary"
                 style={{ marginLeft: 'auto' }}
-                disabled={selected.size === 0 || bulkClosing || busy !== null}
+                disabled={gewaehlt.length === 0 || bulkClosing || busy !== null}
                 onClick={handleCloseSelected}
               >
-                {bulkClosing ? 'Schliesse…' : `Ausgewählte schliessen${selected.size > 0 ? ` (${selected.size})` : ''}`}
+                {bulkClosing ? 'Schliesse…' : `Ausgewählte schliessen${gewaehlt.length > 0 ? ` (${gewaehlt.length})` : ''}`}
               </button>
             </div>
           )}

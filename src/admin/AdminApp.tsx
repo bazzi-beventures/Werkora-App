@@ -67,6 +67,7 @@ const DeliveryNotesScreen = lazy(() => import('./operative/DeliveryNotesScreen')
 const MailEingangScreen = lazy(() => import('./eingang/MailEingangScreen'))
 const FerienplanungScreen = lazy(() => import('./ferienplanung/FerienplanungScreen'))
 const MicrosoftScreen = lazy(() => import('./configuration/MicrosoftScreen'))
+const DatenuebergabeScreen = lazy(() => import('./datenuebergabe/DatenuebergabeScreen'))
 const KreditorenScreen = lazy(() => import('./einkauf/KreditorenScreen'))
 const BuchhaltungScreen = lazy(() => import('./buchhaltung/BuchhaltungScreen'))
 const AssistentScreen = lazy(() => import('./assistent/AssistentScreen'))
@@ -297,6 +298,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
           onNav={guardedNav}
           onBadgeChange={loadDashboard}
           showReminders={hasModule(user, 'reminders')}
+          projektleiterFilter={mayViewKpis}
           onOverdueCount={n => setDashboard(d => (d && d.projects_overdue !== n ? { ...d, projects_overdue: n } : d))}
         />
       )
@@ -481,6 +483,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
                                                   filialen={isManagement && isFeatureEnabled(user, 'filialen')}
                                                   stundensaetze={isManagement} />
       case 'microsoft':    return <MicrosoftScreen />
+      case 'datenuebergabe': return guard('datenuebergabe', <DatenuebergabeScreen />)
       case 'profile':      return (
         <AdminProfileScreen user={user} tenantName={tenantName} theme={theme}
                             onToggleTheme={toggleTheme} onLoggedOut={onLoggedOut} />

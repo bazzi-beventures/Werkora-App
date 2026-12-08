@@ -21,7 +21,7 @@ import { useIsMobile } from '../admin/useIsMobile'
 import {
   IconBuilding, IconPulse, IconAlert, IconLifebuoy, IconBulb, IconBell, IconMail, IconAftersales,
   IconSettings, IconCash, IconChart, IconBox, IconPercent,
-  IconReceipt, IconUpload, IconAddressBook, IconUsers,
+  IconReceipt, IconUpload, IconAddressBook, IconUsers, IconFolder,
 } from '../admin/AdminIcons'
 import { loadTheme, applyTheme, toggleTheme as flipTheme, type Theme } from '../theme'
 import type { TenantScope } from './useTenantScope'
@@ -51,6 +51,8 @@ const SCREEN_ICON: Record<AdminSiteScreen, () => React.ReactElement> = {
   fehler: IconAlert,
   support: IconLifebuoy,
   'feature-anfragen': IconBulb,
+  // Ordner: Dateien, die ein Betrieb hereinreicht (docs/specs/datenuebergabe.md).
+  datenuebergaben: IconFolder,
   'push-test': IconBell,
   newsletter: IconMail,
   // Dasselbe Symbol wie «Aftersales» in der Mandanten-App: beides ist ein
@@ -90,7 +92,7 @@ const UMGEBUNG = IST_STAGING ? 'Staging' : 'Produktion'
  * das Fehlerprotokoll (übernimmt ihn als Vorauswahl seines Filters).
  */
 const WAEHLER_OHNE_WIRKUNG: readonly AdminSiteScreen[] = [
-  'service-status', 'support', 'push-test', 'newsletter', 'rueckmeldung',
+  'service-status', 'support', 'push-test', 'newsletter', 'rueckmeldung', 'datenuebergaben',
 ]
 
 interface Props {

@@ -8,7 +8,7 @@ import {
   IconDashboard, IconFolder, IconClock, IconCash,
   IconUsers, IconAddressBook, IconReceipt, IconCalendar,
   IconDocument, IconBox, IconTag, IconChart, IconKey, IconLogout, IconSettings,
-  IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat,
+  IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -342,6 +342,11 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                 {isManagement && has('document_backup') && (
                   <button className={`admin-mobile-drawer-item${screen === 'document-backup' ? ' active' : ''}`} onClick={() => navigate('document-backup')}>
                     <IconDocument /><span>Datensicherung</span>
+                  </button>
+                )}
+                {personal && has('datenuebergabe') && (
+                  <button className={`admin-mobile-drawer-item${screen === 'datenuebergabe' ? ' active' : ''}`} onClick={() => navigate('datenuebergabe')}>
+                    <IconUpload /><span>Daten an Werkora</span>
                   </button>
                 )}
                 {/* Wochenplan und Jahresabschluss — sassen bis zum Rückbau (P4)

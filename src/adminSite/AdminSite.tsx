@@ -32,6 +32,7 @@ import ServiceStatusScreen from './screens/ServiceStatusScreen'
 import PushTestScreen from './screens/PushTestScreen'
 import ErrorLogsScreen from './screens/ErrorLogsScreen'
 import SupportTicketsScreen from './screens/SupportTicketsScreen'
+import DatenuebergabenScreen from './screens/DatenuebergabenScreen'
 import ConfigurationScreen from './screens/ConfigurationScreen'
 import AccountsScreen from './screens/AccountsScreen'
 import LlmCostsScreen from './screens/LlmCostsScreen'
@@ -44,6 +45,7 @@ import RueckmeldungScreen from './screens/RueckmeldungScreen'
 import FeatureRequestsScreen from './screens/FeatureRequestsScreen'
 import { fetchNewRequestCount } from '../api/featureRequests'
 import { fetchOpenSupportCount } from '../api/support'
+import { neueDatenuebergabenZahl } from '../api/datenuebergabe'
 
 // Die drei Rechnungs-Screens werden NICHT nach adminSite/ verschoben (§8.3):
 // sie bleiben Mandanten-Screens und werden von beiden Einstiegen importiert.
@@ -109,6 +111,8 @@ export default function AdminSite() {
   // Daneben die offenen Support-Meldungen (Status «offen», noch nicht angefasst).
   const [neueAnfragen, setNeueAnfragen] = useState(0)
   const [offeneTickets, setOffeneTickets] = useState(0)
+  // Offene Übergaben mit ungesichteten Dateien (docs/specs/datenuebergabe.md §7).
+  const [neueUebergaben, setNeueUebergaben] = useState(0)
 
   // Beim Start: gibt es schon eine gültige Sitzung? Im Browser ist das
   // 30-Tage-Cookie der Normalfall (E6), ein Login also die Ausnahme.
@@ -157,6 +161,9 @@ export default function AdminSite() {
       .catch(() => { /* Abzeichen ist Beiwerk — ohne Zahl bleibt die Leiste, wie sie ist */ })
     fetchOpenSupportCount()
       .then((r) => { if (!abgebrochen) setOffeneTickets(r.count) })
+      .catch(() => { /* dito */ })
+    neueDatenuebergabenZahl()
+      .then((n) => { if (!abgebrochen) setNeueUebergaben(n) })
       .catch(() => { /* dito */ })
     return () => { abgebrochen = true }
   }, [user, freigeschaltet, screen])
@@ -249,6 +256,11 @@ export default function AdminSite() {
       // bestehenden «Alle Mandanten»-Filters — nicht als Skopierung (§4.1).
       case 'fehler':         return <ErrorLogsScreen initialTenantId={scope.tenantId ?? undefined} />
       case 'support':        return <SupportTicketsScreen initialTicketId={detail ?? undefined} />
+      case 'datenuebergaben':
+        return (
+          <DatenuebergabenScreen tenants={scope.tenants} initialId={detail ?? undefined}
+            onOpen={(id) => navigate('datenuebergaben', id)} />
+        )
       case 'feature-anfragen':
         return (
           <FeatureRequestsScreen
@@ -280,7 +292,7 @@ export default function AdminSite() {
         onChangePassword={() => setPasswortDialog(true)}
         onSecurity={() => setSicherheitDialog(true)}
         zeigeRechnungen={hatRechnungsbereich(user)}
-        badges={{ 'feature-anfragen': neueAnfragen, support: offeneTickets }}
+        badges={{ 'feature-anfragen': neueAnfragen, support: offeneTickets, datenuebergaben: neueUebergaben }}
       >
         {/* Die Grenze liegt INNERHALB der Shell: stürzt ein Screen ab, bleiben
             Navigation und Mandanten-Wähler stehen, statt dass die ganze Seite

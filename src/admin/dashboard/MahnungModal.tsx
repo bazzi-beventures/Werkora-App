@@ -11,14 +11,18 @@ import { daysSince, fmtCHF, fmtDate } from '../utils/format'
 import { useToast } from '../components/useToast'
 import { ToastHost } from '../components/ToastHost'
 import { projektKarteProps } from './projektKarte'
+import { LEER_FUER_PROJEKTLEITER, nachProjektleiter, type ProjektleiterAuswahl } from './projektleiterAuswahl'
+import { PanelProjektleiterFilter } from './PanelProjektleiterFilter'
 
 export interface MahnungModalProps {
   onClose: () => void
   onSent: () => void
   onOpenProject?: (projectId: string) => void
+  /** Projektleiter-Filter des Dashboards (nur Manager/Manager light). */
+  projektleiter?: ProjektleiterAuswahl
 }
 
-export function MahnungModal({ onClose, onSent, onOpenProject }: MahnungModalProps) {
+export function MahnungModal({ onClose, onSent, onOpenProject, projektleiter }: MahnungModalProps) {
   const [invoices, setInvoices] = useState<PendingActionInvoice[] | null>(null)
   const [sending, setSending] = useState<{ id: number; type: 'erinnerung' | 'mahnung' } | null>(null)
   // Brief geöffnet, Versand noch nicht vermerkt (WW-35). Bewusst zwei Schritte:
@@ -86,6 +90,8 @@ export function MahnungModal({ onClose, onSent, onOpenProject }: MahnungModalPro
     }
   }
 
+  const sichtbar = invoices && nachProjektleiter(invoices, projektleiter?.value)
+
   const isSending = (id: number, type: 'erinnerung' | 'mahnung') =>
     sending?.id === id && sending?.type === type
 
@@ -98,11 +104,13 @@ export function MahnungModal({ onClose, onSent, onOpenProject }: MahnungModalPro
         </div>
         <div className="admin-modal-body">
           <ToastHost toast={toast} />
+          {projektleiter && <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}><PanelProjektleiterFilter auswahl={projektleiter} /></div>}
           {invoices === null && <div className="admin-loading"><div className="admin-spinner" />Lade…</div>}
           {invoices !== null && invoices.length === 0 && <div className="admin-empty">Keine überfälligen Rechnungen</div>}
-          {invoices !== null && invoices.length > 0 && (
+          {invoices !== null && invoices.length > 0 && sichtbar?.length === 0 && <div className="admin-empty">{LEER_FUER_PROJEKTLEITER}</div>}
+          {sichtbar && sichtbar.length > 0 && (
             <div className="admin-list">
-              {invoices.map(inv => (
+              {sichtbar.map(inv => (
                 <div key={inv.id} className="admin-list-item" style={{ flexDirection: 'column', gap: 10 }}
                   {...projektKarteProps(inv.project_id, onOpenProject)}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>

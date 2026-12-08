@@ -7,7 +7,6 @@
 // heben und kein Admin-/Management-Konto anfassen — sonst wäre 'admin' faktisch
 // 'management'.
 
-import { isManagementRole } from '../../shared/roles'
 
 export type UserRole = 'user_light' | 'user' | 'project_manager' | 'admin' | 'management_light' | 'management' | 'superadmin'
 
@@ -41,9 +40,10 @@ export function mayEditTarget(actingRole: string | null | undefined, targetRole:
   return (EDITABLE_TARGETS[actingRole ?? ''] ?? []).includes(targetRole as UserRole)
 }
 
-/** Anonymisieren (DSGVO, irreversibel) bleibt Management/Superadmin vorbehalten. */
+/** Anonymisieren (irreversibel) macht seit 08.12.2026 nur der Betreiber, auf Weisung
+ *  des Betriebs — der Betrieb erfasst einen Austritt (docs/specs/mitarbeiter-austritt.md). */
 export function mayAnonymize(actingRole: string | null | undefined): boolean {
-  return isManagementRole(actingRole)
+  return actingRole === 'superadmin'
 }
 
 /*

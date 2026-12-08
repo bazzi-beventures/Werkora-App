@@ -8,6 +8,7 @@ export const SCREEN_TITEL: Record<AdminSiteScreen, string> = {
   fehler: 'Error-Logs',
   support: 'Support',
   'feature-anfragen': 'Feature-Anfragen',
+  datenuebergaben: 'Datenübergaben',
   'push-test': 'Push-Test',
   newsletter: 'Newsletter',
   rueckmeldung: 'Kunden-Rückmeldung',

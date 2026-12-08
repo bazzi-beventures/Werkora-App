@@ -6,7 +6,7 @@ import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconUsers, IconCalendar, IconClock, IconDocument, IconBox,
   IconFolder, IconReceipt, IconCash, IconTag, IconKey, IconChart,
-  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat,
+  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -212,6 +212,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         )}
         {isManagement && has('document_backup') && (
           <NavItem label="Datensicherung" target="document-backup" current={screen} onNav={onNav} icon={<IconDocument />} />
+        )}
+        {personal && has('datenuebergabe') && (
+          <NavItem label="Daten an Werkora" target="datenuebergabe" current={screen} onNav={onNav} icon={<IconUpload />} />
         )}
       </nav>
 

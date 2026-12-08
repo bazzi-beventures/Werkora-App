@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { projektKarteProps } from './projektKarte'
+import { LEER_FUER_PROJEKTLEITER, nachProjektleiter, type ProjektleiterAuswahl } from './projektleiterAuswahl'
+import { PanelProjektleiterFilter } from './PanelProjektleiterFilter'
 import { PendingReminderQuote, dismissQuoteReminder, getPendingReminderQuotes, sendQuoteReminder } from '../../api/admin'
 import { daysSince, fmtCHF, fmtDate } from '../utils/format'
 import { useToast } from '../components/useToast'
@@ -15,9 +17,11 @@ export interface OfferReminderModalProps {
   onSent: () => void
   /** Projekt der Offerte öffnen (Klick auf die Karte). */
   onOpenProject?: (projectId: string) => void
+  /** Projektleiter-Filter des Dashboards (nur Manager/Manager light). */
+  projektleiter?: ProjektleiterAuswahl
 }
 
-export function OfferReminderModal({ onClose, onSent, onOpenProject }: OfferReminderModalProps) {
+export function OfferReminderModal({ onClose, onSent, onOpenProject, projektleiter }: OfferReminderModalProps) {
   const [quotes, setQuotes] = useState<PendingReminderQuote[] | null>(null)
   const [sending, setSending] = useState<number | null>(null)
   const { toast, showToast } = useToast(3000)
@@ -40,6 +44,8 @@ export function OfferReminderModal({ onClose, onSent, onOpenProject }: OfferRemi
     }
   }
 
+  const sichtbar = quotes && nachProjektleiter(quotes, projektleiter?.value)
+
   return (
     <div className="admin-modal-overlay" {...backdropCloseProps(onClose)}>
       <div className="admin-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
@@ -49,11 +55,13 @@ export function OfferReminderModal({ onClose, onSent, onOpenProject }: OfferRemi
         </div>
         <div className="admin-modal-body">
           <ToastHost toast={toast} />
+          {projektleiter && <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}><PanelProjektleiterFilter auswahl={projektleiter} /></div>}
           {quotes === null && <div className="admin-loading"><div className="admin-spinner" />Lade…</div>}
           {quotes !== null && quotes.length === 0 && <div className="admin-empty">Keine fälligen Erinnerungen</div>}
-          {quotes !== null && quotes.length > 0 && (
+          {quotes !== null && quotes.length > 0 && sichtbar?.length === 0 && <div className="admin-empty">{LEER_FUER_PROJEKTLEITER}</div>}
+          {sichtbar && sichtbar.length > 0 && (
             <div className="admin-list">
-              {quotes.map(q => {
+              {sichtbar.map(q => {
                 return (
                   <div
                     key={q.id}

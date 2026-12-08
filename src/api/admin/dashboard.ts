@@ -56,6 +56,8 @@ export interface OverdueProject {
   last_end?: string | null
   termin_count?: number
   datum_pruefen?: boolean
+  /** Projektleiter des Projekts — Filter im Panel. Fehlt bei einem alten Server. */
+  projektleiter_id?: string | null
 }
 
 export async function getOverdueProjects(): Promise<OverdueProject[]> {

@@ -19,6 +19,8 @@ import { LIST_PAGE_SIZE, usePagedList } from '../usePagedList'
 import { QuoteRowActions, QuoteStatusCell } from '../operative/quotes/QuoteListParts'
 import { useQuoteActions } from '../operative/quotes/useQuoteActions'
 import { QuoteEditForm } from '../operative/quotes/QuoteEditForm'
+import { LEER_FUER_PROJEKTLEITER, type ProjektleiterAuswahl } from './projektleiterAuswahl'
+import { PanelProjektleiterFilter } from './PanelProjektleiterFilter'
 
 /** Welche Offerten — je Kachel dieselbe Auswahl wie ihr Zähler im Backend
  *  (agents/routers/kpi.py). */
@@ -44,17 +46,21 @@ export interface OpenQuotesPanelProps {
   /** Eine Aktion hat etwas geändert — das Dashboard zählt neu. */
   onChanged: () => void
   onOpenProject?: (projectId: string) => void
+  /** Projektleiter-Filter des Dashboards (nur Manager/Manager light) — filtert
+   *  wie die Offertenliste nach dem Projektleiter des Projekts. */
+  projektleiter?: ProjektleiterAuswahl
 }
 
-export function OpenQuotesPanel({ art = 'offen', onClose, onChanged, onOpenProject }: OpenQuotesPanelProps) {
+export function OpenQuotesPanel({ art = 'offen', onClose, onChanged, onOpenProject, projektleiter }: OpenQuotesPanelProps) {
   const cfg = QUOTE_PANELS[art]
+  const projektleiterId = projektleiter?.value ?? null
   const { toast, showToast } = useToast()
   const fetchPage = useCallback(
     (page: number, search: string) => listQuotesPage({
-      page, pageSize: LIST_PAGE_SIZE, statuses: cfg.statuses, search, sort: 'created_at', dir: 'desc',
+      page, pageSize: LIST_PAGE_SIZE, statuses: cfg.statuses, search, sort: 'created_at', dir: 'desc', projektleiterId,
       entschiedenSeitTagen: cfg.tage, nurVerlorene: cfg.nurVerlorene, nurOffeneProjekte: cfg.nurOffeneProjekte, nurUnverrechnete: cfg.nurUnverrechnete,
     }),
-    [cfg],
+    [cfg, projektleiterId],
   )
   const list = usePagedList(fetchPage)
   const reload = () => { void list.reload(); onChanged() }
@@ -96,16 +102,20 @@ export function OpenQuotesPanel({ art = 'offen', onClose, onChanged, onOpenProje
           <button className="admin-modal-close" onClick={onClose}>✕</button>
         </div>
         <div className="admin-modal-body">
-          <input
-            className="admin-search"
-            style={{ width: '100%', marginBottom: 12 }}
-            placeholder="Projekt, Kunde oder Offerten-Nr. suchen…"
-            value={list.searchInput}
-            onChange={e => list.setSearchInput(e.target.value)}
-          />
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <input
+              className="admin-search"
+              style={{ flex: 1, minWidth: 0 }}
+              placeholder="Projekt, Kunde oder Offerten-Nr. suchen…"
+              value={list.searchInput}
+              onChange={e => list.setSearchInput(e.target.value)}
+            />
+            {/* Filterwechsel → Seite 1, im selben Handler (siehe usePagedList). */}
+            <PanelProjektleiterFilter auswahl={projektleiter} onChange={() => list.setPage(1)} />
+          </div>
           {list.loading && !list.data && <div className="admin-loading"><div className="admin-spinner" />Lade…</div>}
           {list.failed && !list.data && <div className="admin-empty" role="alert">Offerten konnten nicht geladen werden.</div>}
-          {list.data && quotes.length === 0 && <div className="admin-empty">{cfg.leer}</div>}
+          {list.data && quotes.length === 0 && <div className="admin-empty">{projektleiterId ? LEER_FUER_PROJEKTLEITER : cfg.leer}</div>}
           {quotes.length > 0 && (
             <div className="admin-list" aria-busy={list.loading} style={list.loading ? { opacity: 0.6 } : undefined}>
               {quotes.map(q => {

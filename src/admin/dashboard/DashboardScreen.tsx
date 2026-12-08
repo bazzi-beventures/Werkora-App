@@ -8,6 +8,7 @@ import { MahnungModal } from './MahnungModal'
 import { DraftInvoicesPanel } from './DraftInvoicesPanel'
 import { ApprovalModal } from './ApprovalModal'
 import { KpiKachel } from './KpiKachel'
+import { useProjektleiterAuswahl } from './projektleiterAuswahl'
 
 // Nachgeladen: nur mit Modul `reminders` gebraucht, und der Haupt-Chunk der
 // Mandanten-App steht an der 2-MiB-Grenze des Precache (siehe AdminApp).
@@ -21,6 +22,8 @@ interface Props {
   showReminders?: boolean
   /** Der Überfällig-Dialog hat frisch gezählt — die Kachel übernimmt die Zahl. */
   onOverdueCount?: (n: number) => void
+  /** Projektleiter-Filter in den Panels (Manager, Manager light, Superadmin). */
+  projektleiterFilter?: boolean
 }
 
 function IconClock() {
@@ -69,7 +72,9 @@ function IconBoxLow() {
 
 // ─── Dashboard ───────────────────────────────────────────────
 
-export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showReminders, onOverdueCount }: Props) {
+export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showReminders, onOverdueCount, projektleiterFilter = false }: Props) {
+  // Eine Auswahl fürs ganze Dashboard: sie bleibt beim Wechsel zwischen den Panels.
+  const projektleiter = useProjektleiterAuswahl(projektleiterFilter)
   const [showReminderModal, setShowReminderModal] = useState(false)
   const [quotePanel, setQuotePanel] = useState<QuotePanelArt | null>(null)
   const [showMahnungModal, setShowMahnungModal] = useState(false)
@@ -251,6 +256,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
 
       {showReminderModal && (
         <OfferReminderModal
+          projektleiter={projektleiter}
           onClose={() => setShowReminderModal(false)}
           onSent={() => onBadgeChange?.()}
           onOpenProject={id => { setShowReminderModal(false); onNav('projects', id) }}
@@ -259,6 +265,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
 
       {quotePanel && (
         <OpenQuotesPanel
+          projektleiter={projektleiter}
           key={quotePanel}
           art={quotePanel}
           onClose={() => setQuotePanel(null)}
@@ -269,6 +276,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
 
       {showDraftInvoices && (
         <DraftInvoicesPanel
+          projektleiter={projektleiter}
           onClose={() => setShowDraftInvoices(false)}
           onChanged={() => onBadgeChange?.()}
           onOpenProject={id => { setShowDraftInvoices(false); onNav('projects', id) }}
@@ -277,6 +285,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
 
       {showMahnungModal && (
         <MahnungModal
+          projektleiter={projektleiter}
           onClose={() => setShowMahnungModal(false)}
           onSent={() => onBadgeChange?.()}
           onOpenProject={id => { setShowMahnungModal(false); onNav('projects', id) }}
@@ -293,6 +302,7 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
 
       {showOverdueProjectsModal && (
         <OverdueProjectsModal
+          projektleiter={projektleiter}
           onClose={() => setShowOverdueProjectsModal(false)}
           onChanged={() => onBadgeChange?.()}
           onCount={onOverdueCount}

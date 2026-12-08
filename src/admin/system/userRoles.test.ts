@@ -53,8 +53,8 @@ describe('mayEditTarget', () => {
 })
 
 describe('mayAnonymize', () => {
-  it('bleibt Management und Superadmin vorbehalten', () => {
-    expect(mayAnonymize('management')).toBe(true)
+  it('bleibt dem Betreiber vorbehalten (Betrieb erfasst einen Austritt)', () => {
+    expect(mayAnonymize('management')).toBe(false)
     expect(mayAnonymize('superadmin')).toBe(true)
     expect(mayAnonymize('admin')).toBe(false)
   })

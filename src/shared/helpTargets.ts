@@ -69,6 +69,7 @@ export const HELP_TARGETS: readonly HelpTarget[] = [
   { app: 'admin', screen: 'roadmap', module: 'feature_requests' },
   { app: 'admin', screen: 'news', module: 'newsletter' },
   { app: 'admin', screen: 'document-backup', module: 'document_backup', managementOnly: true },
+  { app: 'admin', screen: 'datenuebergabe', module: 'datenuebergabe' },
   { app: 'admin', screen: 'profile' },
   { app: 'pwa', screen: 'home' },
   { app: 'pwa', screen: 'arbeitszeit', module: 'timekeeping' },

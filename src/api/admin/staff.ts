@@ -85,10 +85,6 @@ export async function upsertStaff(data: Partial<StaffMember> & { id?: string }):
   return apiFetch<StaffMember>(url, { method, body: JSON.stringify(data) })
 }
 
-export async function deleteStaff(staffId: string): Promise<void> {
-  await apiFetch(`/pwa/admin/staff/${staffId}`, { method: 'DELETE' })
-}
-
 // ─── Massen-Einstempeln ────────────────────────────────────
 
 export type BulkClockInStatus = 'clocked_in' | 'already' | 'error'

@@ -1199,6 +1199,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/datenuebergabe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeApp"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/datenuebergabe/dateien": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeUpload"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/eingang/vorlagen/{art}": {
         parameters: {
             query?: never;
@@ -4971,6 +5041,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/staff/ausgetretene": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ausgetretene"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/staff/{staff_id}/austritt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/staff/{staff_id}/files": {
         parameters: {
             query?: never;
@@ -5055,6 +5195,41 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/staff/{staff_id}/wiedereintritt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5703,6 +5878,254 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeListe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeZeile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben/neu-zahl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeNeuZahl"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeDetail"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/dateien/{datei_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/oeffnen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/schliessen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatenuebergabeDetail"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -6634,6 +7057,18 @@ export interface components {
             label: string;
             beschreibung: string;
         };
+        Ausgetretene: {
+            /** @description Jüngster Austritt zuerst. */
+            personen: components["schemas"]["AusgetretenePerson"][];
+        };
+        AusgetretenePerson: {
+            id: string;
+            name: string;
+            kuerzel: string | null;
+            funktion: string | null;
+            /** @description Letzter Arbeitstag (YYYY-MM-DD). None = Altbestand ohne erfasstes Datum. */
+            austritt_am: string | null;
+        };
         AuszugPosition: {
             label: string;
             ek_price: number;
@@ -6940,6 +7375,107 @@ export interface components {
             id: string;
             titel: string;
         };
+        DatenuebergabeAbgelehnt: {
+            dateiname: string;
+            grund: string;
+        };
+        DatenuebergabeApp: {
+            /** @description Die offene Übergabe, sonst null. */
+            uebergabe: components["schemas"]["DatenuebergabeKopf"] | null;
+            dateien: components["schemas"]["DatenuebergabeDatei"][];
+            kategorien: components["schemas"]["DatenuebergabeKategorie"][];
+            grenzen: components["schemas"]["DatenuebergabeGrenzen"];
+        };
+        DatenuebergabeBetreiberDatei: {
+            id: string;
+            kategorie: string;
+            dateiname: string;
+            hinweis: string | null;
+            content_type: string;
+            groesse_bytes: number;
+            created_at: string;
+            gesichtet_am: string | null;
+            hochgeladen_von: string | null;
+        };
+        /** @description Was der Betrieb von einer Datei sieht — kein Pfad, kein Link (Spec E4). */
+        DatenuebergabeDatei: {
+            id: string;
+            kategorie: string;
+            dateiname: string;
+            hinweis: string | null;
+            content_type: string;
+            groesse_bytes: number;
+            created_at: string;
+        };
+        DatenuebergabeDetail: {
+            uebergabe: components["schemas"]["DatenuebergabeZeile"];
+            ereignisse: components["schemas"]["DatenuebergabeEreignis"][];
+            dateien: components["schemas"]["DatenuebergabeBetreiberDatei"][];
+            kategorien: components["schemas"]["DatenuebergabeKategorie"][];
+        };
+        DatenuebergabeEreignis: {
+            t: string;
+            was: string;
+            wer: string;
+            detail?: string | null;
+        };
+        DatenuebergabeGrenzen: {
+            max_dateien_je_absenden: number;
+            max_dateien_je_uebergabe: number;
+            max_datei_mb: number;
+            max_uebergabe_mb: number;
+            max_hinweis: number;
+            endungen: string[];
+        };
+        DatenuebergabeKategorie: {
+            key: string;
+            label: string;
+        };
+        DatenuebergabeKopf: {
+            id: string;
+            uebergabe_no: number;
+            /** @description Kategorien, die der Betreiber erwartet (Checkliste). */
+            erwartet: string[];
+            /** @enum {string} */
+            status: "offen" | "geschlossen" | "geloescht";
+            letzte_aktivitaet: string;
+            created_at: string;
+        };
+        DatenuebergabeListe: {
+            uebergaben: components["schemas"]["DatenuebergabeZeile"][];
+            /** @description Für «Neue Übergabe» und die Anzeige der Checkliste. */
+            kategorien: components["schemas"]["DatenuebergabeKategorie"][];
+        };
+        DatenuebergabeNeuZahl: {
+            /** @description Offene Übergaben mit ungesichteten Dateien. */
+            anzahl: number;
+        };
+        DatenuebergabeUpload: {
+            uebergabe: components["schemas"]["DatenuebergabeKopf"];
+            gespeichert: components["schemas"]["DatenuebergabeDatei"][];
+            /** @description Einzeln abgelehnte Dateien mit Grund; die übrigen sind gespeichert. */
+            abgelehnt: components["schemas"]["DatenuebergabeAbgelehnt"][];
+        };
+        DatenuebergabeZeile: {
+            id: string;
+            uebergabe_no: number;
+            tenant_id: string | null;
+            firma: string | null;
+            /** @description Name des Mandanten, sonst `firma`. */
+            betrieb: string;
+            erwartet: string[];
+            /** @enum {string} */
+            status: "offen" | "geschlossen" | "geloescht";
+            notiz: string | null;
+            letzte_aktivitaet: string;
+            geschlossen_am: string | null;
+            geloescht_am: string | null;
+            created_at: string;
+            dateien: number;
+            ungesichtet: number;
+            /** @description Kategorien, zu denen mindestens eine Datei da ist. */
+            erhalten: string[];
+        };
         /** @description Dauer in Minuten (Spanne; ohne Spanne von = bis). */
         Dauer: {
             von: number;
@@ -7035,6 +7571,8 @@ export interface components {
             due_date: string | null;
             zahlungserinnerung_sent_at: string | null;
             mahnung_sent_at: string | null;
+            /** @description Projektleiter des Projekts — Filter im Dashboard-Panel. */
+            projektleiter_id?: string | null;
         };
         /**
          * @description Wirksame Fahrspesen-Staffelung: ``[[km_schwelle, chf], …]``, `null` als letzte
@@ -7599,6 +8137,8 @@ export interface components {
             project_id?: string | null;
             total_amount: number;
             sent_at: string | null;
+            /** @description Heutiger Projektleiter des Projekts — Filter im Dashboard-Panel. */
+            projektleiter_id?: string | null;
         };
         /** @description Offerten-Auswahl (``/admin/invoices/quote-coverage``). */
         OffertenAbdeckung: {

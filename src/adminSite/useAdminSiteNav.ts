@@ -21,6 +21,7 @@ export const PLATTFORM_SCREENS = [
   'fehler',
   'support',
   'feature-anfragen',
+  'datenuebergaben',
   'push-test',
   'newsletter',
   'rueckmeldung',

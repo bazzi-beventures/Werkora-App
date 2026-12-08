@@ -25,6 +25,30 @@ function projekt(over: Partial<OverdueProject> = {}): OverdueProject {
 beforeEach(() => vi.clearAllMocks())
 
 describe('OverdueProjectsModal', () => {
+  it('Projektleiter-Filter: zeigt nur seine Projekte, «Alle» nur die sichtbaren, die Kachel bleibt beim Betrieb', async () => {
+    vi.mocked(getOverdueProjects).mockResolvedValue([
+      projekt({ id: 'p1', name: 'Von Anna', projektleiter_id: 'anna' }),
+      projekt({ id: 'p2', name: 'Von Beat', projektleiter_id: 'beat' }),
+      projekt({ id: 'p3', name: 'Ohne Leiter', projektleiter_id: null }),
+    ])
+    const onCount = vi.fn()
+    const auswahl = { options: [{ id: 'anna', name: 'Anna' }, { id: 'beat', name: 'Beat' }], value: 'anna', onChange: vi.fn() }
+    render(<OverdueProjectsModal onClose={vi.fn()} onChanged={vi.fn()} onCount={onCount} projektleiter={auswahl} />)
+    expect(await screen.findByText('Alle (1)')).toBeTruthy()
+    expect(screen.getByText('Von Anna')).toBeTruthy()
+    expect(screen.queryByText('Von Beat')).toBeNull()
+    expect(onCount).toHaveBeenCalledWith(3)
+    fireEvent.change(screen.getByTitle('Nach Projektleiter filtern'), { target: { value: 'beat' } })
+    expect(auswahl.onChange).toHaveBeenCalledWith('beat')
+  })
+
+  it('ohne Auswahl (andere Rollen) keine Projektleiter-Pille', async () => {
+    vi.mocked(getOverdueProjects).mockResolvedValue([projekt()])
+    render(<OverdueProjectsModal onClose={vi.fn()} onChanged={vi.fn()} />)
+    expect(await screen.findByText('Alle (1)')).toBeTruthy()
+    expect(screen.queryByTitle('Nach Projektleiter filtern')).toBeNull()
+  })
+
   it('meldet die frisch geladene Anzahl an die Kachel', async () => {
     vi.mocked(getOverdueProjects).mockResolvedValue([projekt(), projekt({ id: 'p2' })])
     const onCount = vi.fn()

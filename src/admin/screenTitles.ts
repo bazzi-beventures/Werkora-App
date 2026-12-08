@@ -43,6 +43,7 @@ export const SCREEN_TITLES: Record<AdminScreen, string> = {
   'document-backup': 'Datensicherung',
   'settings': 'Einstellungen',
   'microsoft': 'Microsoft 365',
+  'datenuebergabe': 'Daten an Werkora',
   'profile': 'Mein Profil',
 }
 

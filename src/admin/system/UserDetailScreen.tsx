@@ -270,6 +270,10 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
                 />
                 <label htmlFor="is_active" style={{ fontSize: 13.5, cursor: 'pointer' }}>Benutzer aktiv</label>
               </div>
+              <div className="admin-form-hint">
+                Wer den Betrieb verlässt: unter Personal → Mitarbeiter «Austritt erfassen» —
+                das sperrt das Login und blendet die Person aus, die Daten bleiben.
+              </div>
               {/* Beta-Tester: nur Anzeige. Gesetzt wird der Status vom Betreiber
                   auf admin.werkora.ch (Tab Testing) — Beta gehört ganz zum
                   Betreiber, docs/specs/beta-tester.md. Der Status steht
@@ -403,7 +407,7 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
               )}
             </div>
 
-            {/* Gefahrenzone — DSGVO-Löschung ist irreversibel und bleibt Management vorbehalten */}
+            {/* Gefahrenzone — Anonymisieren ist irreversibel und bleibt dem Betreiber vorbehalten */}
             {mayAnonymize(actingRole) && (
             <div className="admin-table-wrap" style={{ padding: 20 }}>
               <div className="admin-section-title" style={{ color: 'var(--danger)' }}>Gefahrenzone</div>

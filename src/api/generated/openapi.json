@@ -579,6 +579,38 @@
         }
       }
     },
+    "/pwa/admin/datenuebergabe": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeApp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/datenuebergabe/dateien": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeUpload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/eingang/vorlagen/{art}": {
       "delete": {
         "responses": {
@@ -2426,6 +2458,38 @@
         }
       }
     },
+    "/pwa/admin/staff/ausgetretene": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ausgetretene"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/staff/{staff_id}/austritt": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/staff/{staff_id}/files": {
       "get": {
         "responses": {
@@ -2458,6 +2522,22 @@
     },
     "/pwa/admin/staff/{staff_id}/files/{file_id}": {
       "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/staff/{staff_id}/wiedereintritt": {
+      "post": {
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2770,6 +2850,130 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Wochenplan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeListe"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeZeile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben/neu-zahl": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeNeuZahl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/dateien/{datei_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/oeffnen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/datenuebergaben/{uebergabe_id}/schliessen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatenuebergabeDetail"
                 }
               }
             }
@@ -3909,6 +4113,70 @@
           "key",
           "label",
           "beschreibung"
+        ]
+      },
+      "Ausgetretene": {
+        "properties": {
+          "personen": {
+            "items": {
+              "$ref": "#/components/schemas/AusgetretenePerson"
+            },
+            "type": "array",
+            "description": "Jüngster Austritt zuerst."
+          }
+        },
+        "type": "object",
+        "required": [
+          "personen"
+        ]
+      },
+      "AusgetretenePerson": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kuerzel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "funktion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "austritt_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Letzter Arbeitstag (YYYY-MM-DD). None = Altbestand ohne erfasstes Datum."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kuerzel",
+          "funktion",
+          "austritt_am"
         ]
       },
       "AuszugPosition": {
@@ -5410,6 +5678,490 @@
           "titel"
         ]
       },
+      "DatenuebergabeAbgelehnt": {
+        "properties": {
+          "dateiname": {
+            "type": "string"
+          },
+          "grund": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dateiname",
+          "grund"
+        ]
+      },
+      "DatenuebergabeApp": {
+        "properties": {
+          "uebergabe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatenuebergabeKopf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Die offene Übergabe, sonst null."
+          },
+          "dateien": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeDatei"
+            },
+            "type": "array"
+          },
+          "kategorien": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeKategorie"
+            },
+            "type": "array"
+          },
+          "grenzen": {
+            "$ref": "#/components/schemas/DatenuebergabeGrenzen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebergabe",
+          "dateien",
+          "kategorien",
+          "grenzen"
+        ]
+      },
+      "DatenuebergabeBetreiberDatei": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kategorie": {
+            "type": "string"
+          },
+          "dateiname": {
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "groesse_bytes": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "gesichtet_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hochgeladen_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kategorie",
+          "dateiname",
+          "hinweis",
+          "content_type",
+          "groesse_bytes",
+          "created_at",
+          "gesichtet_am",
+          "hochgeladen_von"
+        ]
+      },
+      "DatenuebergabeDatei": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kategorie": {
+            "type": "string"
+          },
+          "dateiname": {
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "groesse_bytes": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kategorie",
+          "dateiname",
+          "hinweis",
+          "content_type",
+          "groesse_bytes",
+          "created_at"
+        ],
+        "description": "Was der Betrieb von einer Datei sieht — kein Pfad, kein Link (Spec E4)."
+      },
+      "DatenuebergabeDetail": {
+        "properties": {
+          "uebergabe": {
+            "$ref": "#/components/schemas/DatenuebergabeZeile"
+          },
+          "ereignisse": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeEreignis"
+            },
+            "type": "array"
+          },
+          "dateien": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeBetreiberDatei"
+            },
+            "type": "array"
+          },
+          "kategorien": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeKategorie"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebergabe",
+          "ereignisse",
+          "dateien",
+          "kategorien"
+        ]
+      },
+      "DatenuebergabeEreignis": {
+        "properties": {
+          "t": {
+            "type": "string"
+          },
+          "was": {
+            "type": "string"
+          },
+          "wer": {
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "t",
+          "was",
+          "wer"
+        ]
+      },
+      "DatenuebergabeGrenzen": {
+        "properties": {
+          "max_dateien_je_absenden": {
+            "type": "integer"
+          },
+          "max_dateien_je_uebergabe": {
+            "type": "integer"
+          },
+          "max_datei_mb": {
+            "type": "integer"
+          },
+          "max_uebergabe_mb": {
+            "type": "integer"
+          },
+          "max_hinweis": {
+            "type": "integer"
+          },
+          "endungen": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_dateien_je_absenden",
+          "max_dateien_je_uebergabe",
+          "max_datei_mb",
+          "max_uebergabe_mb",
+          "max_hinweis",
+          "endungen"
+        ]
+      },
+      "DatenuebergabeKategorie": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ]
+      },
+      "DatenuebergabeKopf": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uebergabe_no": {
+            "type": "integer"
+          },
+          "erwartet": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Kategorien, die der Betreiber erwartet (Checkliste)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "geschlossen",
+              "geloescht"
+            ]
+          },
+          "letzte_aktivitaet": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uebergabe_no",
+          "erwartet",
+          "status",
+          "letzte_aktivitaet",
+          "created_at"
+        ]
+      },
+      "DatenuebergabeListe": {
+        "properties": {
+          "uebergaben": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeZeile"
+            },
+            "type": "array"
+          },
+          "kategorien": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeKategorie"
+            },
+            "type": "array",
+            "description": "Für «Neue Übergabe» und die Anzeige der Checkliste."
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebergaben",
+          "kategorien"
+        ]
+      },
+      "DatenuebergabeNeuZahl": {
+        "properties": {
+          "anzahl": {
+            "type": "integer",
+            "description": "Offene Übergaben mit ungesichteten Dateien."
+          }
+        },
+        "type": "object",
+        "required": [
+          "anzahl"
+        ]
+      },
+      "DatenuebergabeUpload": {
+        "properties": {
+          "uebergabe": {
+            "$ref": "#/components/schemas/DatenuebergabeKopf"
+          },
+          "gespeichert": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeDatei"
+            },
+            "type": "array"
+          },
+          "abgelehnt": {
+            "items": {
+              "$ref": "#/components/schemas/DatenuebergabeAbgelehnt"
+            },
+            "type": "array",
+            "description": "Einzeln abgelehnte Dateien mit Grund; die übrigen sind gespeichert."
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebergabe",
+          "gespeichert",
+          "abgelehnt"
+        ]
+      },
+      "DatenuebergabeZeile": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uebergabe_no": {
+            "type": "integer"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firma": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "betrieb": {
+            "type": "string",
+            "description": "Name des Mandanten, sonst `firma`."
+          },
+          "erwartet": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "geschlossen",
+              "geloescht"
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "letzte_aktivitaet": {
+            "type": "string"
+          },
+          "geschlossen_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geloescht_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "dateien": {
+            "type": "integer"
+          },
+          "ungesichtet": {
+            "type": "integer"
+          },
+          "erhalten": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Kategorien, zu denen mindestens eine Datei da ist."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uebergabe_no",
+          "tenant_id",
+          "firma",
+          "betrieb",
+          "erwartet",
+          "status",
+          "notiz",
+          "letzte_aktivitaet",
+          "geschlossen_am",
+          "geloescht_am",
+          "created_at",
+          "dateien",
+          "ungesichtet",
+          "erhalten"
+        ]
+      },
       "Dauer": {
         "properties": {
           "von": {
@@ -5813,6 +6565,17 @@
                 "type": "null"
               }
             ]
+          },
+          "projektleiter_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Projektleiter des Projekts — Filter im Dashboard-Panel."
           }
         },
         "type": "object",
@@ -8680,6 +9443,17 @@
                 "type": "null"
               }
             ]
+          },
+          "projektleiter_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Heutiger Projektleiter des Projekts — Filter im Dashboard-Panel."
           }
         },
         "type": "object",

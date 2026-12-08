@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { backdropCloseProps } from '../../shared/backdropClose'
-import { getAdminStaff, deleteStaff, StaffMember } from '../../api/admin'
+import { getAdminStaff, StaffMember } from '../../api/admin'
+import { AustrittDialog } from './AustrittDialog'
+import { AusgetreteneListe } from './AusgetreteneListe'
 import StaffDetailScreen from './StaffDetailScreen'
 import NewPersonScreen from './NewPersonScreen'
 import { AdminCardList } from '../components/AdminCardList'
@@ -35,8 +36,9 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<StaffMember | null>(null)
   const [showNew, setShowNew] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState<StaffMember | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  // Austritt statt Anonymisieren (docs/specs/mitarbeiter-austritt.md).
+  const [austritt, setAustritt] = useState<StaffMember | null>(null)
+  const [zeigeAusgetretene, setZeigeAusgetretene] = useState(false)
 
   async function load() {
     setLoading(true)
@@ -48,20 +50,6 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
   }
 
   useEffect(() => { load() }, [])
-
-  async function handleDelete() {
-    if (!confirmDelete) return
-    setDeleting(true)
-    try {
-      await deleteStaff(confirmDelete.id)
-      setConfirmDelete(null)
-      load()
-    } catch {
-      alert('Fehler beim Deaktivieren des Mitarbeiters.')
-    } finally {
-      setDeleting(false)
-    }
-  }
 
   const filtered = staff.filter(s =>
     s.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -141,6 +129,14 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, whiteSpace: 'nowrap' }}>
+            <input
+              type="checkbox"
+              checked={zeigeAusgetretene}
+              onChange={e => setZeigeAusgetretene(e.target.checked)}
+            />
+            Ausgetretene anzeigen
+          </label>
         </div>
 
         {loading ? (
@@ -165,9 +161,9 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
                 <div className="admin-card-actions">
                   <button
                     className="admin-btn admin-btn-secondary admin-btn-sm"
-                    onClick={e => { e.stopPropagation(); setConfirmDelete(s) }}
+                    onClick={e => { e.stopPropagation(); setAustritt(s) }}
                   >
-                    Deaktivieren
+                    Austritt erfassen
                   </button>
                 </div>
               </>
@@ -203,8 +199,9 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
                   <td>
                     <button
                       className="admin-btn-icon danger"
-                      title="Mitarbeiter deaktivieren"
-                      onClick={e => { e.stopPropagation(); setConfirmDelete(s) }}
+                      title="Austritt erfassen"
+                      aria-label={`Austritt erfassen: ${s.name}`}
+                      onClick={e => { e.stopPropagation(); setAustritt(s) }}
                     >
                       <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd"/></svg>
                     </button>
@@ -216,19 +213,14 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
         )}
       </div>
 
-      {confirmDelete && (
-        <div className="admin-modal-overlay" {...backdropCloseProps(() => { if (!deleting) setConfirmDelete(null) })}>
-          <div className="admin-modal" onClick={e => e.stopPropagation()}>
-            <div className="admin-modal-title">Mitarbeiter deaktivieren</div>
-            <p style={{ padding: '0 24px', color: 'var(--muted)' }}><strong>{confirmDelete.name}</strong> wird deaktiviert und anonymisiert. Bisherige Daten (Berichte, Stunden) bleiben für KPI erhalten.</p>
-            <div className="admin-modal-footer">
-              <button className="admin-btn" onClick={() => setConfirmDelete(null)} disabled={deleting}>Abbrechen</button>
-              <button className="admin-btn admin-btn-danger" onClick={handleDelete} disabled={deleting}>
-                {deleting ? 'Deaktivieren…' : 'Ja, deaktivieren'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {zeigeAusgetretene && <AusgetreteneListe suche={search} onReaktiviert={() => void load()} />}
+
+      {austritt && (
+        <AustrittDialog
+          person={{ id: String(austritt.id), name: austritt.name }}
+          onClose={() => setAustritt(null)}
+          onDone={() => { setAustritt(null); void load() }}
+        />
       )}
     </div>
   )

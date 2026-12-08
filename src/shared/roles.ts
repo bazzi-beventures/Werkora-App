@@ -32,7 +32,7 @@ export function isManagementRole(role: Role): boolean {
 // Admin-Screens der Personalthemen — der Projektleiter sieht sie nicht.
 const PERSONAL_SCREENS = new Set<string>([
   'staff', 'staff-roles', 'bulk-clockin', 'absences', 'corrections', 'hr-reports',
-  'vacation', 'ferienplanung', 'settings', 'users',
+  'vacation', 'ferienplanung', 'settings', 'users', 'datenuebergabe',
 ])
 
 /** Gehört dieser Admin-Screen zu den Personalthemen (`mayManagePersonal`)? */

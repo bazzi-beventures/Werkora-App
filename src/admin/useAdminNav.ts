@@ -38,6 +38,7 @@ export type AdminScreen =
   | 'document-backup'
   | 'settings'
   | 'microsoft'
+  | 'datenuebergabe'
   | 'profile'
 
 /**

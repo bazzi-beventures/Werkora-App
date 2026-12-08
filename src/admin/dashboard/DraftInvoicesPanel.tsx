@@ -18,6 +18,8 @@ import { LIST_PAGE_SIZE, usePagedList } from '../usePagedList'
 import { useInvoiceActions } from '../operative/invoices/useInvoiceActions'
 import { EvtlVerrechnetBadge, InvoiceRowActions } from '../operative/invoices/InvoiceRowActions'
 import { projektKarteProps } from './projektKarte'
+import { LEER_FUER_PROJEKTLEITER, type ProjektleiterAuswahl } from './projektleiterAuswahl'
+import { PanelProjektleiterFilter } from './PanelProjektleiterFilter'
 
 /** Dieselben Status wie der Zähler (agents/routers/kpi.py, `draft_invoices`). */
 const DRAFT_STATUSES = ['ausstehend', 'offen']
@@ -30,15 +32,19 @@ export interface DraftInvoicesPanelProps {
   /** Eine Aktion hat etwas geändert — das Dashboard zählt neu. */
   onChanged: () => void
   onOpenProject?: (projectId: string) => void
+  /** Projektleiter-Filter des Dashboards (nur Manager/Manager light) — filtert
+   *  wie die Rechnungsliste nach dem Projektleiter des Projekts. */
+  projektleiter?: ProjektleiterAuswahl
 }
 
-export function DraftInvoicesPanel({ onClose, onChanged, onOpenProject }: DraftInvoicesPanelProps) {
+export function DraftInvoicesPanel({ onClose, onChanged, onOpenProject, projektleiter }: DraftInvoicesPanelProps) {
   const { toast, showToast } = useToast()
+  const projektleiterId = projektleiter?.value ?? null
   const fetchPage = useCallback(
     (page: number, search: string) => listInvoicesPage({
-      page, pageSize: LIST_PAGE_SIZE, statuses: DRAFT_STATUSES, search, sort: 'created_at', dir: 'desc',
+      page, pageSize: LIST_PAGE_SIZE, statuses: DRAFT_STATUSES, search, sort: 'created_at', dir: 'desc', projektleiterId,
     }),
-    [],
+    [projektleiterId],
   )
   const list = usePagedList(fetchPage)
   const invoices = list.data?.rows ?? NO_INVOICES
@@ -63,16 +69,20 @@ export function DraftInvoicesPanel({ onClose, onChanged, onOpenProject }: DraftI
             <button className="admin-modal-close" onClick={onClose}>✕</button>
           </div>
           <div className="admin-modal-body">
-            <input
-              className="admin-search"
-              style={{ width: '100%', marginBottom: 12 }}
-              placeholder="Projekt oder Rechnungs-Nr. suchen…"
-              value={list.searchInput}
-              onChange={e => list.setSearchInput(e.target.value)}
-            />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+              <input
+                className="admin-search"
+                style={{ flex: 1, minWidth: 0 }}
+                placeholder="Projekt oder Rechnungs-Nr. suchen…"
+                value={list.searchInput}
+                onChange={e => list.setSearchInput(e.target.value)}
+              />
+              {/* Filterwechsel → Seite 1, im selben Handler (siehe usePagedList). */}
+              <PanelProjektleiterFilter auswahl={projektleiter} onChange={() => list.setPage(1)} />
+            </div>
             {list.loading && !list.data && <div className="admin-loading"><div className="admin-spinner" />Lade…</div>}
             {list.failed && !list.data && <div className="admin-empty" role="alert">Rechnungen konnten nicht geladen werden.</div>}
-            {list.data && invoices.length === 0 && <div className="admin-empty">Keine Rechnungsentwürfe — alles versendet</div>}
+            {list.data && invoices.length === 0 && <div className="admin-empty">{projektleiterId ? LEER_FUER_PROJEKTLEITER : 'Keine Rechnungsentwürfe — alles versendet'}</div>}
             {invoices.length > 0 && (
               <div className="admin-list" aria-busy={list.loading} style={list.loading ? { opacity: 0.6 } : undefined}>
                 {invoices.map(inv => (

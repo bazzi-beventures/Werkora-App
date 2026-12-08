@@ -88,6 +88,8 @@ const RULES: { test: RegExp; module: UsageModule }[] = [
   // Servicebegleitung (docs/specs/servicebegleitung.md): die Unterwegs-Meldung an
   // den Kunden und die Einstellung des Betreibers.
   { test: /^einsatz_meldung|^service_begleitung_|^terminanfrage_|^kundenlink_|^termindauer_/, module: 'service_begleitung' },
+  // Datenübergabe an Werkora (docs/specs/datenuebergabe.md).
+  { test: /^datenuebergabe_/,                    module: 'datenuebergabe' },
   // Hagelschaden (docs/specs/hagelschaden-dashboard.md) — vor /project/.
   { test: /hagelschaden/,                        module: 'hagelschaden' },
   // Terminbestätigung (docs/specs/termin-bestaetigung-kunde.md) — vor /appointment/:
@@ -340,11 +342,13 @@ const ACTION_LABELS: Record<string, string> = {
   // ── Benutzer & Stammdaten ──
   admin_create_staff: 'Mitarbeiter angelegt',
   admin_update_staff: 'Mitarbeiter geändert',
-  admin_anonymize_staff: 'Mitarbeiter anonymisiert',
+  staff_austritt: 'Austritt erfasst',
+  staff_wiedereintritt: 'Mitarbeiter wieder aktiviert',
   admin_upsert_staff_role: 'Funktion gespeichert',
   admin_delete_staff_role: 'Funktion gelöscht',
   admin_reorder_staff_roles: 'Funktionen sortiert',
   admin_upload_staff_file: 'Personalordner: Datei abgelegt',
+  datenuebergabe_upload: 'Datenübergabe: Dateien an Werkora übergeben',
   admin_delete_staff_file: 'Personalordner: Datei gelöscht',
   admin_create_filiale: 'Filiale angelegt',
   admin_update_filiale: 'Filiale geändert',
