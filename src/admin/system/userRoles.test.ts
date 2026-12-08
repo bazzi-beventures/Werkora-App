@@ -6,20 +6,26 @@ import { assignableRoles, mayAnonymize, mayEditTarget } from './userRoles'
 // beiden auseinander, zeigt die Oberfläche Knöpfe, die in einem 403 enden.
 
 describe('assignableRoles', () => {
-  it('lässt den Admin Mitarbeiter anlegen, aber keine Admins', () => {
-    expect(assignableRoles('admin')).toEqual(['user_light', 'user'])
+  it('lässt das Büro Monteure und Projektleiter anlegen, aber keine Admins', () => {
+    expect(assignableRoles('admin')).toEqual(['user_light', 'user', 'project_manager'])
   })
 
   it('lässt Management bis zur eigenen Rolle vergeben, nie Superadmin', () => {
-    expect(assignableRoles('management')).toEqual(['user_light', 'user', 'admin', 'management_light', 'management'])
+    expect(assignableRoles('management')).toEqual(['user_light', 'user', 'project_manager', 'admin', 'management_light', 'management'])
     expect(assignableRoles('management')).not.toContain('superadmin')
   })
 
-  it('Manager light vergibt wie ein Admin, nicht die eigene Rolle', () => {
-    expect(assignableRoles('management_light')).toEqual(['user_light', 'user'])
+  it('Manager light vergibt alles unter sich, nicht die eigene Rolle', () => {
+    expect(assignableRoles('management_light')).toEqual(['user_light', 'user', 'project_manager', 'admin'])
     expect(mayEditTarget('management_light', 'management_light')).toBe(false)
+    expect(mayEditTarget('management_light', 'admin')).toBe(true)
     expect(mayEditTarget('admin', 'management_light')).toBe(false)
     expect(mayEditTarget('management', 'management_light')).toBe(true)
+  })
+
+  it('Projektleiter vergibt nichts (keine Benutzerverwaltung)', () => {
+    expect(assignableRoles('project_manager')).toEqual([])
+    expect(mayEditTarget('project_manager', 'user')).toBe(false)
   })
 
   it('gibt für unbekannte/fehlende Rollen nichts frei', () => {

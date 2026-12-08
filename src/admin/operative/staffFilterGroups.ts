@@ -6,7 +6,7 @@ import { staffShortLabel, type StaffLite } from './scheduleShared'
 // Rollen, die im Filter der Einsatzplanung unter «Admin» stehen. Dazu kommt
 // jeder mit Projektleiter-Flag, auch mit Monteur-Login. Ohne Login (role null)
 // und mit `user`/`user_light` bleibt man Monteur.
-const ADMIN_FILTER_ROLES = new Set(['admin', 'management_light', 'management', 'superadmin'])
+const ADMIN_FILTER_ROLES = new Set(['project_manager', 'admin', 'management_light', 'management', 'superadmin'])
 
 export type StaffGroup = 'monteur' | 'admin'
 

@@ -9,27 +9,26 @@
 
 import { isManagementRole } from '../../shared/roles'
 
-export type UserRole = 'user_light' | 'user' | 'admin' | 'management_light' | 'management' | 'superadmin'
+export type UserRole = 'user_light' | 'user' | 'project_manager' | 'admin' | 'management_light' | 'management' | 'superadmin'
 
-export const ALL_ROLES: UserRole[] = ['user_light', 'user', 'admin', 'management_light', 'management', 'superadmin']
+/** Rangfolge von unten nach oben (Betreiberentscheid 2026-12-08). Spiegel von
+ *  ROLLEN_RANG in agents/routers/admin_users.py. */
+export const ALL_ROLES: UserRole[] = ['user_light', 'user', 'project_manager', 'admin', 'management_light', 'management', 'superadmin']
 
-// 'management_light' (Manager light) vergeben nur Management und Superadmin; in
-// der Benutzerverwaltung selbst darf er so viel wie ein Admin. Management vergibt
-// auch 'management' (Betreiberentscheid 2026-12-06), 'superadmin' nie.
-const ASSIGNABLE: Record<string, UserRole[]> = {
-  superadmin: ALL_ROLES,
-  management: ['user_light', 'user', 'admin', 'management_light', 'management'],
-  management_light: ['user_light', 'user'],
-  admin: ['user_light', 'user'],
+// Wer Benutzer verwalten darf, vergibt Rollen UNTER der eigenen und fasst nur Konten
+// darunter an. Management vergibt auch 'management' (Betreiberentscheid 2026-12-06),
+// Superadmin alles. Monteur und Projektleiter haben keine Benutzerverwaltung.
+const OHNE_VERWALTUNG = new Set(['user_light', 'user', 'project_manager'])
+
+function rollenBis(rolle: string): UserRole[] {
+  if (rolle === 'superadmin') return ALL_ROLES
+  const rang = ALL_ROLES.indexOf(rolle as UserRole)
+  if (rang < 0 || OHNE_VERWALTUNG.has(rolle)) return []
+  return ALL_ROLES.slice(0, rolle === 'management' ? rang + 1 : rang)
 }
 
-const EDITABLE_TARGETS: Record<string, UserRole[]> = {
-  superadmin: ALL_ROLES,
-  // Management verwaltet sich untereinander und darf 'management' auch vergeben.
-  management: ['user_light', 'user', 'admin', 'management_light', 'management'],
-  management_light: ['user_light', 'user'],
-  admin: ['user_light', 'user'],
-}
+const ASSIGNABLE: Record<string, UserRole[]> = Object.fromEntries(ALL_ROLES.map(r => [r, rollenBis(r)]))
+const EDITABLE_TARGETS: Record<string, UserRole[]> = ASSIGNABLE
 
 /** Rollen, die ein Benutzer dieser Rolle vergeben darf (leer = gar keine). */
 export function assignableRoles(actingRole: string | null | undefined): UserRole[] {

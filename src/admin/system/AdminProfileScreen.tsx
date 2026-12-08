@@ -28,7 +28,9 @@ interface Props {
 const ROLE_LABELS: Record<string, string> = {
   user_light: 'Mitarbeiter (Zeiterfassung)',
   user: 'Mitarbeiter',
+  project_manager: 'Projektleiter',
   admin: 'Administrator',
+  management_light: 'Manager light',
   management: 'Geschäftsleitung',
   superadmin: 'Superadmin',
 }

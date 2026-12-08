@@ -121,10 +121,11 @@ describe('NewPersonScreen', () => {
       .toBeLessThan(mockCreateUser.mock.invocationCallOrder[0])
   })
 
-  it.each(['admin', 'management_light', 'management'])('zeigt %s die Lohnfelder', async (role) => {
+  it.each(['admin', 'management_light', 'management'])('zeigt %s den Monatslohn, aber keinen Stundenlohn', async (role) => {
     render(<NewPersonScreen actingRole={role} onClose={() => {}} onSaved={() => {}} />)
     await screen.findByRole('option', { name: 'Monteur' })
-    expect(screen.getByLabelText('Stundenlohn (CHF)')).toBeInTheDocument()
+    // staff.hourly_rate floss in keine Rechnung ein — die Maske fragt ihn nicht mehr ab.
+    expect(screen.queryByLabelText('Stundenlohn (CHF)')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Monatslohn (CHF)')).toBeInTheDocument()
   })
 

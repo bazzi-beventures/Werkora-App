@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AdminScreen } from './useAdminNav'
 import { logout } from '../api/auth'
 import { ModuleName } from '../api/modules'
-import { hasKpiAccess, isManagementRole } from '../shared/roles'
+import { hasKpiAccess, isManagementRole, mayManagePersonal } from '../shared/roles'
 import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconFolder, IconClock, IconCash,
@@ -80,9 +80,11 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
   const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const isManagement = isManagementRole(role)
   const mayViewKpis = hasKpiAccess(role)
+  // Personalthemen (Mitarbeiter, Absenzen, Korrekturen, HR, Benutzer): nicht für den Projektleiter.
+  const personal = mayManagePersonal(role)
   const has = (m: ModuleName) => enabledModules.includes(m)
   const isMoreActive = !PRIMARY_TABS.includes(screen)
-  const hasSecondaryBadge = (badges?.absences ?? 0) > 0 || (showTaskBoard && (badges?.tasks ?? 0) > 0)
+  const hasSecondaryBadge = (personal && (badges?.absences ?? 0) > 0) || (showTaskBoard && (badges?.tasks ?? 0) > 0)
     || (has('lieferschein_erfassung') && (badges?.deliveryNotes ?? 0) > 0)
     || (has('mail_eingang') && (badges?.mailEingang ?? 0) > 0)
     || (has('kreditoren') && (badges?.kreditoren ?? 0) > 0)
@@ -124,7 +126,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
           <span className="admin-mobile-tab-label">Projekte</span>
         </button>
 
-        {has('timekeeping') && (
+        {personal && has('timekeeping') && (
           <button
             className={`admin-mobile-tab${screen === 'corrections' ? ' active' : ''}`}
             onClick={() => navigate('corrections')}
@@ -216,9 +218,11 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                   </button>
                 )}
                 {/* Die Skill-Matrix (`staff-roles`) ist ein Reiter der Mitarbeiter. */}
-                <button className={`admin-mobile-drawer-item${screen === 'staff' || screen === 'staff-roles' ? ' active' : ''}`} onClick={() => navigate('staff')}>
-                  <IconUsers /><span>Mitarbeiter</span>
-                </button>
+                {personal && (
+                  <button className={`admin-mobile-drawer-item${screen === 'staff' || screen === 'staff-roles' ? ' active' : ''}`} onClick={() => navigate('staff')}>
+                    <IconUsers /><span>Mitarbeiter</span>
+                  </button>
+                )}
                 {isManagement && has('timekeeping') && (
                   <button className={`admin-mobile-drawer-item${screen === 'bulk-clockin' ? ' active' : ''}`} onClick={() => navigate('bulk-clockin')}>
                     <IconClock /><span>Massen-Einstempeln</span>
@@ -264,7 +268,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     )}
                   </button>
                 )}
-                {has('hr') && (
+                {personal && has('hr') && (
                   <button className={`admin-mobile-drawer-item${screen === 'absences' ? ' active' : ''}`} onClick={() => navigate('absences')}>
                     <IconCalendar /><span>Absenzen</span>
                     {(badges?.absences ?? 0) > 0 && (
@@ -278,7 +282,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
               <div className="admin-mobile-drawer-group">
                 <div className="admin-mobile-drawer-group-label">Alle Bereiche</div>
 
-                {has('hr') && (
+                {personal && has('hr') && (
                   <>
                     <button className={`admin-mobile-drawer-item${screen === 'hr-reports' ? ' active' : ''}`} onClick={() => navigate('hr-reports')}>
                       <IconDocument /><span>HR-Berichte</span>
@@ -288,7 +292,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     </button>
                   </>
                 )}
-                {has('ferienplanung') && (
+                {personal && has('ferienplanung') && (
                   <button className={`admin-mobile-drawer-item${screen === 'ferienplanung' ? ' active' : ''}`} onClick={() => navigate('ferienplanung')}>
                     <IconCalendar /><span>Ferienplanung <BetaBadge /></span>
                   </button>
@@ -316,9 +320,11 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     <IconChart /><span>Kennzahlen</span>
                   </button>
                 )}
-                <button className={`admin-mobile-drawer-item${screen === 'users' ? ' active' : ''}`} onClick={() => navigate('users')}>
-                  <IconKey /><span>Benutzerverwaltung</span>
-                </button>
+                {personal && (
+                  <button className={`admin-mobile-drawer-item${screen === 'users' ? ' active' : ''}`} onClick={() => navigate('users')}>
+                    <IconKey /><span>Benutzerverwaltung</span>
+                  </button>
+                )}
                 {has('feature_requests') && (
                   <button className={`admin-mobile-drawer-item${screen === 'roadmap' ? ' active' : ''}`} onClick={() => navigate('roadmap')}>
                     <IconBulb /><span>Wünsche &amp; Roadmap</span>

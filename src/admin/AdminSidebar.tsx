@@ -1,7 +1,7 @@
 import { AdminScreen } from './useAdminNav'
 import { logout } from '../api/auth'
 import { ModuleName } from '../api/modules'
-import { hasKpiAccess, isManagementRole } from '../shared/roles'
+import { hasKpiAccess, isManagementRole, mayManagePersonal } from '../shared/roles'
 import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconUsers, IconCalendar, IconClock, IconDocument, IconBox,
@@ -77,6 +77,8 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
   const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const isManagement = isManagementRole(role)
   const mayViewKpis = hasKpiAccess(role)
+  // Personalthemen (Mitarbeiter, Absenzen, Korrekturen, HR, Benutzer): nicht für den Projektleiter.
+  const personal = mayManagePersonal(role)
   const has = (m: ModuleName) => enabledModules.includes(m)
 
   async function handleLogout() {
@@ -109,6 +111,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
           <NavItem label="Meine Zeit" target="my-time" current={screen} onNav={onNav} icon={<IconClock />} />
         )}
 
+        {personal && (<>
         <div className="admin-nav-group-label">Personal</div>
         {/* Die Skill-Matrix (`staff-roles`) ist ein Reiter der Mitarbeiter — bis 2026-12
             ein eigener Punkt unter «Stammdaten». */}
@@ -139,6 +142,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         {showSettings && (
           <NavItem label="Einstellungen" target="settings" current={screen} onNav={onNav} icon={<IconSettings />} />
         )}
+        </>)}
         {showMicrosoft && (
           <NavItem label="Microsoft 365" target="microsoft" current={screen} onNav={onNav} icon={<IconSettings />} />
         )}
@@ -197,7 +201,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
             «Admin-Tools» ist mit P4 entfallen — die Werkzeuge des Betreibers
             stehen auf admin.werkora.ch (Spec §6.5). */}
         <div className="admin-nav-group-label">System</div>
-        <NavItem label="Benutzerverwaltung" target="users" current={screen} onNav={onNav} icon={<IconKey />} />
+        {personal && (
+          <NavItem label="Benutzerverwaltung" target="users" current={screen} onNav={onNav} icon={<IconKey />} />
+        )}
         {has('feature_requests') && (
           <NavItem label="Wünsche & Roadmap" target="roadmap" current={screen} onNav={onNav} icon={<IconBulb />} badge={badges?.wishes} />
         )}

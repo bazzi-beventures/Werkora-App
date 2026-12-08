@@ -7,9 +7,21 @@
 
 type Role = string | null | undefined
 
+/** «Projektleiter»: Admin-App für Projekte, Offerten, Rechnungen, Planung — ohne
+ *  Kennzahlen und ohne Personalthemen. Spiegel von PROJEKTLEITER_ROLLE im Backend. */
+export const PROJEKTLEITER_ROLLE = 'project_manager'
+
 /** Zugang zur Admin-App. */
 export function isAdminRole(role: Role): boolean {
   return role === 'admin' || role === 'management_light' || role === 'management' || role === 'superadmin'
+    || role === PROJEKTLEITER_ROLLE
+}
+
+/** Personalthemen: Mitarbeiter bearbeiten, Löhne, Benutzer, Absenzen, Zeitkorrekturen,
+ *  HR, Ferien. Jede Admin-Rolle ausser dem Projektleiter.
+ *  Spiegel von PERSONAL_ROLES in agents/routers/_guard_sitzung.py. */
+export function mayManagePersonal(role: Role): boolean {
+  return isAdminRole(role) && role !== PROJEKTLEITER_ROLLE
 }
 
 /** Geschäftsleitung (und Superadmin): Stammdaten, volle Kennzahlen. */
@@ -17,10 +29,21 @@ export function isManagementRole(role: Role): boolean {
   return role === 'management' || role === 'superadmin'
 }
 
-/** Darf Stunden- und Monatslohn sehen und setzen: jede Admin-Rolle (seit WW-85).
- *  Spiegel von LOHN_ROLLEN in agents/routers/_guard_sitzung.py. */
+// Admin-Screens der Personalthemen — der Projektleiter sieht sie nicht.
+const PERSONAL_SCREENS = new Set<string>([
+  'staff', 'staff-roles', 'bulk-clockin', 'absences', 'corrections', 'hr-reports',
+  'vacation', 'ferienplanung', 'settings', 'users',
+])
+
+/** Gehört dieser Admin-Screen zu den Personalthemen (`mayManagePersonal`)? */
+export function isPersonalScreen(screen: string): boolean {
+  return PERSONAL_SCREENS.has(screen)
+}
+
+/** Darf Stunden- und Monatslohn sehen und setzen: jede Admin-Rolle mit Personal-Zugang
+ *  (seit WW-85). Spiegel von LOHN_ROLLEN in agents/routers/_guard_sitzung.py. */
 export function mayManageWages(role: Role): boolean {
-  return isAdminRole(role)
+  return mayManagePersonal(role)
 }
 
 /** Darf das Modul Kennzahlen öffnen (Manager light nur Pipeline/Projekte/Nachkalkulation). */

@@ -31,6 +31,7 @@ const ROLLE_LABEL: Record<string, string> = {
   management_light: 'Manager light',
   management: 'Geschäftsleitung',
   admin: 'Admin',
+  project_manager: 'Projektleiter',
   user: 'Mitarbeiter',
   user_light: 'Mitarbeiter (eingeschränkt)',
 }

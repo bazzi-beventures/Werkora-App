@@ -49,7 +49,7 @@ import { hasModule, isFeatureEnabled } from '../api/modules'
 import { hasWerkzeug } from '../api/serviceBegleitung'
 import { getKreditorenZaehler, type KreditorZaehler } from '../api/kreditoren'
 import { appointmentJumpState, readScheduleView, writeScheduleView } from './operative/scheduleViewState'
-import { hasKpiAccess, isManagementRole } from '../shared/roles'
+import { hasKpiAccess, isManagementRole, isPersonalScreen, mayManagePersonal } from '../shared/roles'
 import { Theme, loadTheme, applyTheme, toggleTheme as flipTheme } from '../theme'
 import './tokens.css'
 import './admin.css'
@@ -247,10 +247,11 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
   const isManagement = isManagementRole(user.role)
   // «Einstellungen»: Geschäftsleitung — und wer «Arbeitszeiten verwalten» trägt
   // (docs/specs/zeit-verwalten-recht.md). Der Server rechnet es (/pwa/me).
-  const showSettings = isManagement || !!user.zeit_einstellungen
+  const showSettings = (isManagement || !!user.zeit_einstellungen) && mayManagePersonal(user.role)
   // «Microsoft 365»: Beta-Feature je Konto; das Backend prüft dasselbe (require_feature).
   const showMicrosoft = isFeatureEnabled(user, 'microsoft_verbindung')
   const mayViewKpis = hasKpiAccess(user.role)
+  const mayPersonal = mayManagePersonal(user.role) // Backend: require_personal
 
   const enabledModules = user.enabled_modules ?? []
   const guard = (mod: Parameters<typeof RequireModule>[0]['module'], el: JSX.Element) => (
@@ -281,6 +282,9 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       return <ComingSoon title="Kein Zugriff" />
     }
     if ((screen === 'settings' && !showSettings) || (screen === 'microsoft' && !showMicrosoft)) {
+      return <ComingSoon title="Kein Zugriff" />
+    }
+    if (!mayPersonal && isPersonalScreen(screen)) {
       return <ComingSoon title="Kein Zugriff" />
     }
     if (screen === 'kpis' && !mayViewKpis) {

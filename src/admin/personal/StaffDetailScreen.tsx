@@ -26,7 +26,6 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
   const [name, setName] = useState(member.name)
   const [kuerzel, setKuerzel] = useState(member.kuerzel ?? '')
   const [funktion, setFunktion] = useState(member.funktion ?? '')
-  const [hourlyRate, setHourlyRate] = useState(member.hourly_rate?.toString() ?? '')
   const [monthlySalary, setMonthlySalary] = useState(member.monthly_salary?.toString() ?? '')
   const [rapportpflicht, setRapportpflicht] = useState<boolean>(member.rapportpflicht)
   const [projektleiter, setProjektleiter] = useState<boolean>(member.projektleiter)
@@ -55,7 +54,6 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
         kuerzel: kuerzel || undefined,
         funktion: funktion || undefined,
         // Ohne Lohn-Recht gar nicht mitschicken — das Backend lehnt es ab.
-        hourly_rate: showWages && hourlyRate ? parseFloat(hourlyRate) : undefined,
         monthly_salary: showWages && monthlySalary ? parseFloat(monthlySalary) : undefined,
         rapportpflicht: rapportpflicht,
         projektleiter: projektleiter,
@@ -171,10 +169,6 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
               )}
               {showWages && (
               <div className="admin-form-row">
-                <div className="admin-form-group">
-                  <label className="admin-form-label">Stundenlohn (CHF)</label>
-                  <input className="admin-form-input" inputMode="decimal" value={hourlyRate} onChange={e => setHourlyRate(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="35.00" />
-                </div>
                 <div className="admin-form-group">
                   <label className="admin-form-label">Monatslohn (CHF)</label>
                   <input className="admin-form-input" inputMode="decimal" value={monthlySalary} onChange={e => setMonthlySalary(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="5500.00" />

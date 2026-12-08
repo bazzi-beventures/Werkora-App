@@ -18,6 +18,7 @@ const ARTEN: { key: GruppenArt; text: string }[] = [
 ]
 
 const ROLLEN: { key: string; text: string }[] = [
+  { key: 'project_manager', text: 'Projektleiter' },
   { key: 'admin', text: 'Admin' },
   { key: 'management_light', text: 'Management light' },
   { key: 'management', text: 'Management' },
@@ -28,7 +29,7 @@ const ROLLEN: { key: string; text: string }[] = [
 
 /** Vorlage «Führungskräfte»: alle Admin-App-Rollen (Entscheid E3). */
 const FUEHRUNGSKRAEFTE = { name: 'Führungskräfte', art: 'app_rolle' as const,
-  kriterium: ['admin', 'management_light', 'management', 'superadmin'] }
+  kriterium: ['project_manager', 'admin', 'management_light', 'management', 'superadmin'] }
 
 interface Eingabe { name: string; art: GruppenArt; kriterium: string[]; mitglieder: string[] }
 

@@ -30,7 +30,7 @@ import { useToast } from '../../admin/components/useToast'
 import { ToastHost } from '../../admin/components/ToastHost'
 import { ConfirmDialog } from '../../admin/components/ConfirmDialog'
 
-const ROLLEN = ['user', 'user_light', 'admin', 'management_light', 'management', 'superadmin']
+const ROLLEN = ['user', 'user_light', 'project_manager', 'admin', 'management_light', 'management', 'superadmin']
 
 export default function NewsletterScreen({ tenants }: { tenants: PlatformTenant[] }) {
   const [ausgaben, setAusgaben] = useState<NewsletterEdition[]>([])

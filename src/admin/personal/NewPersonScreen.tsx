@@ -29,6 +29,7 @@ const MIN_PASSWORD_LENGTH = 12
 const ROLE_LABELS: Record<string, string> = {
   user_light: 'Monteur (eingeschränkt) — nur Stempeln und eigene Rapporte',
   user: 'Monteur — Stempeln, Rapporte, Projekte lesen',
+  project_manager: 'Projektleiter — Projekte, Offerten, Rechnungen, Planung; keine Kennzahlen, kein Personal',
   admin: 'Büro — Projekte, Offerten, Rechnungen, Löhne, Benutzer anlegen',
   management_light: 'Manager light — wie Büro, zusätzlich Kennzahlen Projekt-Pipeline, Projekte & Reports und Nachkalkulation',
   management: 'Geschäftsleitung — zusätzlich KPI und Stammdaten',
@@ -58,7 +59,8 @@ function decimalInput(raw: string): string {
 export default function NewPersonScreen({ actingRole, origin = 'users', onClose, onSaved }: Props) {
   const roleOptions = useMemo(() => assignableRoles(actingRole), [actingRole])
   const mayCreateFunction = isManagementRole(actingRole)
-  // Stunden- und Monatslohn: jede Admin-Rolle (WW-85; Backend lehnt sie sonst ab).
+  // Monatslohn: jede Admin-Rolle (WW-85; Backend lehnt ihn sonst ab). Den Stundenlohn
+  // (staff.hourly_rate) fragt die Maske nicht mehr ab: er floss in keine Rechnung ein.
   const showWages = mayManageWages(actingRole)
 
   // Person
@@ -81,7 +83,6 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [pensum, setPensum] = useState('100')
   const [vacationDays, setVacationDays] = useState('')
-  const [hourlyRate, setHourlyRate] = useState('')
   const [monthlySalary, setMonthlySalary] = useState('')
   const [rapportpflicht, setRapportpflicht] = useState(true)
   const [projektleiter, setProjektleiter] = useState(false)
@@ -113,7 +114,6 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
     return {
       kuerzel: kuerzel.trim() || null,
       funktion: resolvedFunktion || null,
-      hourly_rate: showWages && hourlyRate ? parseFloat(hourlyRate) : null,
       monthly_salary: showWages && monthlySalary ? parseFloat(monthlySalary) : null,
       rapportpflicht,
       projektleiter,
@@ -370,18 +370,6 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
 
             {showWages && (
             <div className="admin-form-row">
-              <div className="admin-form-group">
-                <label className="admin-form-label" htmlFor="np-hourly">Stundenlohn (CHF)</label>
-                <input
-                  id="np-hourly"
-                  className="admin-form-input"
-                  inputMode="decimal"
-                  value={hourlyRate}
-                  onChange={e => setHourlyRate(decimalInput(e.target.value))}
-                  placeholder="35.00"
-                />
-                <div className="admin-form-hint">Interner Lohn für die Kostenrechnung — nicht der Satz auf der Rechnung.</div>
-              </div>
               <div className="admin-form-group">
                 <label className="admin-form-label" htmlFor="np-monthly">Monatslohn (CHF)</label>
                 <input
