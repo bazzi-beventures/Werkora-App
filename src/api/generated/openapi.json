@@ -2600,6 +2600,22 @@
         }
       }
     },
+    "/pwa/admin/tenant/firmensitz": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Firmensitz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/tenant/termin-farben": {
       "put": {
         "responses": {
@@ -7369,6 +7385,36 @@
           "hauptsitz_kanton",
           "kantone"
         ]
+      },
+      "Firmensitz": {
+        "properties": {
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "description": "Koordinate des Firmensitzes (WGS84) — Startausschnitt der Auftragskarte.\nBeide `null`, wenn der Betrieb keine Adresse hat oder swisstopo sie nicht kennt."
       },
       "Fixposition": {
         "properties": {

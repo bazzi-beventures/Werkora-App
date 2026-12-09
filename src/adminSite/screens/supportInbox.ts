@@ -19,6 +19,24 @@ export const TAB_LABEL: Record<InboxTab, string> = {
   alle: 'Alle',
 }
 
+/** Rolle des Melders im Klartext — dieselben Namen wie im Profil
+ *  (admin/system/AdminProfileScreen.tsx). Unbekanntes bleibt roh stehen. */
+const ROLLE_LABEL: Record<string, string> = {
+  user_light: 'Mitarbeiter (Zeiterfassung)',
+  user: 'Mitarbeiter',
+  project_manager: 'Projektleiter',
+  admin: 'Administrator',
+  management_light: 'Manager light',
+  management: 'Geschäftsleitung',
+  superadmin: 'Superadmin',
+}
+
+/** «Isabelle Zecchini (Administrator)» — Rolle nur, wenn sie bekannt ist. */
+export function melderLabel(name?: string | null, role?: string | null): string {
+  const rolle = role ? (ROLLE_LABEL[role] ?? role) : ''
+  return `${name || '—'}${rolle ? ` (${rolle})` : ''}`
+}
+
 const OPEN: SupportStatus[] = ['offen', 'in_arbeit']
 
 export function isOpen(status: SupportStatus): boolean {

@@ -8,7 +8,7 @@
 // Spec: docs/specs/einsatzplanung-auftragskarte.md §3.3
 
 import { describe, expect, it } from 'vitest'
-import { boundsOf, buildMapPoints, personentage, summeGewichte } from './mapWeight'
+import { boundsOf, buildMapPoints, personentage, SITZ_MIN_HALBKANTE, startAusschnitt, summeGewichte } from './mapWeight'
 import type { CalendarEntry } from './scheduleShared'
 
 // Minimaler Eintrag — die Felder, die keine Rolle spielen, interessieren die
@@ -150,5 +150,44 @@ describe('summeGewichte / boundsOf', () => {
 
   it('ohne Punkte gibt es keine Box — die Karte zeigt dann die ganze Schweiz', () => {
     expect(boundsOf([])).toBeNull()
+  })
+})
+
+describe('startAusschnitt', () => {
+  const SITZ = { lat: 47.0, lon: 8.0 }
+  const mitte = (box: [[number, number], [number, number]] | null) =>
+    box && [(box[0][0] + box[1][0]) / 2, (box[0][1] + box[1][1]) / 2]
+
+  it('ohne Einsätze: der Firmensitz in der Mitte, Region darum', () => {
+    const box = startAusschnitt([], SITZ)
+    expect(mitte(box)).toEqual([8.0, 47.0])
+    expect(box).toEqual([
+      [8.0 - SITZ_MIN_HALBKANTE, 47.0 - SITZ_MIN_HALBKANTE],
+      [8.0 + SITZ_MIN_HALBKANTE, 47.0 + SITZ_MIN_HALBKANTE],
+    ])
+  })
+
+  it('der Sitz bleibt in der Mitte, auch wenn alle Einsätze auf einer Seite liegen', () => {
+    const points = buildMapPoints([
+      entry({ id: 'a1', object_lat: 47.5, object_lon: 8.1 }),
+      entry({ id: 'a2', object_lat: 46.9, object_lon: 9.0 }),
+    ], 'ZH')
+    const box = startAusschnitt(points.geojson.features, SITZ)
+    const [m0, m1] = mitte(box) as number[]
+    expect(m0).toBeCloseTo(8.0)
+    expect(m1).toBeCloseTo(47.0)
+    // Der entfernteste Einsatz ist im Bild.
+    expect(box![1][0]).toBeCloseTo(9.0)
+    expect(box![1][1]).toBeCloseTo(47.5)
+    expect(box![0][0]).toBeCloseTo(7.0)
+  })
+
+  it('ohne Sitz wie bisher die Box über die Einsätze', () => {
+    const points = buildMapPoints([
+      entry({ id: 'a1', object_lat: 47.0, object_lon: 8.0 }),
+      entry({ id: 'a2', object_lat: 46.5, object_lon: 9.5 }),
+    ], 'ZH')
+    expect(startAusschnitt(points.geojson.features, null)).toEqual([[8.0, 46.5], [9.5, 47.0]])
+    expect(startAusschnitt([], null)).toBeNull()
   })
 })

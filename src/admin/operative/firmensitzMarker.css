@@ -1,0 +1,18 @@
+/* Firmensitz auf der Auftragskarte (ProjectScheduleMap.tsx): die Karte öffnet mit
+   ihm in der Mitte. Ein Quadrat statt eines Kreises, damit er nie mit einem
+   Einsatz oder Cluster verwechselt wird; Farben aus den Karten-Tokens.
+   Kein `transform` hier: damit positioniert MapLibre den Marker selbst. */
+.project-map-sitz {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--map-cluster-ring);
+  box-shadow: 0 0 0 3px var(--map-point), 0 1px 4px rgba(15, 23, 42, 0.35);
+  pointer-events: none;
+}
+/* In der Legende steht er in der Zeile, nicht auf der Karte. */
+.project-map-sitz-legende {
+  display: inline-block;
+  margin-left: 12px;
+  flex-shrink: 0;
+}

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import type { SupportTicket } from '../../api/support'
 import {
-  ageLabel, ageTone, inboxView, isUnread, routeLabel, routeLabelAny, tabCounts, waitTone,
+  ageLabel, ageTone, inboxView, isUnread, melderLabel, routeLabel, routeLabelAny, tabCounts, waitTone,
 } from './supportInbox'
 
 const NOW = new Date('2026-09-25T12:00:00Z').getTime()
@@ -117,5 +117,15 @@ describe('Rückfrage — Reiter «Wartet auf Mandant» (support-rueckfrage.md §
     expect(waitTone(rows[1], NOW)).toBe('ok')
     expect(waitTone(rows[2], NOW)).toBe('warn')
     expect(waitTone(tk({ status: 'offen', waiting_since: '2026-09-01T10:00:00Z' }), NOW)).toBe('ok')
+  })
+})
+
+describe('melderLabel', () => {
+  it('nennt die Rolle im Klartext, Unbekanntes roh, fehlende gar nicht', () => {
+    expect(melderLabel('Isabelle Zecchini', 'admin')).toBe('Isabelle Zecchini (Administrator)')
+    expect(melderLabel('Anna', 'project_manager')).toBe('Anna (Projektleiter)')
+    expect(melderLabel('Anna', 'neu_rolle')).toBe('Anna (neu_rolle)')
+    expect(melderLabel('Anna', '')).toBe('Anna')
+    expect(melderLabel(null, null)).toBe('—')
   })
 })

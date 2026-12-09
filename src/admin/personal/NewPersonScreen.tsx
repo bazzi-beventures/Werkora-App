@@ -82,6 +82,7 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
   const [kuerzel, setKuerzel] = useState('')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [pensum, setPensum] = useState('100')
+  const [eintrittAm, setEintrittAm] = useState('')
   const [vacationDays, setVacationDays] = useState('')
   const [monthlySalary, setMonthlySalary] = useState('')
   const [rapportpflicht, setRapportpflicht] = useState(true)
@@ -120,6 +121,7 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
       vacation_days_per_year: vacationDays ? parseInt(vacationDays, 10) : null,
       date_of_birth: dateOfBirth || null,
       pensum: pensum ? Math.max(0, Math.min(100, parseInt(pensum, 10))) : 100,
+      eintritt_am: eintrittAm || null,
     }
   }
 
@@ -339,6 +341,18 @@ export default function NewPersonScreen({ actingRole, origin = 'users', onClose,
                 </div>
               </div>
             )}
+
+            <div className="admin-form-group">
+              <label className="admin-form-label" htmlFor="np-eintritt">Eintrittsdatum</label>
+              <input
+                id="np-eintritt"
+                className="admin-form-input"
+                type="date"
+                value={eintrittAm}
+                onChange={e => setEintrittAm(e.target.value)}
+              />
+              <div className="admin-form-hint">Erster Arbeitstag. Soll und Saldo zählen erst ab hier.</div>
+            </div>
 
             <div className="admin-form-row">
               <div className="admin-form-group">

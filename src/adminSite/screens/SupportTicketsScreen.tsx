@@ -31,6 +31,7 @@ import {
   ageTone,
   inboxView,
   isUnread,
+  melderLabel,
   routeLabel,
   routeLabelAny,
   tabCounts,
@@ -142,6 +143,7 @@ function TicketDetail({ ticket, now, onBack, onChanged }: DetailProps) {
   const { toast, showToast } = useToast()
   const snapshot = ticket.snapshot ?? {}
   const crumbs = snapshot.client?.breadcrumbs ?? []
+  const recentProjects = snapshot.client?.recent_projects ?? []
   const errors = snapshot.errors ?? []
   const audit = snapshot.audit ?? []
   const health = snapshot.health ?? []
@@ -280,7 +282,7 @@ function TicketDetail({ ticket, now, onBack, onChanged }: DetailProps) {
             </>
           )}
           {' · '}
-          {ticket.created_by_name || '—'}{ticket.created_by_role ? ` (${ticket.created_by_role})` : ''}
+          {melderLabel(ticket.created_by_name, ticket.created_by_role)}
         </div>
         <div className="support-detail-meta">
           {routeLabel(ticket.route, ticket.app_context)}
@@ -347,6 +349,13 @@ function TicketDetail({ ticket, now, onBack, onChanged }: DetailProps) {
         {crumbs.length > 0 && (
           <Section title="Was der Nutzer getan hat (letzte Schritte)" count={crumbs.length}>
             <pre className="elog-pre">{crumbs.map(c => `${c.t}  ${c.kind.padEnd(9)} ${c.detail}`).join('\n')}</pre>
+          </Section>
+        )}
+        {recentProjects.length > 0 && (
+          <Section title="Zuletzt geöffnete Projekte" count={recentProjects.length}>
+            <pre className="elog-pre">{recentProjects.map(
+              p => `${fmtDateTime(p.at)}  ${p.nummer || '—'}  ${p.name}`,
+            ).join('\n')}</pre>
           </Section>
         )}
         {audit.length > 0 && (
@@ -501,7 +510,7 @@ function TicketRow({ ticket: t, now, selected, onOpen }: {
         <span className="support-row-tenant">{t.tenant_name ?? 'Plattform'}</span>
       </span>
       <span className="support-row-line2">
-        {t.created_by_name || '—'} · {routeLabel(t.route, t.app_context)}
+        {melderLabel(t.created_by_name, t.created_by_role)} · {routeLabel(t.route, t.app_context)}
         {t.status === 'in_arbeit' && ' · in Arbeit'}
         {t.status === 'wartet' && (
           <span className={`support-age support-age--${waitTone(t, now)}`}>

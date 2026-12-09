@@ -5340,6 +5340,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/tenant/firmensitz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Firmensitz"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/tenant/termin-farben": {
         parameters: {
             query?: never;
@@ -7817,6 +7852,14 @@ export interface components {
             hauptsitz_kanton: string;
             /** @description Wählbare Kantonskürzel. */
             kantone: string[];
+        };
+        /**
+         * @description Koordinate des Firmensitzes (WGS84) — Startausschnitt der Auftragskarte.
+         *     Beide `null`, wenn der Betrieb keine Adresse hat oder swisstopo sie nicht kennt.
+         */
+        Firmensitz: {
+            lat: number | null;
+            lon: number | null;
         };
         Fixposition: {
             item_name: string;

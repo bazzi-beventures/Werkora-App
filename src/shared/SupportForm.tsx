@@ -526,6 +526,7 @@ export default function SupportForm({ route, appContext, mine }: Props) {
         Mit deiner Meldung werden die letzten Minuten Aktivität deiner Firma in
         Werkora (wer hat was geändert, aufgetretene Fehler) sowie technische
         Angaben zu deinem Gerät an den Werkora-Support übermittelt.
+        {appContext === 'admin' && ' Dazu die fünf Projekte, die du zuletzt geöffnet hast.'}
         {voiceSupported && ' Diktierst du, geht die Aufnahme zur Umwandlung in Text an '
           + 'Mistral (Rechenzentrum Frankreich) und wird nicht gespeichert.'}
       </div>

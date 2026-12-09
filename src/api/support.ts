@@ -1,5 +1,7 @@
 import { apiFetch, apiFormFetch } from './client'
 import { getBreadcrumbs } from '../shared/breadcrumbs'
+import { zuletztFuerSupport } from '../shared/zuletztProjekte'
+import { getMe } from './auth'
 
 // ────────────────────────────────────────────────────────────────────────────
 // Support-Meldung — Spec docs/specs/support-ticket.md
@@ -19,14 +21,24 @@ export type SupportTicketCreated = {
   attachment_count: number
 }
 
-/** Technischer Kontext des Geräts — bewusst nur Rahmendaten, keine Inhalte. */
-function clientContext(route: string) {
+/** Technischer Kontext des Geräts — bewusst nur Rahmendaten, keine Inhalte.
+ *  Aus dem Admin dazu die fünf zuletzt geöffneten Projekte (ohne Kunde): «ich
+ *  finde X nicht» ist ohne sie kaum nachzustellen. */
+async function clientContext(route: string, appContext: 'pwa' | 'admin') {
+  let recentProjects: ReturnType<typeof zuletztFuerSupport> = []
+  if (appContext === 'admin') {
+    // Die Liste liegt pro Konto im Browser; ohne /pwa/me geht die Meldung ohne sie.
+    recentProjects = await getMe()
+      .then(me => zuletztFuerSupport(me.authorized_user_id ?? null))
+      .catch(() => [])
+  }
   return {
     route,
     user_agent: navigator.userAgent,
     viewport: `${window.innerWidth}x${window.innerHeight}`,
     online: navigator.onLine,
     breadcrumbs: getBreadcrumbs(),
+    recent_projects: recentProjects,
   }
 }
 
@@ -39,7 +51,7 @@ export async function sendSupportTicket(
   form.append('message', message)
   form.append('route', opts.route)
   form.append('app_context', opts.appContext)
-  form.append('client_context', JSON.stringify(clientContext(opts.route)))
+  form.append('client_context', JSON.stringify(await clientContext(opts.route, opts.appContext)))
   for (const file of files.slice(0, MAX_SUPPORT_FILES)) form.append('files', file)
   return apiFormFetch<SupportTicketCreated>('/pwa/support/tickets', form)
 }
@@ -274,6 +286,8 @@ export type SupportSnapshot = {
     viewport?: string
     online?: boolean
     breadcrumbs?: { t: string; kind: string; detail: string }[]
+    /** Zuletzt im Admin geöffnete Projekte, neueste zuerst (höchstens 5). */
+    recent_projects?: { id: string; name: string; nummer: string; at: string }[]
   }
   /** Namen der Quellen, die beim Bauen ausgefallen sind. Leer = vollständig. */
   partial?: string[]

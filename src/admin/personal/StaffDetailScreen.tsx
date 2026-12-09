@@ -32,6 +32,7 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
   const [vacationDays, setVacationDays] = useState(member.vacation_days_per_year?.toString() ?? '')
   const [dateOfBirth, setDateOfBirth] = useState(member.date_of_birth ?? '')
   const [pensum, setPensum] = useState(member.pensum?.toString() ?? '100')
+  const [eintrittAm, setEintrittAm] = useState(member.eintritt_am ?? '')
   const [filialeId, setFilialeId] = useState(member.filiale_id ?? '')
   const filialenListe = useFilialen(filialen).data
   const [saving, setSaving] = useState(false)
@@ -60,6 +61,8 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
         vacation_days_per_year: vacationDays ? parseInt(vacationDays) : undefined,
         date_of_birth: dateOfBirth || undefined,
         pensum: pensum ? Math.max(0, Math.min(100, parseInt(pensum))) : 100,
+        // "" setzt zurück — sonst liesse sich ein falsch erfasstes Datum nie mehr leeren.
+        eintritt_am: eintrittAm,
         // "" = Hauptsitz; ohne Flag gar nicht mitschicken.
         ...(filialen ? { filiale_id: filialeId } : {}),
       })
@@ -135,6 +138,19 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
                   <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
                     Leer = Standard aus Konfiguration (ggf. alters-basiert).
                   </div>
+                </div>
+              </div>
+              <div className="admin-form-group">
+                <label className="admin-form-label" htmlFor="staff-eintritt">Eintrittsdatum</label>
+                <input
+                  id="staff-eintritt"
+                  className="admin-form-input"
+                  type="date"
+                  value={eintrittAm}
+                  onChange={e => setEintrittAm(e.target.value)}
+                />
+                <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
+                  Erster Arbeitstag. Soll und Saldo zählen erst ab hier. Leer = wie bisher.
                 </div>
               </div>
               <div className="admin-form-group">

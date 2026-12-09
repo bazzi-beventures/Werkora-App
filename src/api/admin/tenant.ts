@@ -127,6 +127,14 @@ export interface TenantSchedulingResponse {
   defaults: SchedulingConfig
 }
 
+/** Firmensitz als Koordinate — Startausschnitt der Auftragskarte
+ *  (docs/specs/einsatzplanung-auftragskarte.md §7.3). Beide `null` ohne Treffer. */
+export type Firmensitz = Antwort<'Firmensitz'>
+
+export async function getFirmensitz(): Promise<Firmensitz> {
+  return apiFetch<Firmensitz>('/pwa/admin/tenant/firmensitz')
+}
+
 export async function getSchedulingConfig(): Promise<TenantSchedulingResponse> {
   return apiFetch<TenantSchedulingResponse>('/pwa/admin/tenant/scheduling')
 }

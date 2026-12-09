@@ -143,3 +143,30 @@ export function boundsOf(
   }
   return [[west, sued], [ost, nord]]
 }
+
+/** Halbe Kantenlänge des Startausschnitts um den Firmensitz, wenn kein Einsatz
+ *  weiter weg liegt (Grad). Rund 15 km nach Norden und Süden — die Region um den
+ *  Betrieb, nicht sein Hinterhof. */
+export const SITZ_MIN_HALBKANTE = 0.15
+
+/**
+ * Startausschnitt der Karte, **mit dem Firmensitz in der Mitte**.
+ *
+ * Die Kanten liegen symmetrisch um den Sitz, so weit, dass auch der entfernteste
+ * Einsatz des Zeitraums im Bild ist — nie enger als {@link SITZ_MIN_HALBKANTE}.
+ * Ohne Sitz (keine Adresse, nicht gefunden, Abruf gescheitert) wie bisher die
+ * Bounding-Box der Punkte; `null` = ganze Schweiz.
+ */
+export function startAusschnitt(
+  features: MapFeature[], sitz: { lat: number; lon: number } | null,
+): [[number, number], [number, number]] | null {
+  if (!sitz) return boundsOf(features)
+  let halbLon = SITZ_MIN_HALBKANTE
+  let halbLat = SITZ_MIN_HALBKANTE
+  for (const f of features) {
+    const [lon, lat] = f.geometry.coordinates
+    halbLon = Math.max(halbLon, Math.abs(lon - sitz.lon))
+    halbLat = Math.max(halbLat, Math.abs(lat - sitz.lat))
+  }
+  return [[sitz.lon - halbLon, sitz.lat - halbLat], [sitz.lon + halbLon, sitz.lat + halbLat]]
+}

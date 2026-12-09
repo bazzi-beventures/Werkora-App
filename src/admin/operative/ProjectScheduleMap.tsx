@@ -14,13 +14,17 @@
 // Spec: docs/specs/einsatzplanung-auftragskarte.md §7
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { maplibregl, SWISSTOPO_STYLE } from './maplibre'
 import { kartenFehlerBehandeln } from './kartenFehler'
 import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import './firmensitzMarker.css'
 
 import EventHoverCard from './EventHoverCard'
-import { boundsOf, buildMapPoints, summeGewichte, type MapFeature } from './mapWeight'
+import { buildMapPoints, startAusschnitt, summeGewichte, type MapFeature } from './mapWeight'
+import { getFirmensitz } from '../../api/admin/tenant'
+import { queryClient } from '../../shared/queryClient'
 import { shiftISO, toDateStr } from '../utils/calendarHelpers'
 import { useTheme } from '../../theme'
 import type { CalendarEntry, HoverState, StaffLite } from './scheduleShared'
@@ -32,8 +36,12 @@ import type { CalendarEntry, HoverState, StaffLite } from './scheduleShared'
 // Quellenangabe ist Auflage der swisstopo-Nutzungsbedingungen, nicht Kür.
 const ATTRIBUTION = '© swisstopo'
 
-// Ganze Schweiz — Startausschnitt, wenn es keinen einzigen Punkt gibt.
+// Ganze Schweiz — Startausschnitt, wenn es weder Firmensitz noch Punkt gibt.
 const SCHWEIZ_BOUNDS: [[number, number], [number, number]] = [[5.9, 45.8], [10.5, 47.8]]
+
+// Der Firmensitz ändert sich fast nie; einmal je Sitzung reicht. Ein Fehler
+// (Netz, Spalte noch nicht da) heisst nur: alter Startausschnitt.
+const FIRMENSITZ_KEY = ['einsatzplanung', 'firmensitz'] as const
 
 const SOURCE_ID = 'auftraege'
 const POINT_LAYER = 'auftraege-punkt'
@@ -130,6 +138,7 @@ export default function ProjectScheduleMap({
   // diesen Bestand würde jeder Frame alle Marker neu aufbauen und das Hovern
   // wäre unmöglich.
   const markerRef = useRef<Map<string, Marker>>(new Map())
+  const sitzMarkerRef = useRef<Marker | null>(null)
 
   const theme = useTheme()
   const [wochen, setWochen] = useState(readPeriod)
@@ -137,6 +146,19 @@ export default function ProjectScheduleMap({
   const [ladefehler, setLadefehler] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   const [aggregat, setAggregat] = useState<AggregatState | null>(null)
+
+  const { data: firmensitzDaten, isPending: firmensitzLaedt } = useQuery({
+    queryKey: FIRMENSITZ_KEY,
+    queryFn: getFirmensitz,
+    staleTime: Infinity,
+  }, queryClient)
+  const sitzLat = firmensitzDaten?.lat
+  const sitzLon = firmensitzDaten?.lon
+  const sitz = useMemo(
+    () => (typeof sitzLat === 'number' && typeof sitzLon === 'number'
+      ? { lat: sitzLat, lon: sitzLon } : null),
+    [sitzLat, sitzLon],
+  )
 
   // Heute einmal beim Mounten festhalten. Gleiches Muster wie `currentDate` im
   // Kalender — und die Karte lebt nie über Mitternacht hinaus offen.
@@ -233,6 +255,8 @@ export default function ProjectScheduleMap({
       if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current)
       for (const marker of markers.values()) marker.remove()
       markers.clear()
+      sitzMarkerRef.current?.remove()
+      sitzMarkerRef.current = null
       map.remove()
       mapRef.current = null
     }
@@ -255,11 +279,34 @@ export default function ProjectScheduleMap({
     for (const marker of markerRef.current.values()) marker.remove()
     markerRef.current.clear()
 
-    const box = boundsOf(points.geojson.features)
+    // Den Ausschnitt erst setzen, wenn klar ist, ob es einen Firmensitz gibt —
+    // sonst springt die Karte zuerst auf die Einsätze und dann auf den Sitz.
+    if (firmensitzLaedt) return
+    // Startausschnitt mit dem Firmensitz in der Mitte (mapWeight.startAusschnitt).
+    const box = startAusschnitt(points.geojson.features, sitz)
     map.fitBounds(box ?? SCHWEIZ_BOUNDS, { padding: 48, maxZoom: 12, duration: 400 })
     setHover(null)
     setAggregat(null)
-  }, [points, ready])
+  }, [points, ready, sitz, firmensitzLaedt])
+
+  // ── Firmensitz markieren ──────────────────────────────────────────────────
+  // Ein HTML-Marker wie die Cluster: folgt dem Theme per CSS, kein Canvas-Layer.
+  // Ohne ihn wäre unklar, warum die Karte gerade dort steht.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !sitz) return
+    const el = document.createElement('div')
+    el.className = 'project-map-sitz'
+    el.title = 'Firmensitz'
+    el.setAttribute('role', 'img')
+    el.setAttribute('aria-label', 'Firmensitz')
+    const marker = new maplibregl.Marker({ element: el }).setLngLat([sitz.lon, sitz.lat]).addTo(map)
+    sitzMarkerRef.current = marker
+    return () => {
+      marker.remove()
+      if (sitzMarkerRef.current === marker) sitzMarkerRef.current = null
+    }
+  }, [ready, sitz])
 
   // ── Farbe der Einzelpunkte beim Theme-Wechsel nachziehen ──────────────────
   // Nur der Canvas-Layer braucht das; die Cluster-Marker sind HTML und folgen
@@ -512,6 +559,7 @@ export default function ProjectScheduleMap({
         <span className="project-map-cluster project-map-cluster-mittel project-map-legend-chip" aria-hidden="true">8</span>
         <span className="project-map-cluster project-map-cluster-gross project-map-legend-chip" aria-hidden="true">20</span>
         <span>Einsätze in der Umgebung — Klick zoomt hinein</span>
+        {sitz && <><span className="project-map-sitz project-map-sitz-legende" aria-hidden="true" /><span>Firmensitz</span></>}
         <span className="project-map-legend-hint">
           Ab Zoomstufe {CLUSTER_MAX_ZOOM + 1} steht jeder Einsatz einzeln: Zeiger darauf zeigt die Details,
           Doppelklick öffnet das Projekt.

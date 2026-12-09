@@ -10,23 +10,11 @@
 
 import type { Project } from '../../api/admin/projects'
 import { projectCustomerName } from '../utils/project'
+import { type ZuletztEintrag, ZULETZT_MAX } from '../../shared/zuletztProjekte'
 
-const KEY_PREFIX = 'zuletzt-projekte:'
-/** So viele Projekte merkt sich die Liste — die ältesten fallen heraus. */
-export const ZULETZT_MAX = 30
-
-export interface ZuletztEintrag {
-  id: string
-  name: string
-  nummer: string | null
-  kunde: string | null
-  /** Zeitpunkt des letzten Öffnens, ISO-UTC. */
-  at: string
-}
-
-function storageKey(userId: string): string {
-  return `${KEY_PREFIX}${userId}`
-}
+// Speicher (Key, Lesen, Schreiben) liegt in shared/ — die Support-Meldung liest
+// dieselbe Liste. Hier re-exportiert, damit die Admin-Seite eine Quelle hat.
+export { leseZuletzt, schreibeZuletzt, ZULETZT_MAX, type ZuletztEintrag } from '../../shared/zuletztProjekte'
 
 /** Eintrag aus einer Projektzeile. Name und Kunde werden mitgemerkt, damit die
  *  Liste ohne Abfrage gezeichnet werden kann. */
@@ -48,34 +36,6 @@ export function merke(
   max: number = ZULETZT_MAX,
 ): ZuletztEintrag[] {
   return [eintrag, ...liste.filter(e => e.id !== eintrag.id)].slice(0, max)
-}
-
-function istEintrag(x: unknown): x is ZuletztEintrag {
-  if (!x || typeof x !== 'object') return false
-  const e = x as Record<string, unknown>
-  return typeof e.id === 'string' && typeof e.name === 'string' && typeof e.at === 'string'
-}
-
-export function leseZuletzt(userId: string | null): ZuletztEintrag[] {
-  if (!userId) return []
-  try {
-    const raw = localStorage.getItem(storageKey(userId))
-    if (!raw) return []
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter(istEintrag).slice(0, ZULETZT_MAX)
-  } catch {
-    // Kaputter Wert oder gesperrter Speicher (privates Fenster): leer.
-    return []
-  }
-}
-
-export function schreibeZuletzt(userId: string, liste: readonly ZuletztEintrag[]): void {
-  try {
-    localStorage.setItem(storageKey(userId), JSON.stringify(liste))
-  } catch {
-    // Ohne Speicher gilt die Liste nur bis zum Neuladen — kein Fehler wert.
-  }
 }
 
 function lokalerTag(d: Date): string {

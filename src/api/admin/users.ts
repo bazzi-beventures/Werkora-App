@@ -77,6 +77,7 @@ export interface StaffProfileInput {
   vacation_days_per_year?: number | null
   date_of_birth?: string | null
   pensum?: number | null
+  eintritt_am?: string | null
 }
 
 export interface CreateUserInput {
