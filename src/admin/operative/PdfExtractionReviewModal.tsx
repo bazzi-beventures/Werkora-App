@@ -5,6 +5,7 @@ import { fmtCHF } from '../utils/format'
 import { parseNum, factorToPct, pctToFactor } from '../utils/quotePricing'
 import type { Antwort } from '../../api/generated'
 import { buildConfirmedRow, cardOfferTotal } from './pdfExtractionRows'
+import { GriesserPruefKarte, GriesserSumme } from './GriesserPruefKarte'
 import type { ConfirmedExtraProduct, PositionState, RowState } from './pdfExtractionRows'
 
 // Antwort des PDF-Imports — generiert aus agents/routers/antworten/offerten_vorgaben.py.
@@ -37,10 +38,14 @@ interface Props {
   suppliers?: SupplierOption[]
   /** Nur manueller Modus: alle Preisregeln; werden nach gewähltem Lieferanten gefiltert. */
   pricingRules?: SupplierPricingRule[]
+  /** Beta `griesser_pruefmaske`: Griesser-Prüfung mit Produkt- und Raumtiteln. */
+  gruppenTitel?: boolean
 }
 
-function buildConfirmed(rows: RowState[], supplierId: string | null): ConfirmedExtraProduct[] {
-  return rows.flatMap(row => buildConfirmedRow(row, supplierId))
+function buildConfirmed(
+  rows: RowState[], supplierId: string | null, gruppen = false,
+): ConfirmedExtraProduct[] {
+  return rows.flatMap(row => buildConfirmedRow(row, supplierId, { gruppen }))
 }
 
 // Stück-Sicht der Karte: alle erzeugten Zeilen (Produktzeile + separate Zeilen) zum
@@ -62,7 +67,7 @@ const LABEL_STYLE: React.CSSProperties = {
 
 export function PdfExtractionReviewModal({
   data, onCancel, onConfirm,
-  mode = 'pdf', suppliers = [], pricingRules = [],
+  mode = 'pdf', suppliers = [], pricingRules = [], gruppenTitel = false,
 }: Props) {
   const isManual = mode === 'manual'
 
@@ -90,6 +95,11 @@ export function PdfExtractionReviewModal({
   // Griesser-Positionen sind eigenständige, bereits rabattierte POS-Zeilen (je Raum/Fenster) —
   // jede soll standardmässig angehakt UND als eigene Offert-Zeile ausgewiesen werden.
   const isGriesser = data.supplier === 'griesser'
+  // Beta: die Karten-Ansicht mit Raum-Überschriften passt aufs Griesser-Layout (POS je
+  // Fenster, Raum, Masse); Stobag und manuelle Erfassung behalten ihre Karte.
+  const neueMaske = gruppenTitel && isGriesser && !isManual
+  // Neue Maske: die erste Karte offen, weitere eingeklappt (Kopf zeigt den VK).
+  const [offen, setOffen] = useState<Set<number>>(() => new Set([0]))
 
   const [rows, setRows] = useState<RowState[]>(() =>
     (data.products ?? []).map(p => {
@@ -105,6 +115,7 @@ export function PdfExtractionReviewModal({
         margin_pct: String(factorToPct(factor)),
         positions: (p.positions ?? []).map(pos => ({
           label: pos.label,
+          pos: pos.pos ?? '',
           ek_price: String(pos.ek_price ?? 0),
           // Griesser: jede Position ist eine echte Offert-Zeile → angehakt + separat.
           // Stobag: Minus-Positionen sind Lieferanten-/Einkaufsrabatte des Tenants (z. B. „WebShop
@@ -178,7 +189,10 @@ export function PdfExtractionReviewModal({
       : 'Positionen — anhaken übernimmt in den EK, „separat" wird eigene Zeile · Lieferanten-Rabatte (Minus) sind standardmässig abgewählt'
   }
 
-  const confirmed = useMemo(() => buildConfirmed(rows, supplierId), [rows, supplierId])
+  // Titel über mehrzeiligen Karten gelten für jeden Lieferanten (auch manuell); die
+  // neue Karten-Ansicht selbst ist auf das Griesser-Layout (POS, Raum, Masse) gebaut.
+  const confirmed = useMemo(
+    () => buildConfirmed(rows, supplierId, gruppenTitel), [rows, supplierId, gruppenTitel])
 
   function handleConfirm() {
     onConfirm(confirmed)
@@ -272,9 +286,41 @@ export function PdfExtractionReviewModal({
           </div>
         )}
 
+        {neueMaske && (
+          <GriesserSumme
+            produkte={rows.length}
+            positionen={rows.reduce((s, r) => s + r.positions.length, 0)}
+            gewaehlt={confirmed.length}
+            ek={confirmed.reduce((s, l) => s + l.ek_price * parseNum(l.quantity), 0)}
+            vk={confirmed.reduce((s, l) => s + parseNum(l.unit_price) * parseNum(l.quantity), 0)}
+            stimmt={(data.warnings ?? []).length === 0}
+          />
+        )}
+
         {/* Karten pro Produkt */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {rows.map((row, i) => {
+          {neueMaske && rows.map((row, i) => (
+            <GriesserPruefKarte
+              key={i}
+              nummer={i + 1}
+              row={row}
+              kategorien={rules.map(r => r.category)}
+              offen={offen.has(i)}
+              totals={cardTotals(row, supplierId)}
+              onToggle={() => setOffen(o => {
+                const n = new Set(o)
+                if (n.has(i)) n.delete(i)
+                else n.add(i)
+                return n
+              })}
+              onRow={patch => updateRow(i, patch)}
+              onCategory={c => onCategoryChange(i, c)}
+              onPosition={(k, patch) => updatePosition(i, k, patch)}
+              onAddPosition={() => addPosition(i)}
+              onRemovePosition={k => removePosition(i, k)}
+            />
+          ))}
+          {!neueMaske && rows.map((row, i) => {
             const totals = cardTotals(row, supplierId)
             const offerTotal = cardOfferTotal(row, supplierId)
             const hasPositions = row.positions.length > 0
@@ -485,7 +531,9 @@ export function PdfExtractionReviewModal({
           <div style={{ flex: 1 }} />
           <button className="admin-btn admin-btn-secondary" onClick={onCancel}>Abbrechen</button>
           <button className="admin-btn admin-btn-primary" onClick={handleConfirm} disabled={confirmed.length === 0}>
-            Übernehmen ({confirmed.length})
+            {neueMaske
+              ? `${confirmed.length} ${confirmed.length === 1 ? 'Position' : 'Positionen'} in die Offerte übernehmen`
+              : `Übernehmen (${confirmed.length})`}
           </button>
         </div>
       </div>

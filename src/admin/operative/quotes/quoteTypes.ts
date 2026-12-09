@@ -55,6 +55,7 @@ export interface ExtraProductRow {
   supplier_id?: string | null
   category?: string | null
   positions?: ConfirmedPosition[]  // Stobag/Griesser: Auswahl-Breakdown der Produktzeile (Metadaten)
+  gruppe?: string  // Titel über der Zeile auf Offerte/Rechnung (Beta griesser_pruefmaske)
   optional?: boolean  // Eventualposition (Workflow "optionale_positionen"): nicht im Total
 }
 
@@ -103,6 +104,7 @@ export type EditExtraRow = EditFreeRow & {
   supplier_id?: string | null
   category?: string | null
   positions?: ConfirmedPosition[]
+  gruppe?: string
 }
 // `werkora_bonus` markiert die automatisch ergänzte Endziffern-Aufrundung
 // (Feature `werkora_bonus`). Das Flag wird beim Bearbeiten unverändert

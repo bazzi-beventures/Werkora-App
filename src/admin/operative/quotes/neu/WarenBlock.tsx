@@ -4,7 +4,8 @@
 // extra_product_items), damit das PDF unverändert bleibt. Die Fassung fürs Bearbeiten
 // steht in WarenBlockBearbeiten.tsx, Gemeinsames in WarenTeile.tsx.
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
+import { ZeilenGruppenTitel } from '../ZeilenGruppenTitel'
 import { MaterialCombobox } from '../../MaterialCombobox'
 import type { Reorder } from '../../useReorder'
 import { lineTotal, parseNum } from '../../../utils/quotePricing'
@@ -78,9 +79,12 @@ export function WarenBlock({
       })}
 
       {extraProducts.rows.map((row, i) => (
-        <FreiePositionKarte key={`f${i}`} row={row} i={i} anzahl={extraProducts.rows.length}
-          reorder={extraReorder} optionalEnabled={master.optionalEnabled}
-          onUpdate={p => extraProducts.update(i, p)} onRemove={() => extraProducts.remove(i)} />
+        <Fragment key={`f${i}`}>
+          <ZeilenGruppenTitel rows={extraProducts.rows} i={i} />
+          <FreiePositionKarte row={row} i={i} anzahl={extraProducts.rows.length}
+            reorder={extraReorder} optionalEnabled={master.optionalEnabled}
+            onUpdate={p => extraProducts.update(i, p)} onRemove={() => extraProducts.remove(i)} />
+        </Fragment>
       ))}
 
       <WarenKnoepfe pdf={pdf} pdfFileRef={pdfFileRef} filterOffen={filterOffen}

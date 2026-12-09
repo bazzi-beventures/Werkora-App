@@ -10,7 +10,8 @@
 // der Katalog stand als eigenes Suchfeld darüber, das man übersah. Wer ein Material
 // ohne Katalog braucht, nimmt in der Karte «Ohne Katalog erfassen».
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
+import { ZeilenGruppenTitel } from '../ZeilenGruppenTitel'
 import { MaterialCombobox } from '../../MaterialCombobox'
 import type { Reorder } from '../../useReorder'
 import type { QuoteMasterData } from '../useQuoteMasterData'
@@ -60,9 +61,12 @@ export function WarenBlockBearbeiten({
       ))}
 
       {extraProducts.rows.map((row, i) => (
-        <FreiePositionKarte key={`f${i}`} row={row} i={i} anzahl={extraProducts.rows.length}
-          reorder={extraReorder} optionalEnabled={master.optionalEnabled}
-          onUpdate={p => extraProducts.update(i, p)} onRemove={() => extraProducts.remove(i)} />
+        <Fragment key={`f${i}`}>
+          <ZeilenGruppenTitel rows={extraProducts.rows} i={i} />
+          <FreiePositionKarte row={row} i={i} anzahl={extraProducts.rows.length}
+            reorder={extraReorder} optionalEnabled={master.optionalEnabled}
+            onUpdate={p => extraProducts.update(i, p)} onRemove={() => extraProducts.remove(i)} />
+        </Fragment>
       ))}
 
       {katalogWahl && (

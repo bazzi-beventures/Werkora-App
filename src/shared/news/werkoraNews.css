@@ -17,6 +17,27 @@
 
 .news-leer { color: var(--muted, #6b7280); padding: 12px 0; }
 
+/* ── Monat und Kalenderwoche ── */
+.news-monat,
+.news-woche {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.news-monat { gap: 14px; }
+.news-monat-kopf {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.news-woche-kopf {
+  color: var(--muted, #6b7280);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* ── Ausgabe ── */
 .news-ausgabe {
   background: var(--surface, #fff);

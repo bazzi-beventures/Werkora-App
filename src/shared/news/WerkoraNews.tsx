@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { NewsAusgabe } from '../../api/news'
 import { leseZiel, type NewsZiel } from './linkZiele'
+import { gruppiere } from './newsGruppen'
 import { anzahlText, bereichStil, saison } from './newsStil'
 import { quittiereNews, useNewsSeite } from './useNews'
 import './werkoraNews.css'
@@ -13,6 +14,7 @@ import './werkoraNews.css'
  * Jeder Bereich trägt ein Symbol und eine eigene Farbe, eine Dezember-Ausgabe kommt
  * weihnachtlich (Schnee im Kopf, Gruss am Ende; `newsStil.ts`).
  *
+ * Gruppiert nach Monat und Kalenderwoche (`newsGruppen.ts`).
  * Die neueste Ausgabe ist offen, ältere klappen auf Klick auf. Die Seite wird
  * nach dem ersten Laden quittiert — die «neu»-Markierungen bleiben auf der offenen Seite stehen.
  */
@@ -119,12 +121,25 @@ export default function WerkoraNews(props: Props) {
       {!isPending && !isError && ausgaben.length === 0 && (
         <div className="news-leer">Noch keine News für euch. Sobald es Neues gibt, steht es hier.</div>
       )}
-      {ausgaben.map((a, i) => (
-        <Ausgabe
-          key={a.key} {...props} a={a}
-          offen={zu[a.key] === undefined ? i === 0 : !zu[a.key]}
-          onToggle={() => setZu(z => ({ ...z, [a.key]: (z[a.key] === undefined ? i === 0 : !z[a.key]) }))}
-        />
+      {gruppiere(ausgaben).map(monat => (
+        <section key={monat.key} className="news-monat" aria-label={monat.titel}>
+          <h2 className="news-monat-kopf">{monat.titel}</h2>
+          {monat.wochen.map(woche => (
+            <div key={woche.kw} className="news-woche">
+              <div className="news-woche-kopf">KW {woche.kw}</div>
+              {woche.ausgaben.map(a => {
+                const erste = a.key === ausgaben[0].key
+                return (
+                  <Ausgabe
+                    key={a.key} {...props} a={a}
+                    offen={zu[a.key] === undefined ? erste : !zu[a.key]}
+                    onToggle={() => setZu(z => ({ ...z, [a.key]: (z[a.key] === undefined ? erste : !z[a.key]) }))}
+                  />
+                )
+              })}
+            </div>
+          ))}
+        </section>
       ))}
     </div>
   )

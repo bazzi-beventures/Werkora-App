@@ -9,6 +9,7 @@
 // Freitextzeilen) und die Bemerkungen (nur das Erstellen hat die
 // Standardtext-Checkbox).
 
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { InfoHint } from '../../components/InfoHint'
 import { fmtCHF } from '../../utils/format'
@@ -19,6 +20,7 @@ import { AutoGrowTextarea, RowReorder } from '../QuoteRowControls'
 import { ZeilenFeld } from '../ZeilenFeld'
 import type { Reorder } from '../useReorder'
 import type { QuoteMasterData } from './useQuoteMasterData'
+import { ZeilenGruppenTitel } from './ZeilenGruppenTitel'
 import type { InstallationTpl, InstallationRow, MaterialRow, SpecialMode, SpecialRow, SpecialTpl, StaffRole, Supplier } from './quoteTypes'
 import { FIELDSET_STYLE, LEGEND_STYLE, CHECKBOX_LABEL_STYLE, BUTTON_ROW_STYLE } from './quoteFieldsetStyles'
 
@@ -218,6 +220,7 @@ export function KatalogMaterialFieldset({ rows, master, reorder, supplierFilter,
 
 interface ExtraRowView {
   description: string
+  gruppe?: string
   quantity: string
   unit: string
   unit_price: string
@@ -256,7 +259,9 @@ export function ExtraProductsFieldset<T extends ExtraRowView>({
         EK + Aufschlag % füllen den Preis automatisch (aufgerundet auf 0.05). EK leer lassen, um den Preis direkt einzutippen. „Option" markiert eine Eventualposition (erscheint auf der Offerte, zählt nicht ins Total).
       </p>
       {rows.map((row, i) => (
-        <div key={i} className="quote-row" {...reorder.rowProps(i)}>
+        <Fragment key={i}>
+        <ZeilenGruppenTitel rows={rows} i={i} />
+        <div className="quote-row" {...reorder.rowProps(i)}>
           <RowReorder index={i} count={rows.length} moveRow={reorder.moveRow} handleProps={reorder.handleProps} />
           <ZeilenFeld titel="Beschreibung" kopf={i === 0} className="quote-main" style={{ flex: 3, minWidth: 160 }}>
             <AutoGrowTextarea className="admin-form-input" placeholder="Beschreibung"
@@ -294,6 +299,7 @@ export function ExtraProductsFieldset<T extends ExtraRowView>({
           )}
           <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => onRemove(i)} title="Entfernen">✕</button>
         </div>
+        </Fragment>
       ))}
       <div style={{ ...BUTTON_ROW_STYLE, alignItems: 'center', marginTop: 4 }}>
         <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={onAdd}>+ Freie Position</button>

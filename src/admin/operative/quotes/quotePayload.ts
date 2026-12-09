@@ -117,6 +117,7 @@ function withProductMeta(item: QuoteItem, r: ExtraProductRow | EditExtraRow): Qu
   if (r.supplier_id) item.supplier_id = r.supplier_id
   if (r.category) item.category = r.category
   if (r.positions) item.positions = r.positions
+  if (r.gruppe) item.gruppe = r.gruppe
   return item
 }
 

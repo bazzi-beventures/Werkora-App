@@ -70,6 +70,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       ek: i.ek_price != null ? String(i.ek_price) : undefined,
       margin_pct: i.margin_factor != null ? String(factorToPct(i.margin_factor)) : undefined,
       supplier_id: i.supplier_id, category: i.category, positions: i.positions,
+      gruppe: i.gruppe ?? undefined,
       bonusBaseUnitPrice: i.werkora_bonus_base_unit_price,
       bonusBaseTotalPrice: i.werkora_bonus_base_total_price,
     })), applyEkMargin)
@@ -140,6 +141,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       supplier_id: c.supplier_id,
       category: c.category,
       positions: c.positions,
+      gruppe: c.gruppe,
     })))
   })
 
@@ -544,6 +546,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
           mode="pdf"
           suppliers={master.suppliers}
           pricingRules={master.pricingRules}
+          gruppenTitel={master.griesserPruefmaske}
           onCancel={pdf.cancelReview}
           onConfirm={pdf.confirmReview}
         />

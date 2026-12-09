@@ -147,3 +147,48 @@ describe('PdfExtractionReviewModal — Griesser-Farbe', () => {
     expect(onConfirm.mock.calls[0][0][0].description).toBe('P206A.01 Lamisol III 90 — 201 1720×1905')
   })
 })
+
+describe('PdfExtractionReviewModal — Beta griesser_pruefmaske', () => {
+  const GRIESSER: PdfExtractionResponse = {
+    supplier: 'griesser',
+    supplier_label: 'Griesser',
+    supplier_id: 'sup-g',
+    project_ref: 'AB 4711823',
+    products: [{
+      ...PRODUCT,
+      name: 'P206A.01 Lamisol III 90',
+      description: '3× Gelenkkurbel',
+      quantity: 1,
+      color: 'VSR 140 Metallic',
+      positions: [
+        { label: 'Wohnen 1720×1905 (Kurbel)', ek_price: 300, pos: '001' },
+        { label: 'Küche 1200×1450 (Kurbel)', ek_price: 200, pos: '002' },
+      ],
+    }],
+  }
+
+  it('zeigt Raum-Überschriften und übernimmt Zeilen mit Titel', () => {
+    const onConfirm = vi.fn()
+    render(<PdfExtractionReviewModal data={GRIESSER} gruppenTitel onCancel={() => {}} onConfirm={onConfirm} />)
+
+    expect(screen.getByText('Wohnen')).toBeInTheDocument()
+    expect(screen.getByText('Küche')).toBeInTheDocument()
+    expect(screen.getByText('P206A.01')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('2 Positionen in die Offerte übernehmen'))
+    const zeilen = onConfirm.mock.calls[0][0]
+    expect(zeilen[0]).toMatchObject({
+      description: 'Wohnen 1720×1905 (Kurbel)',
+      gruppe: 'P206A.01 Lamisol III 90 · Farbe VSR 140 Metallic',
+    })
+  })
+
+  it('Bezeichnung ändern behält den Raum', () => {
+    const onConfirm = vi.fn()
+    render(<PdfExtractionReviewModal data={GRIESSER} gruppenTitel onCancel={() => {}} onConfirm={onConfirm} />)
+
+    fireEvent.change(screen.getAllByLabelText('Bezeichnung')[0], { target: { value: '1720×1905 (Motor)' } })
+    fireEvent.click(screen.getByText('2 Positionen in die Offerte übernehmen'))
+    expect(onConfirm.mock.calls[0][0][0].description).toBe('Wohnen 1720×1905 (Motor)')
+  })
+})

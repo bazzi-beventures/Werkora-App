@@ -128,6 +128,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       supplier_id: c.supplier_id,
       category: c.category,
       positions: c.positions,
+      gruppe: c.gruppe,
     })))
     // extraProducts ist je Render ein neues Objekt; append schreibt nur über den stabilen Setter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -369,6 +370,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
           mode={pdf.reviewMode}
           suppliers={master.suppliers}
           pricingRules={master.pricingRules}
+          gruppenTitel={master.griesserPruefmaske}
           onCancel={pdf.cancelReview}
           onConfirm={pdf.confirmReview}
         />

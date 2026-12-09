@@ -35,6 +35,7 @@ export interface QuoteMasterData {
   specialEnabled: boolean    // sonderpositionen: eigene Sektion, sobald Vorlagen da sind
   richtoffAvailable: boolean // richtofferte: Typ-Umschalter (Erstellen; Bearbeiten nur im Entwurf)
   offerteNeu: boolean        // offerte_neu (Beta): neue Maske mit Live-Kalkulation (Erstellen + Bearbeiten)
+  griesserPruefmaske: boolean // griesser_pruefmaske (Beta): Prüfmaske mit Produkt-/Raumtiteln
   // Abgeleitet für die Material-Filter
   supplierMap: Record<string, string>
   supplierOptions: Supplier[]
@@ -53,6 +54,7 @@ export function useQuoteMasterData(): QuoteMasterData {
   const [specialEnabled, setSpecialEnabled] = useState(false)
   const [richtoffAvailable, setRichtoffAvailable] = useState(false)
   const [offerteNeu, setOfferteNeu] = useState(false)
+  const [griesserPruefmaske, setGriesserPruefmaske] = useState(false)
 
   useEffect(() => {
     Promise.all([getStaffRoles(), listAllMaterials(), listInstallationTemplates()])
@@ -67,6 +69,7 @@ export function useQuoteMasterData(): QuoteMasterData {
       setOptionalEnabled(isFeatureEnabled(me, 'optionale_positionen'))
       setRichtoffAvailable(isFeatureEnabled(me, 'richtofferte'))
       setOfferteNeu(isFeatureEnabled(me, 'offerte_neu'))
+      setGriesserPruefmaske(isFeatureEnabled(me, 'griesser_pruefmaske'))
       // Sonderpositionen sind fest im Produkt (docs/specs/workflow-bereinigung.md §5.4):
       // die Sektion erscheint, sobald der Betrieb Vorlagen hat — ohne Vorlagen
       // bleibt das Formular, wie es ist. Die Flag-Abfrage fällt in Stufe 2.
@@ -90,6 +93,6 @@ export function useQuoteMasterData(): QuoteMasterData {
   return {
     roles, materials, suppliers, pricingRules, installationTemplates, specialTemplates,
     montageEnabled, optionalEnabled, specialEnabled, richtoffAvailable, offerteNeu,
-    supplierMap, supplierOptions, categories,
+    griesserPruefmaske, supplierMap, supplierOptions, categories,
   }
 }

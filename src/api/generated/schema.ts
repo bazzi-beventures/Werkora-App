@@ -7072,6 +7072,8 @@ export interface components {
         AuszugPosition: {
             label: string;
             ek_price: number;
+            /** @description Griesser: POS-Nummer wie gedruckt («001»), leer bei Mehr-/Minderpreisen. */
+            pos?: string;
         };
         /** @description Ein Produkt aus dem Lieferanten-PDF, mit Vorschlag für Kategorie und VK. */
         AuszugProdukt: {
@@ -8297,6 +8299,8 @@ export interface components {
             supplier_id?: string | null;
             category?: string | null;
             positions?: components["schemas"]["ProduktPosition"][];
+            /** @description Titel der Zeilengruppe (Beta griesser_pruefmaske): Produkt + Farbe aus der Lieferanten-Offerte. Offerte und Rechnung drucken ihn einmal über den Zeilen. */
+            gruppe?: string;
         };
         /** @description Ampel eines Mandanten; Fenster 7 Tage, Basis die 21 Tage davor. */
         RapportBotAmpel: {
