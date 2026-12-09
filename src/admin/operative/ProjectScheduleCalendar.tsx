@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ScheduleProject } from '../../api/admin/projects'
 import type { ScheduleAbsence } from '../../api/admin/scheduling'
 import { SCHEDULING_VIEWS, type SchedulingConfig, type SchedulingViewKey } from '../../api/admin'
@@ -18,12 +18,8 @@ import { MonthView } from './ScheduleMonthView'
 import { WeekView } from './ScheduleWeekView'
 import { PlantafelView } from './SchedulePlantafelView'
 import { AgendaView } from './ScheduleAgendaView'
-
-// Nachgeladen statt statisch importiert — und das ist keine Feinoptimierung:
-// die Kartenansicht zieht maplibre-gl mit, gebaut 250 KB gzip plus WebGL. Ein
-// statischer Import legte das in das gemeinsame Bundle, also auch auf das
-// Handy jedes Monteurs, der nie eine Karte öffnet.
-const ProjectScheduleMap = lazy(() => import('./ProjectScheduleMap'))
+// Nachgeladen statt statisch importiert: maplibre-gl wiegt gebaut 250 KB gzip (kartenVorladen.ts).
+import { karteVorladen, ProjectScheduleMapLazy as ProjectScheduleMap, useKarteVorladen } from './kartenVorladen'
 
 export type { CalendarEntry }
 
@@ -149,6 +145,7 @@ export default function ProjectScheduleCalendar({
   // abgeleitet statt per Effect, damit auch die async nachladende Config sofort wirkt.
   const viewEnabled = (k: SchedulingViewKey) => schedulingConfig?.views?.[k] !== false
   const availableViews = SCHEDULING_VIEWS.filter(v => viewEnabled(v.key))
+  useKarteVorladen(viewEnabled('map') && !isMobile)
   // Ersatz-Reihenfolge aus einem Sprung von aussen (scheduleViewState.viewFallback);
   // nur bekannte Ansichten — ein fehlender views-Key gälte sonst als «an».
   const [viewFallback] = useState<SchedulingViewKey[]>(() =>
@@ -426,6 +423,7 @@ export default function ProjectScheduleCalendar({
                 key={v.key}
                 className={`admin-btn admin-btn-sm ${view === v.key ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
                 onClick={() => setViewMode(v.key)}
+                onPointerEnter={v.key === 'map' ? karteVorladen : undefined}
               >{v.label}</button>
             ))
           )}

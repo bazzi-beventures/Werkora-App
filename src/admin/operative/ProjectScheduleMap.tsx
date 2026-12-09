@@ -14,17 +14,14 @@
 // Spec: docs/specs/einsatzplanung-auftragskarte.md §7
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { maplibregl, SWISSTOPO_STYLE } from './maplibre'
 import { kartenFehlerBehandeln } from './kartenFehler'
 import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import './firmensitzMarker.css'
 
 import EventHoverCard from './EventHoverCard'
 import { buildMapPoints, startAusschnitt, summeGewichte, type MapFeature } from './mapWeight'
-import { getFirmensitz } from '../../api/admin/tenant'
-import { queryClient } from '../../shared/queryClient'
+import { useFirmensitz, useSitzMarker } from './useFirmensitz'
 import { shiftISO, toDateStr } from '../utils/calendarHelpers'
 import { useTheme } from '../../theme'
 import type { CalendarEntry, HoverState, StaffLite } from './scheduleShared'
@@ -38,10 +35,6 @@ const ATTRIBUTION = '© swisstopo'
 
 // Ganze Schweiz — Startausschnitt, wenn es weder Firmensitz noch Punkt gibt.
 const SCHWEIZ_BOUNDS: [[number, number], [number, number]] = [[5.9, 45.8], [10.5, 47.8]]
-
-// Der Firmensitz ändert sich fast nie; einmal je Sitzung reicht. Ein Fehler
-// (Netz, Spalte noch nicht da) heisst nur: alter Startausschnitt.
-const FIRMENSITZ_KEY = ['einsatzplanung', 'firmensitz'] as const
 
 const SOURCE_ID = 'auftraege'
 const POINT_LAYER = 'auftraege-punkt'
@@ -138,7 +131,6 @@ export default function ProjectScheduleMap({
   // diesen Bestand würde jeder Frame alle Marker neu aufbauen und das Hovern
   // wäre unmöglich.
   const markerRef = useRef<Map<string, Marker>>(new Map())
-  const sitzMarkerRef = useRef<Marker | null>(null)
 
   const theme = useTheme()
   const [wochen, setWochen] = useState(readPeriod)
@@ -147,18 +139,10 @@ export default function ProjectScheduleMap({
   const [hover, setHover] = useState<HoverState | null>(null)
   const [aggregat, setAggregat] = useState<AggregatState | null>(null)
 
-  const { data: firmensitzDaten, isPending: firmensitzLaedt } = useQuery({
-    queryKey: FIRMENSITZ_KEY,
-    queryFn: getFirmensitz,
-    staleTime: Infinity,
-  }, queryClient)
-  const sitzLat = firmensitzDaten?.lat
-  const sitzLon = firmensitzDaten?.lon
-  const sitz = useMemo(
-    () => (typeof sitzLat === 'number' && typeof sitzLon === 'number'
-      ? { lat: sitzLat, lon: sitzLon } : null),
-    [sitzLat, sitzLon],
-  )
+  const { sitz, sitzGeklaert } = useFirmensitz()
+  useSitzMarker(mapRef, ready, sitz)
+  // Der erste Ausschnitt springt, jeder weitere (Zeitraum, später gekommener Sitz) gleitet.
+  const ersterAusschnittRef = useRef(true)
 
   // Heute einmal beim Mounten festhalten. Gleiches Muster wie `currentDate` im
   // Kalender — und die Karte lebt nie über Mitternacht hinaus offen.
@@ -214,7 +198,9 @@ export default function ProjectScheduleMap({
     map.once('load', () => { geladen = true })
     map.on('error', e => kartenFehlerBehandeln(e, geladen, setLadefehler))
 
-    map.on('load', () => {
+    // Schon nach dem Stil, nicht erst nach `load` (= alle Kacheln gezeichnet): die
+    // Einsätze erscheinen, während der Hintergrund noch nachlädt.
+    map.once('style.load', () => {
       map.addSource(SOURCE_ID, {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -255,14 +241,12 @@ export default function ProjectScheduleMap({
       if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current)
       for (const marker of markers.values()) marker.remove()
       markers.clear()
-      sitzMarkerRef.current?.remove()
-      sitzMarkerRef.current = null
       map.remove()
       mapRef.current = null
     }
   }, [])
 
-  // ── Punkte einspielen und Ausschnitt setzen ───────────────────────────────
+  // ── Punkte einspielen ─────────────────────────────────────────────────────
   useEffect(() => {
     pointsRef.current = { byId: points.byId }
     const map = mapRef.current
@@ -278,35 +262,24 @@ export default function ProjectScheduleMap({
     // baut sie im nächsten Frame neu auf.
     for (const marker of markerRef.current.values()) marker.remove()
     markerRef.current.clear()
-
-    // Den Ausschnitt erst setzen, wenn klar ist, ob es einen Firmensitz gibt —
-    // sonst springt die Karte zuerst auf die Einsätze und dann auf den Sitz.
-    if (firmensitzLaedt) return
-    // Startausschnitt mit dem Firmensitz in der Mitte (mapWeight.startAusschnitt).
-    const box = startAusschnitt(points.geojson.features, sitz)
-    map.fitBounds(box ?? SCHWEIZ_BOUNDS, { padding: 48, maxZoom: 12, duration: 400 })
     setHover(null)
     setAggregat(null)
-  }, [points, ready, sitz, firmensitzLaedt])
+  }, [points, ready])
 
-  // ── Firmensitz markieren ──────────────────────────────────────────────────
-  // Ein HTML-Marker wie die Cluster: folgt dem Theme per CSS, kein Canvas-Layer.
-  // Ohne ihn wäre unklar, warum die Karte gerade dort steht.
+  // ── Ausschnitt setzen ─────────────────────────────────────────────────────
+  // Unabhängig von `ready`: die Kamera darf stehen, bevor der Stil da ist. Dann
+  // fragt die Karte nie Kacheln der ganzen Schweiz an, um gleich danach die der
+  // Region zu holen — früher der grösste Zeitfresser beim Öffnen.
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !ready || !sitz) return
-    const el = document.createElement('div')
-    el.className = 'project-map-sitz'
-    el.title = 'Firmensitz'
-    el.setAttribute('role', 'img')
-    el.setAttribute('aria-label', 'Firmensitz')
-    const marker = new maplibregl.Marker({ element: el }).setLngLat([sitz.lon, sitz.lat]).addTo(map)
-    sitzMarkerRef.current = marker
-    return () => {
-      marker.remove()
-      if (sitzMarkerRef.current === marker) sitzMarkerRef.current = null
-    }
-  }, [ready, sitz])
+    if (!map || !sitzGeklaert) return
+    // Startausschnitt mit dem Firmensitz in der Mitte (mapWeight.startAusschnitt).
+    const box = startAusschnitt(points.geojson.features, sitz)
+    map.fitBounds(box ?? SCHWEIZ_BOUNDS, {
+      padding: 48, maxZoom: 12, duration: ersterAusschnittRef.current ? 0 : 400,
+    })
+    ersterAusschnittRef.current = false
+  }, [points, sitz, sitzGeklaert])
 
   // ── Farbe der Einzelpunkte beim Theme-Wechsel nachziehen ──────────────────
   // Nur der Canvas-Layer braucht das; die Cluster-Marker sind HTML und folgen

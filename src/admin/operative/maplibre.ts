@@ -28,4 +28,16 @@ maplibregl.setWorkerUrl(workerUrl)
 export const SWISSTOPO_STYLE =
   'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 
+/** Worker der Kartenbibliothek vorab starten (kartenVorladen.ts): sonst startet
+ *  MapLibre sie erst mit der ersten Karte, und das Worker-Skript (150 KB gzip) liegt
+ *  dann im kritischen Pfad. Fehler sind egal — dann startet die Karte sie selbst. */
+export function vorwaermen(): void {
+  // Ohne Worker (Testumgebung, sehr alter Browser) wirft MapLibre asynchron — am
+  // try vorbei. Dann gar nicht erst anfangen; die Karte meldet das beim Öffnen selbst.
+  if (typeof Worker === 'undefined') return
+  try {
+    maplibregl.prewarm()
+  } catch { /* kein Worker verfügbar — die Karte meldet das selbst */ }
+}
+
 export { maplibregl }
