@@ -286,6 +286,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       includeTravelCost, laborDiscount, materialDiscount, fixedPrice,
       skontoActive, skontoPct, skontoDays, notes, productDescription, quoteType,
       discountsExplicit: neu,
+      warenReihenfolge: neu,
     }
   }
   const vorschau = useOffertenVorschau(neu && projectName ? buildCreateQuotePayload(payloadInput()) : null)
@@ -436,7 +437,6 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
           master={master}
           labor={labor} material={material} extraProducts={extraProducts}
           extraCharges={extraCharges} installation={installation} special={special}
-          materialReorder={materialReorder} extraReorder={extraReorder}
           pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
           pdfFileRef={pdf.fileRef}
           travel={{

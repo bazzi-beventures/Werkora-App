@@ -170,6 +170,39 @@ describe('Offerte neu — Bearbeiten', () => {
     expect(within(waren).getAllByText('Material')).toHaveLength(2)
   })
 
+  it('ein Katalog-Artikel nach Lieferanten-Positionen kommt unten an und wird so gespeichert (§9)', async () => {
+    mockFetch.mockImplementation(async (path: string) => {
+      if (path === '/pwa/admin/quotes/7/preview') return VORSCHAU
+      if (path === '/pwa/admin/quotes/7') return { status: 'ok', total_amount: 2097.15, fixed_price_missed: false }
+      if (path === '/pwa/admin/materials') {
+        return [{ art_nr: 'K-1', name: 'Kurbelgetriebe', unit: 'Stk', unit_price: 40, calc_vk: 45 }]
+      }
+      return []
+    })
+    const onDone = vi.fn()
+    render(<QuoteEditForm quote={quote({
+      material_items: [],
+      extra_product_items: [
+        { description: 'Lamellenstore Küche', quantity: 1, unit: 'Stk', unit_price: 900, total_price: 900, gruppe: 'Griesser Metallic', pos: 0 },
+        { description: 'Lamellenstore Bad', quantity: 1, unit: 'Stk', unit_price: 600, total_price: 600, gruppe: 'Griesser Metallic', pos: 1 },
+      ],
+    })} onDone={onDone} onCancel={() => {}} />)
+    const waren = await screen.findByRole('region', { name: 'Waren' })
+
+    await userEvent.click(within(waren).getByRole('button', { name: '+ Materialposition' }))
+    await userEvent.click(await screen.findByText(/K-1 — Kurbelgetriebe/))
+
+    const felder = within(waren).getAllByPlaceholderText('Bezeichnung') as HTMLTextAreaElement[]
+    expect(felder.map(t => t.value)).toEqual(['Lamellenstore Küche', 'Lamellenstore Bad', 'Kurbelgetriebe'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    const patch = mockFetch.mock.calls.find(c => c[0] === '/pwa/admin/quotes/7' && (c[1] as RequestInit)?.method === 'PATCH')
+    const body = JSON.parse(String((patch![1] as RequestInit).body))
+    expect(body.extra_product_items.map((p: { pos: number }) => p.pos)).toEqual([0, 1])
+    expect(body.material_items).toEqual([expect.objectContaining({ description: 'Kurbelgetriebe', pos: 2 })])
+  })
+
   it('ohne Beta-Häkchen bleibt die alte Maske, und es wird nichts vorgerechnet', async () => {
     flags.neu = false
     render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)

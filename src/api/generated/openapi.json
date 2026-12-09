@@ -8262,6 +8262,10 @@
                 "type": "number"
               }
             ]
+          },
+          "pos": {
+            "type": "integer",
+            "description": "Platz unter den Waren, über Material und Produkte gezählt (Maske «Offerte neu»). Fehlt er, gilt die alte Reihenfolge: erst Material, dann Produkte (services/waren_reihenfolge.py)."
           }
         },
         "type": "object",
@@ -10349,6 +10353,10 @@
                 "type": "number"
               }
             ]
+          },
+          "pos": {
+            "type": "integer",
+            "description": "Platz unter den Waren, über Material und Produkte gezählt (Maske «Offerte neu»). Fehlt er, gilt die alte Reihenfolge: erst Material, dann Produkte (services/waren_reihenfolge.py)."
           },
           "ek_price": {
             "anyOf": [

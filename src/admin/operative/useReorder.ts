@@ -17,12 +17,15 @@ export function moveItem<T>(arr: T[], from: number, to: number): T[] {
 // jeder Aufruf hält seinen eigenen Drag-Zustand, damit sich mehrere Listen im
 // selben Formular nicht gegenseitig stören.
 export function useReorder<T>(setRows: Dispatch<SetStateAction<T[]>>) {
+  return useVerschieben((from, to) => setRows(rows => moveItem(rows, from, to)))
+}
+
+// Dasselbe Verhalten mit eigener Verschiebe-Regel: für Listen, die nicht ein Array
+// sind — der Waren-Block der Maske «Offerte neu» zeigt Katalog-Material und freie
+// Positionen als eine Liste (quotes/warenReihenfolge.ts).
+export function useVerschieben(moveRow: (from: number, to: number) => void) {
   const [fromIndex, setFromIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
-
-  function moveRow(from: number, to: number) {
-    setRows(rows => moveItem(rows, from, to))
-  }
 
   // Nur der Griff ist draggable — so bleibt Textauswahl in den Feldern möglich.
   function handleProps(i: number) {

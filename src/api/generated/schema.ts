@@ -8009,6 +8009,8 @@ export interface components {
             /** @description Preis der Zeile VOR der Endziffern-Aufrundung (Feature werkora_bonus). Beim Bearbeiten unverändert zurückschicken — sonst kann das Backend die bonusfreie Basis nicht mehr herstellen. */
             werkora_bonus_base_unit_price?: number;
             werkora_bonus_base_total_price?: number;
+            /** @description Platz unter den Waren, über Material und Produkte gezählt (Maske «Offerte neu»). Fehlt er, gilt die alte Reihenfolge: erst Material, dann Produkte (services/waren_reihenfolge.py). */
+            pos?: number;
         };
         MeineSperrfrist: {
             titel: string;
@@ -8440,6 +8442,8 @@ export interface components {
             /** @description Preis der Zeile VOR der Endziffern-Aufrundung (Feature werkora_bonus). Beim Bearbeiten unverändert zurückschicken — sonst kann das Backend die bonusfreie Basis nicht mehr herstellen. */
             werkora_bonus_base_unit_price?: number;
             werkora_bonus_base_total_price?: number;
+            /** @description Platz unter den Waren, über Material und Produkte gezählt (Maske «Offerte neu»). Fehlt er, gilt die alte Reihenfolge: erst Material, dann Produkte (services/waren_reihenfolge.py). */
+            pos?: number;
             ek_price?: number;
             margin_factor?: number;
             supplier_id?: string | null;

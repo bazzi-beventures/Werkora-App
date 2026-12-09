@@ -10,7 +10,6 @@
 // Gerechnet wird über `POST /admin/quotes/{id}/preview`, denselben Weg wie das PATCH.
 
 import type { RefObject } from 'react'
-import type { Reorder } from '../../useReorder'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'
 import type {
@@ -36,8 +35,6 @@ export interface OfferteNeuBearbeitenProps {
   travel: RowList<EditTravelRow>
   installation: RowList<InstallationRow>
   special: RowList<SpecialRow>
-  materialReorder: Reorder
-  extraReorder: Reorder
   pdf: PdfEinlesen
   pdfFileRef: RefObject<HTMLInputElement | null>
   rabatte: RabattFelder
@@ -52,7 +49,6 @@ export function OfferteNeuBearbeiten(p: OfferteNeuBearbeitenProps) {
       <ArbeitBlock modus="bearbeiten" labor={p.labor} roles={p.master.roles} montageEnabled={p.master.montageEnabled}
         summe={v?.arbeit.summe ?? null} rabattHinweis={rabattHinweis(v?.arbeit)} />
       <WarenBlockBearbeiten material={p.material} extraProducts={p.extraProducts} master={p.master}
-        materialReorder={p.materialReorder} extraReorder={p.extraReorder}
         summe={v?.waren.summe ?? null} rabattHinweis={rabattHinweis(v?.waren)} pdf={p.pdf} pdfFileRef={p.pdfFileRef} />
       <PauschalenBlock installation={p.installation} extraCharges={p.extraCharges} special={p.special}
         master={p.master} fahrtZeilen={p.travel} summe={v?.pauschalen.summe ?? null} />

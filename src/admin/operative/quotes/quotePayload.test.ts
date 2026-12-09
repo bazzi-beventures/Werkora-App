@@ -307,3 +307,31 @@ describe('Offerten-Typ im Bearbeiten-Payload', () => {
       .toBe('offerte')
   })
 })
+
+describe('Reihenfolge der Waren (offerte-neu §9)', () => {
+  // PDF-Position zuerst, Katalog-Artikel danach — der Fall von Gehlhaar.
+  const material = [{ art_nr: 'K-1', quantity: '1', pos: 1 }]
+  const frei = [{ description: 'Store', quantity: '1', unit: 'Stk', unit_price: '10', pos: 0 }]
+
+  it('neue Maske: pos über beide Listen, lückenlos', () => {
+    const body = buildCreateQuotePayload({ ...EMPTY_CREATE, materialRows: material, extraProducts: frei, warenReihenfolge: true })
+    expect((body.extra_product_items as Record<string, unknown>[])[0].pos).toBe(0)
+    expect((body.material_items as Record<string, unknown>[])[0].pos).toBe(1)
+  })
+
+  it('neue Maske nummeriert auch Zeilen ohne pos (frisch eingelesen) hinten an', () => {
+    const body = buildEditQuotePayload({
+      ...EMPTY_EDIT, warenReihenfolge: true,
+      materialRows: [{ description: 'Motor', quantity: '1', unit: 'Stk', unit_price: '5', pos: 0 }],
+      extraProducts: [{ description: 'Store', quantity: '1', unit: 'Stk', unit_price: '10' }],
+    })
+    expect((body.material_items as Record<string, unknown>[])[0].pos).toBe(0)
+    expect((body.extra_product_items as Record<string, unknown>[])[0].pos).toBe(1)
+  })
+
+  it('alte Maske schickt kein pos — sie zeigt und speichert Material zuerst', () => {
+    const body = buildCreateQuotePayload({ ...EMPTY_CREATE, materialRows: material, extraProducts: frei })
+    expect(body.material_items).toEqual([{ art_nr: 'K-1', quantity: 1 }])
+    expect((body.extra_product_items as Record<string, unknown>[])[0]).not.toHaveProperty('pos')
+  })
+})

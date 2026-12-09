@@ -62,6 +62,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       unit_price: String(i.unit_price), optional: !!i.optional,
       bonusBaseUnitPrice: i.werkora_bonus_base_unit_price,
       bonusBaseTotalPrice: i.werkora_bonus_base_total_price,
+      pos: i.pos,
     })))
   const extraProducts = useRowList<EditExtraRow>(() =>
     quote.extra_product_items.map(i => ({
@@ -73,6 +74,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       gruppe: i.gruppe ?? undefined,
       bonusBaseUnitPrice: i.werkora_bonus_base_unit_price,
       bonusBaseTotalPrice: i.werkora_bonus_base_total_price,
+      pos: i.pos,
     })), applyEkMargin)
   const extraCharges = useRowList<EditChargeRow>(() =>
     quote.extra_charge_items.map(i => ({
@@ -239,6 +241,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
     })
   }
 
+  const neu = master.offerteNeu
   // Ein Payload für Speichern und Live-Kalkulation — sonst rechnete die Summenleiste
   // mit etwas anderem, als dann gespeichert wird.
   function payloadInput(): EditQuoteInput {
@@ -253,9 +256,9 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       laborDiscount, materialDiscount, fixedPrice,
       skontoActive, skontoPct, skontoDays, notes, productDescription, customerId,
       quoteType: typeSwitchable ? quoteType : undefined,
+      warenReihenfolge: neu,
     }
   }
-  const neu = master.offerteNeu
   const vorschau = useOffertenVorschau(neu ? vorschauPayload(buildEditQuotePayload(payloadInput())) : null, quote.id)
   const kalkulationRef = useRef<HTMLElement>(null)
 
@@ -356,7 +359,6 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
           master={master}
           labor={labor} material={material} extraProducts={extraProducts}
           extraCharges={extraCharges} travel={travel} installation={installation} special={special}
-          materialReorder={materialReorder} extraReorder={extraReorder}
           pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
           pdfFileRef={pdf.fileRef}
           rabatte={{

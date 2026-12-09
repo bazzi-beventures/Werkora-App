@@ -39,7 +39,10 @@ export interface LaborRow { description: string; quantity: string; unit_price: n
 
 // `optional` (Workflow "optionale_positionen"): Eventualposition — erscheint mit Preis
 // auf der Offerte, zählt aber NICHT ins Total (Backend rechnet sie raus).
-export interface MaterialRow { art_nr: string; quantity: string; description?: string; unit_price?: number; unit?: string; optional?: boolean }
+// `pos` (Maske «Offerte neu»): Platz unter den Waren, über Material und freie Positionen
+// gezählt — siehe warenReihenfolge.ts. Fehlt er, gilt die alte Folge (Material zuerst).
+// Additiv im Offert-Entwurf (localStorage): ein Entwurf ohne `pos` bleibt gültig.
+export interface MaterialRow { art_nr: string; quantity: string; description?: string; unit_price?: number; unit?: string; optional?: boolean; pos?: number }
 
 export interface ExtraProductRow {
   description: string
@@ -57,6 +60,7 @@ export interface ExtraProductRow {
   positions?: ConfirmedPosition[]  // Stobag/Griesser: Auswahl-Breakdown der Produktzeile (Metadaten)
   gruppe?: string  // Titel über der Zeile auf Offerte/Rechnung (Beta griesser_pruefmaske)
   optional?: boolean  // Eventualposition (Workflow "optionale_positionen"): nicht im Total
+  pos?: number  // Platz unter den Waren (Maske «Offerte neu»), siehe MaterialRow
 }
 
 export interface ExtraChargeRow { description: string; total_price: string }
@@ -95,6 +99,7 @@ export type EditFreeRow = {
   optional?: boolean
   bonusBaseUnitPrice?: number
   bonusBaseTotalPrice?: number
+  pos?: number  // Platz unter den Waren (Maske «Offerte neu»), siehe MaterialRow
 }
 // Produktzeilen aus PDF-Extraktion / manueller Erfassung führen zusätzlich EK, Aufschlag,
 // Lieferant und den Positions-Breakdown mit. Preisneutral, aber sie müssen ein Edit überleben.

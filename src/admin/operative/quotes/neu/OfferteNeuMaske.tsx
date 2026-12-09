@@ -6,7 +6,6 @@
 
 import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
-import type { Reorder } from '../../useReorder'
 import type { QuoteMasterData } from '../useQuoteMasterData'
 import type { RowList } from '../useRowList'
 import type {
@@ -33,8 +32,6 @@ export interface OfferteNeuProps {
   extraCharges: RowList<ExtraChargeRow>
   installation: RowList<InstallationRow>
   special: RowList<SpecialRow>
-  materialReorder: Reorder
-  extraReorder: Reorder
   pdf: PdfEinlesen
   pdfFileRef: RefObject<HTMLInputElement | null>
   travel: { distanceKm: number | null | undefined; amount: number; checked: boolean; onChange: (v: boolean) => void }
@@ -69,7 +66,7 @@ export function OfferteNeuMaske(p: OfferteNeuProps) {
       <ArbeitBlock modus="erstellen" labor={p.labor} roles={p.master.roles} montageEnabled={p.master.montageEnabled}
         summe={v?.arbeit.summe ?? null} rabattHinweis={rabattHinweis(v?.arbeit)} />
       <WarenBlock material={p.material} extraProducts={p.extraProducts} master={p.master}
-        materialReorder={p.materialReorder} extraReorder={p.extraReorder} katalogPreise={katalogPreise}
+        katalogPreise={katalogPreise}
         summe={v?.waren.summe ?? null} rabattHinweis={rabattHinweis(v?.waren)} pdf={p.pdf} pdfFileRef={p.pdfFileRef} />
       <PauschalenBlock installation={p.installation} extraCharges={p.extraCharges} special={p.special}
         master={p.master} travel={p.travel} summe={v?.pauschalen.summe ?? null} />

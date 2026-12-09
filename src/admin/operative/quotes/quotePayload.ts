@@ -16,6 +16,7 @@ import type {
   EditChargeRow, EditExtraRow, EditFreeRow, EditLaborRow, EditTravelRow,
   ExtraChargeRow, ExtraProductRow, InstallationRow, LaborRow, MaterialRow, SpecialMode, SpecialRow,
 } from './quoteTypes'
+import { mitPlatz, ohnePlatz } from './warenReihenfolge'
 
 export type QuoteItem = Record<string, unknown>
 
@@ -121,6 +122,22 @@ function withProductMeta(item: QuoteItem, r: ExtraProductRow | EditExtraRow): Qu
   return item
 }
 
+// Platz unter den Waren (Maske «Offerte neu», warenReihenfolge.ts). Nur, wenn die Zeile
+// einen hat — die Builder unten geben ihn nur aus der neuen Maske mit.
+function withPos(item: QuoteItem, r: { pos?: number }): QuoteItem {
+  if (r.pos !== undefined) item.pos = r.pos
+  return item
+}
+
+/** Material und freie Positionen fürs Speichern: aus der neuen Maske mit lückenlosem
+ *  `pos` in der angezeigten Reihenfolge, aus der alten ohne — die zeigt Material vor
+ *  den freien Positionen, und genau so druckt der Server Zeilen ohne `pos`. */
+function waren<M extends { pos?: number }, F extends { pos?: number }>(
+  material: M[], frei: F[], mitReihenfolge: boolean | undefined,
+): [M[], F[]] {
+  return mitReihenfolge ? mitPlatz(material, frei) : [ohnePlatz(material), ohnePlatz(frei)]
+}
+
 // ─── Erstellen ──────────────────────────────────────────────
 
 /** Lohnzeilen beim Erstellen: der Ansatz kommt aus der Funktionsauswahl (Zahl oder
@@ -144,7 +161,7 @@ export function createMaterialItems(rows: MaterialRow[]): QuoteItem[] {
     .map(r => {
       const item: QuoteItem = { art_nr: r.art_nr, quantity: parseNum(r.quantity) }
       if (r.optional) item.optional = true  // Eventualposition (nur bei aktivem Feature serverseitig übernommen)
-      return item
+      return withPos(item, r)
     })
 }
 
@@ -163,7 +180,7 @@ export function createExtraProductItems(rows: ExtraProductRow[]): QuoteItem[] {
       }
       withProductMeta(item, r)
       if (r.optional) item.optional = true  // Eventualposition (nur bei aktivem Feature serverseitig übernommen)
-      return item
+      return withPos(item, r)
     })
 }
 
@@ -189,17 +206,20 @@ export interface CreateQuoteInput {
   /** Maske «Offerte neu»: Rabattfelder gelten wie eingegeben, auch eine 0 (kein
    *  stiller Projekt-Rabatt, docs/specs/offerte-neu.md §3.2). */
   discountsExplicit?: boolean
+  /** Maske «Offerte neu»: Waren mit `pos` speichern (offerte-neu §9). */
+  warenReihenfolge?: boolean
 }
 
 export function buildCreateQuotePayload(f: CreateQuoteInput): Record<string, unknown> {
+  const [materialRows, extraProducts] = waren(f.materialRows, f.extraProducts, f.warenReihenfolge)
   return {
     project_name: f.projectName,
     project_id: f.projectId,
     labor_items: createLaborItems(f.laborRows),
-    material_items: createMaterialItems(f.materialRows),
+    material_items: createMaterialItems(materialRows),
     travel_items: [],
     include_travel_cost: f.includeTravelCost,
-    extra_product_items: createExtraProductItems(f.extraProducts),
+    extra_product_items: createExtraProductItems(extraProducts),
     extra_charge_items: descPriceItems(f.extraCharges),
     installation_items: installationItems(f.installationRows),
     special_items: specialItems(f.specialRows),
@@ -242,14 +262,14 @@ export function editLaborItems(rows: EditLaborRow[]): QuoteItem[] {
 export function editMaterialItems(rows: EditFreeRow[]): QuoteItem[] {
   return rows
     .filter(r => r.description && parseNum(r.quantity) > 0)
-    .map(r => withBonusBase({
+    .map(r => withPos(withBonusBase({
       description: r.description,
       quantity: parseNum(r.quantity),
       unit: r.unit,
       unit_price: parseNum(r.unit_price),
       total_price: round2(parseNum(r.quantity) * parseNum(r.unit_price)),
       optional: !!r.optional,
-    }, r))
+    }, r), r))
 }
 
 export function editExtraProductItems(rows: EditExtraRow[]): QuoteItem[] {
@@ -266,7 +286,7 @@ export function editExtraProductItems(rows: EditExtraRow[]): QuoteItem[] {
       }
       // EK/Marge/Lieferant/Positions erhalten — preisneutral, gingen aber bisher
       // beim Bearbeiten der Offerte verloren.
-      return withBonusBase(withProductMeta(item, r), r)
+      return withPos(withBonusBase(withProductMeta(item, r), r), r)
     })
 }
 
@@ -298,14 +318,18 @@ export interface EditQuoteInput {
   /** 'offerte' | 'richtofferte'. undefined => Typ nicht anfassen (Feature aus oder
    *  Offerte nicht mehr im Entwurf — dann zeigt die Maske keinen Umschalter). */
   quoteType?: 'offerte' | 'richtofferte'
+  /** Maske «Offerte neu»: Waren mit `pos` speichern (offerte-neu §9). Ohne gehen die
+   *  Plätze verloren, und die Offerte druckt wieder Material vor freien Positionen. */
+  warenReihenfolge?: boolean
 }
 
 export function buildEditQuotePayload(f: EditQuoteInput): Record<string, unknown> {
+  const [materialRows, extraProducts] = waren(f.materialRows, f.extraProducts, f.warenReihenfolge)
   return {
     labor_items: editLaborItems(f.laborRows),
-    material_items: editMaterialItems(f.materialRows),
+    material_items: editMaterialItems(materialRows),
     travel_items: editTravelItems(f.travelRows),
-    extra_product_items: editExtraProductItems(f.extraProducts),
+    extra_product_items: editExtraProductItems(extraProducts),
     extra_charge_items: descPriceItems(f.extraCharges),
     installation_items: installationItems(f.installationRows),
     special_items: specialItems(f.specialRows),
