@@ -6,6 +6,7 @@
 import type { UserInfo } from '../api/auth'
 import { hasModule, isFeatureEnabled, rapportFormularOffen } from '../api/modules'
 import { brauchtBetreiberBestaetigung } from '../auth/betreiberBestaetigung'
+import { meinFahrzeugMoeglich } from '../indirectMaterials/useMeinFahrzeug'
 import { isAdminRole } from '../shared/roles'
 import type { Screen } from '../App'
 
@@ -67,6 +68,8 @@ export function zurueckAufHome(
     case 'offerten': return light || !user.enabled_modules?.includes('quotes')
     case 'projektEntwurf': return light
     case 'bericht': return !user.enabled_modules?.includes('hr')
+    // Indirect Materials (docs/specs/indirect-materials.md §8): Lager + Beta-Flag, nicht user_light.
+    case 'meinFahrzeug': return !meinFahrzeugMoeglich(user)
     default: return false
   }
 }

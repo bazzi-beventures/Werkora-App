@@ -909,6 +909,536 @@
         }
       }
     },
+    "/pwa/admin/indirect-materials": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebersicht"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/dateien/{datei_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/fahrzeuge": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImFahrzeug"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImFahrzeugDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImFahrzeug"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}/bild": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImBild"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImBild"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}/dateien": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImDateien"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/import": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImImportErgebnis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/import/spalten": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImImportSpalten"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/inventuren": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventuren"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventurDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/inventuren/{count_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventurDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventurDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/inventuren/{count_id}/abbrechen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventurDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/inventuren/{count_id}/abschliessen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImInventurDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/meldungen": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldungen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/meldungen/{issue_id}/erledigen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/person/{staff_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImPersonZuteilung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergaben"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben/vorschlag": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabeVorschlag"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/bestaetigen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/papier": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/stornieren": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImUebergabe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImStammsatz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImStammsatzDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImStammsatz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/ausscheiden": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImStammsatz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/bild": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImBild"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImBild"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/buchen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImBewegung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/dateien": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImDateien"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/installation-templates": {
       "get": {
         "responses": {
@@ -2753,6 +3283,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FerienKalender"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMein"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein/inventuren/{count_id}": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeineInventurGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein/meldungen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein/vorgaenge/{handover_id}/bestaetigen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeinBestaetigt"
                 }
               }
             }
@@ -7713,6 +8307,1849 @@
         ],
         "description": "Ein gebuchter Beleg in der Liste «Verlauf» — die ganze Karte holt ``GET …/belege/{id}``."
       },
+      "ImAnBord": {
+        "properties": {
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zustand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "defekt",
+                  "in_reparatur"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "fuehrung",
+          "inventar_nr",
+          "seriennummer",
+          "zustand",
+          "menge",
+          "image_url"
+        ]
+      },
+      "ImBewegung": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "zugang",
+              "umbuchung",
+              "abgang"
+            ]
+          },
+          "grund": {
+            "type": "string"
+          },
+          "von_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nach_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "indirect_material_id",
+          "bezeichnung",
+          "menge",
+          "art",
+          "grund",
+          "von_name",
+          "nach_name",
+          "notiz",
+          "created_at"
+        ]
+      },
+      "ImBild": {
+        "properties": {
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "image_url"
+        ]
+      },
+      "ImDatei": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dateiname": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "groesse_bytes": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dateiname",
+          "content_type",
+          "groesse_bytes",
+          "created_at"
+        ]
+      },
+      "ImDateien": {
+        "properties": {
+          "dateien": {
+            "items": {
+              "$ref": "#/components/schemas/ImDatei"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dateien"
+        ]
+      },
+      "ImFahrzeug": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kennzeichen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marke_modell": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "lieferwagen",
+              "personenwagen",
+              "lastwagen",
+              "anhaenger",
+              "sonstiges"
+            ]
+          },
+          "staff_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verantwortliche Person, null = Poolfahrzeug."
+          },
+          "staff_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "mfk_faellig_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service_faellig_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionen": {
+            "type": "integer",
+            "description": "Wie viele Stammsätze an Bord liegen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kennzeichen",
+          "marke_modell",
+          "art",
+          "staff_id",
+          "staff_name",
+          "is_active",
+          "mfk_faellig_am",
+          "service_faellig_am",
+          "notiz",
+          "image_url",
+          "positionen"
+        ]
+      },
+      "ImFahrzeugDetail": {
+        "properties": {
+          "fahrzeug": {
+            "$ref": "#/components/schemas/ImFahrzeug"
+          },
+          "an_bord": {
+            "items": {
+              "$ref": "#/components/schemas/ImAnBord"
+            },
+            "type": "array"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/ImBewegung"
+            },
+            "type": "array"
+          },
+          "dateien": {
+            "items": {
+              "$ref": "#/components/schemas/ImDatei"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fahrzeug",
+          "an_bord",
+          "bewegungen",
+          "dateien"
+        ]
+      },
+      "ImImportErgebnis": {
+        "properties": {
+          "uebernommen": {
+            "type": "boolean",
+            "description": "false = nur Vorschau, nichts gespeichert."
+          },
+          "gueltig": {
+            "type": "integer"
+          },
+          "fehler": {
+            "items": {
+              "$ref": "#/components/schemas/ImImportFehler"
+            },
+            "type": "array"
+          },
+          "neue_fahrzeuge": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "angelegt": {
+            "type": "integer"
+          },
+          "uebersprungen": {
+            "items": {
+              "$ref": "#/components/schemas/ImImportFehler"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebernommen",
+          "gueltig",
+          "fehler",
+          "neue_fahrzeuge",
+          "angelegt",
+          "uebersprungen"
+        ]
+      },
+      "ImImportFehler": {
+        "properties": {
+          "zeile": {
+            "type": "integer"
+          },
+          "grund": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zeile",
+          "grund"
+        ]
+      },
+      "ImImportFeld": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "required"
+        ]
+      },
+      "ImImportSpalten": {
+        "properties": {
+          "spalten": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "felder": {
+            "items": {
+              "$ref": "#/components/schemas/ImImportFeld"
+            },
+            "type": "array"
+          },
+          "zuordnung": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "beispiel": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "description": "Die ersten Zeilen der Datei, roh."
+          },
+          "zeilen": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spalten",
+          "felder",
+          "zuordnung",
+          "beispiel",
+          "zeilen"
+        ]
+      },
+      "ImInventur": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assigned_staff_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assigned_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wer zählt; leer = das Büro."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "eingereicht",
+              "abgeschlossen",
+              "abgebrochen"
+            ]
+          },
+          "ausloeser": {
+            "type": "string",
+            "enum": [
+              "hand",
+              "rhythmus"
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ort_art": {
+            "type": "string",
+            "enum": [
+              "magazin",
+              "fahrzeug",
+              "person"
+            ]
+          },
+          "ort_name": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eingereicht_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eingereicht_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zeilen": {
+            "type": "integer"
+          },
+          "gezaehlt": {
+            "type": "integer"
+          },
+          "abweichungen": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "staff_id",
+          "assigned_staff_id",
+          "assigned_name",
+          "status",
+          "ausloeser",
+          "notiz",
+          "ort_art",
+          "ort_name",
+          "started_at",
+          "started_by",
+          "eingereicht_at",
+          "eingereicht_by",
+          "closed_at",
+          "closed_by",
+          "zeilen",
+          "gezaehlt",
+          "abweichungen"
+        ]
+      },
+      "ImInventurDetail": {
+        "properties": {
+          "inventur": {
+            "$ref": "#/components/schemas/ImInventur"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/ImInventurPosition"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inventur",
+          "positionen"
+        ]
+      },
+      "ImInventurPosition": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count_id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "soll_menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "ist_menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "befund": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "fehlt",
+                  "defekt",
+                  "fund"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entscheid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "bleibt",
+                  "verloren",
+                  "gestohlen",
+                  "entsorgt",
+                  "defekt",
+                  "magazin",
+                  "aufnehmen",
+                  "verwerfen"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sort": {
+            "type": "integer"
+          },
+          "abweichung": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fehlt",
+                  "defekt",
+                  "mehr",
+                  "fund"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "differenz": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "entscheide": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bleibt",
+                "verloren",
+                "gestohlen",
+                "entsorgt",
+                "defekt",
+                "magazin",
+                "aufnehmen",
+                "verwerfen"
+              ]
+            },
+            "type": "array",
+            "description": "Erlaubte Entscheide, der erste ist der Vorschlag."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "count_id",
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "inventar_nr",
+          "seriennummer",
+          "fuehrung",
+          "soll_menge",
+          "ist_menge",
+          "befund",
+          "notiz",
+          "entscheid",
+          "sort",
+          "abweichung",
+          "differenz",
+          "entscheide"
+        ]
+      },
+      "ImInventuren": {
+        "properties": {
+          "inventuren": {
+            "items": {
+              "$ref": "#/components/schemas/ImInventur"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inventuren"
+        ]
+      },
+      "ImMein": {
+        "properties": {
+          "fahrzeuge": {
+            "items": {
+              "$ref": "#/components/schemas/MeinFahrzeug"
+            },
+            "type": "array"
+          },
+          "persoenlich": {
+            "items": {
+              "$ref": "#/components/schemas/MeinGegenstand"
+            },
+            "type": "array"
+          },
+          "offene_vorgaenge": {
+            "items": {
+              "$ref": "#/components/schemas/MeinVorgang"
+            },
+            "type": "array"
+          },
+          "meldungen": {
+            "items": {
+              "$ref": "#/components/schemas/ImMeldung"
+            },
+            "type": "array"
+          },
+          "inventuren": {
+            "items": {
+              "$ref": "#/components/schemas/MeineInventur"
+            },
+            "type": "array"
+          },
+          "hat_etwas": {
+            "type": "boolean",
+            "description": "Kachel zeigen: etwas zugeteilt, eine Bestätigung oder Inventur offen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "fahrzeuge",
+          "persoenlich",
+          "offene_vorgaenge",
+          "meldungen",
+          "inventuren",
+          "hat_etwas"
+        ]
+      },
+      "ImMeldung": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "defekt",
+              "verloren"
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hat_foto": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "erledigt"
+            ]
+          },
+          "erledigt_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "indirect_material_id",
+          "bezeichnung",
+          "inventar_nr",
+          "staff_id",
+          "staff_name",
+          "art",
+          "text",
+          "hat_foto",
+          "status",
+          "erledigt_by",
+          "erledigt_at",
+          "erledigt_notiz",
+          "created_by",
+          "created_at"
+        ]
+      },
+      "ImMeldungen": {
+        "properties": {
+          "meldungen": {
+            "items": {
+              "$ref": "#/components/schemas/ImMeldung"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meldungen"
+        ]
+      },
+      "ImOrt": {
+        "properties": {
+          "ort_art": {
+            "type": "string",
+            "enum": [
+              "magazin",
+              "fahrzeug",
+              "person"
+            ]
+          },
+          "ort_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ort_name": {
+            "type": "string",
+            "description": "«Magazin», Rufname des Fahrzeugs oder Name der Person."
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "ort_art",
+          "ort_id",
+          "ort_name",
+          "menge"
+        ]
+      },
+      "ImPerson": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_active"
+        ]
+      },
+      "ImPersonFahrzeug": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ImPersonZuteilung": {
+        "properties": {
+          "fahrzeuge": {
+            "items": {
+              "$ref": "#/components/schemas/ImPersonFahrzeug"
+            },
+            "type": "array"
+          },
+          "werkzeug_positionen": {
+            "type": "integer"
+          },
+          "offene_vorgaenge": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fahrzeuge",
+          "werkzeug_positionen",
+          "offene_vorgaenge"
+        ],
+        "description": "Was beim Mitarbeiter als Link steht und was der Austritt-Dialog anzeigt (§6.4)."
+      },
+      "ImPosition": {
+        "properties": {
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "zustand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "defekt",
+                  "in_reparatur"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "quelle": {
+            "type": "string",
+            "enum": [
+              "fahrzeug",
+              "magazin",
+              "person"
+            ],
+            "description": "Woher: vom Fahrzeug, aus dem Magazin oder bei der Person."
+          },
+          "ergebnis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "zurueck",
+                  "fehlt",
+                  "defekt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nur bei der Rücknahme."
+          }
+        },
+        "type": "object",
+        "required": [
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "inventar_nr",
+          "seriennummer",
+          "fuehrung",
+          "menge",
+          "quelle",
+          "ergebnis"
+        ],
+        "description": "Eine Zeile der eingefrorenen Liste."
+      },
+      "ImStammsatz": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hersteller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "typ": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anschaffung_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anschaffungswert": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "naechste_pruefung_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zustand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "defekt",
+                  "in_reparatur"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "ausgeschieden_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ausscheide_grund": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "verloren",
+                  "gestohlen",
+                  "entsorgt",
+                  "verkauft"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signierte URL des Fotos (1 h), sonst null."
+          },
+          "orte": {
+            "items": {
+              "$ref": "#/components/schemas/ImOrt"
+            },
+            "type": "array",
+            "description": "Wo das Stück liegt: Magazin zuerst, dann Fahrzeuge, dann Personen."
+          },
+          "menge_gesamt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "bezeichnung",
+          "kategorie",
+          "fuehrung",
+          "inventar_nr",
+          "seriennummer",
+          "hersteller",
+          "typ",
+          "anschaffung_am",
+          "anschaffungswert",
+          "naechste_pruefung_am",
+          "zustand",
+          "is_active",
+          "ausgeschieden_am",
+          "ausscheide_grund",
+          "notiz",
+          "image_url",
+          "orte",
+          "menge_gesamt"
+        ]
+      },
+      "ImStammsatzDetail": {
+        "properties": {
+          "stammsatz": {
+            "$ref": "#/components/schemas/ImStammsatz"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/ImBewegung"
+            },
+            "type": "array"
+          },
+          "dateien": {
+            "items": {
+              "$ref": "#/components/schemas/ImDatei"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stammsatz",
+          "bewegungen",
+          "dateien"
+        ]
+      },
+      "ImTermin": {
+        "properties": {
+          "art": {
+            "type": "string",
+            "enum": [
+              "mfk",
+              "service",
+              "pruefung"
+            ]
+          },
+          "datum": {
+            "type": "string"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indirect_material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "art",
+          "datum",
+          "vehicle_id",
+          "indirect_material_id",
+          "name"
+        ],
+        "description": "Ein erreichter Termin (§9): MFK oder Service am Fahrzeug, Prüfung am Werkzeug."
+      },
+      "ImUebergabe": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "uebergabe",
+              "ruecknahme"
+            ]
+          },
+          "staff_id": {
+            "type": "string"
+          },
+          "staff_name": {
+            "type": "string"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/ImPosition"
+            },
+            "type": "array"
+          },
+          "km_stand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "bestaetigt",
+              "ohne_bestaetigung",
+              "storniert"
+            ]
+          },
+          "bestaetigt_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bestaetigt_art": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "app",
+                  "vor_ort",
+                  "papier"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bestaetigt_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ohne_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hat_protokoll": {
+            "type": "boolean",
+            "description": "Abgelegtes PDF, oder bei «offen» der Entwurf zum Drucken."
+          },
+          "hat_scan": {
+            "type": "boolean"
+          },
+          "fehlende": {
+            "type": "integer",
+            "description": "Rücknahme-Zeilen mit «fehlt»: das Büro entscheidet danach."
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "art",
+          "staff_id",
+          "staff_name",
+          "vehicle_id",
+          "vehicle_name",
+          "positionen",
+          "km_stand",
+          "bemerkung",
+          "status",
+          "bestaetigt_am",
+          "bestaetigt_art",
+          "bestaetigt_von",
+          "ohne_grund",
+          "hat_protokoll",
+          "hat_scan",
+          "fehlende",
+          "created_by",
+          "created_at"
+        ]
+      },
+      "ImUebergabeVorschlag": {
+        "properties": {
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/ImPosition"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "positionen"
+        ]
+      },
+      "ImUebergaben": {
+        "properties": {
+          "uebergaben": {
+            "items": {
+              "$ref": "#/components/schemas/ImUebergabe"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uebergaben"
+        ]
+      },
+      "ImUebersicht": {
+        "properties": {
+          "materialien": {
+            "items": {
+              "$ref": "#/components/schemas/ImStammsatz"
+            },
+            "type": "array"
+          },
+          "fahrzeuge": {
+            "items": {
+              "$ref": "#/components/schemas/ImFahrzeug"
+            },
+            "type": "array"
+          },
+          "personen": {
+            "items": {
+              "$ref": "#/components/schemas/ImPerson"
+            },
+            "type": "array"
+          },
+          "kategorien": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Vorschläge und schon benutzte Kategorien."
+          },
+          "naechste_inventar_nr": {
+            "type": "string"
+          },
+          "offene_uebergaben": {
+            "type": "integer",
+            "description": "Übergaben und Rücknahmen, die noch auf die Bestätigung warten."
+          },
+          "offene_meldungen": {
+            "type": "integer",
+            "description": "Meldungen «defekt»/«verloren» aus der App, noch nicht erledigt."
+          },
+          "offene_inventuren": {
+            "type": "integer",
+            "description": "Eingereichte Inventuren, die das Büro noch abschliessen muss."
+          },
+          "termine": {
+            "items": {
+              "$ref": "#/components/schemas/ImTermin"
+            },
+            "type": "array",
+            "description": "Erreichte Termine, ältestes zuerst."
+          }
+        },
+        "type": "object",
+        "required": [
+          "materialien",
+          "fahrzeuge",
+          "personen",
+          "kategorien",
+          "naechste_inventar_nr",
+          "offene_uebergaben",
+          "offene_meldungen",
+          "offene_inventuren",
+          "termine"
+        ]
+      },
       "Jahresabschluss": {
         "properties": {
           "jahr": {
@@ -8275,6 +10712,649 @@
           "unit",
           "unit_price",
           "total_price"
+        ]
+      },
+      "MeinBestaetigt": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "const": "bestaetigt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "MeinFahrzeug": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kennzeichen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marke_modell": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "lieferwagen",
+              "personenwagen",
+              "lastwagen",
+              "anhaenger",
+              "sonstiges"
+            ]
+          },
+          "mfk_faellig_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service_faellig_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "an_bord": {
+            "items": {
+              "$ref": "#/components/schemas/MeinGegenstand"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kennzeichen",
+          "marke_modell",
+          "art",
+          "mfk_faellig_am",
+          "service_faellig_am",
+          "image_url",
+          "an_bord"
+        ]
+      },
+      "MeinFund": {
+        "properties": {
+          "bezeichnung": {
+            "type": "string"
+          },
+          "ist_menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "bezeichnung",
+          "ist_menge",
+          "notiz"
+        ]
+      },
+      "MeinGegenstand": {
+        "properties": {
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hersteller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "typ": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "naechste_pruefung_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zustand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "defekt",
+                  "in_reparatur"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gemeldet": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "defekt",
+                  "verloren"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Art der offenen Meldung dazu, sonst leer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "fuehrung",
+          "inventar_nr",
+          "seriennummer",
+          "hersteller",
+          "typ",
+          "naechste_pruefung_am",
+          "zustand",
+          "menge",
+          "image_url",
+          "gemeldet"
+        ],
+        "description": "Eine Zeile der Liste an Bord oder des persönlichen Werkzeugs — ohne Anschaffungswert."
+      },
+      "MeinInventurPosition": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "soll_menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "ist_menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "befund": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "fehlt",
+                  "defekt",
+                  "fund"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "inventar_nr",
+          "seriennummer",
+          "fuehrung",
+          "soll_menge",
+          "ist_menge",
+          "befund",
+          "notiz"
+        ]
+      },
+      "MeinVorgang": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "uebergabe",
+              "ruecknahme"
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "km_stand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/MeinePosition"
+            },
+            "type": "array"
+          },
+          "bestaetigung": {
+            "type": "string",
+            "description": "Der Satz, den die Person mit der Unterschrift bestätigt."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "art",
+          "created_at",
+          "vehicle_name",
+          "km_stand",
+          "bemerkung",
+          "positionen",
+          "bestaetigung"
+        ],
+        "description": "Ein offener Vorgang, der auf die Unterschrift der Person wartet."
+      },
+      "MeineInventur": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ort_name": {
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/MeinInventurPosition"
+            },
+            "type": "array"
+          },
+          "funde": {
+            "items": {
+              "$ref": "#/components/schemas/MeinFund"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ort_name",
+          "started_at",
+          "notiz",
+          "positionen",
+          "funde"
+        ],
+        "description": "Eine offene, der Person zugeteilte Inventur — ohne Entscheide des Büros."
+      },
+      "MeineInventurGespeichert": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "eingereicht"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "MeinePosition": {
+        "properties": {
+          "indirect_material_id": {
+            "type": "string"
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuehrung": {
+            "type": "string",
+            "enum": [
+              "einzeln",
+              "menge"
+            ]
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "quelle": {
+            "type": "string",
+            "enum": [
+              "fahrzeug",
+              "magazin",
+              "person"
+            ]
+          },
+          "ergebnis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "zurueck",
+                  "fehlt",
+                  "defekt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "indirect_material_id",
+          "bezeichnung",
+          "kategorie",
+          "inventar_nr",
+          "seriennummer",
+          "fuehrung",
+          "menge",
+          "quelle",
+          "ergebnis"
         ]
       },
       "MeineSperrfrist": {

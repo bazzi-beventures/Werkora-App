@@ -47,7 +47,7 @@ const BESTAND = {
   'admin/operative/InvoicesScreen.tsx': 720, // 673 — Aktionen/Dialoge nach invoices/useInvoiceActions (20261117; vorher 1142)
   'admin/operative/projectDetail/useProjectForm.ts': 1100, // 1046
   'admin/kpis/kpi-dashboard.css': 900, // 1068, nach Charge O5 (altes BI-Layout entfernt) 858
-  'admin/operative/MaterialsScreen.tsx': 1050, // 1010
+  'admin/operative/MaterialsScreen.tsx': 1000, // 1010, Bildfeld → components/BildFeld.tsx (WF-59) 981
   'admin/operative/ProjectsScreen.tsx': 1050, // 981
   'adminSite/screens/FeatureRequestsScreen.tsx': 1000, // 971
   'admin/operative/ProjectDetailScreen.tsx': 1000, // 942

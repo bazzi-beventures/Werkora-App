@@ -23,6 +23,7 @@
 
 import { ApiError, apiFetch } from './client'
 import type { Antwort } from './generated'
+import type { ImMein } from './indirectMaterialsMein'
 import type { ProjectTask } from './projectTasks'
 import type { ScheduleWeek } from './schedule'
 import { mondayOfISO, shiftDayISO, todayISO } from './schedule'
@@ -47,6 +48,9 @@ export interface OfflinePackage {
   /** Wochenplan, nach Montag (ISO) abgelegt — dieselbe Schlüsselform wie im
    *  Wochenplan-State. */
   scheduleWeeks: Record<string, ScheduleWeek>
+  /** «Mein Fahrzeug» (Indirect Materials, docs/specs/indirect-materials.md §8): der
+   *  zuletzt online gelesene Stand. Fehlt bei Paketen von vor Phase 3 — dann `null`. */
+  indirectMaterials?: ImMein | null
 }
 
 // Deckel gegen das 5-MB-localStorage-Budget (Spec §3.2). `/pwa/projects` liefert
@@ -105,6 +109,15 @@ export function loadOfflinePackage(userId: string): OfflinePackage | null {
       scheduleWeeks: isRecord(parsed.scheduleWeeks)
         ? (parsed.scheduleWeeks as Record<string, ScheduleWeek>)
         : {},
+      // `inventuren` kam mit Phase 4 dazu; ein älteres Paket hat das Feld nicht.
+      indirectMaterials: isRecord(parsed.indirectMaterials) && Array.isArray(parsed.indirectMaterials.fahrzeuge)
+        ? {
+            ...(parsed.indirectMaterials as unknown as ImMein),
+            inventuren: Array.isArray(parsed.indirectMaterials.inventuren)
+              ? (parsed.indirectMaterials.inventuren as ImMein['inventuren'])
+              : [],
+          }
+        : null,
     }
   } catch {
     return null
@@ -152,7 +165,10 @@ export function capPackage(pkg: OfflinePackage, keepWeek?: string): OfflinePacka
   const scheduleWeeks: Record<string, ScheduleWeek> = {}
   for (const k of weekKeys) scheduleWeeks[k] = pkg.scheduleWeeks[k]
 
-  return { savedAt: pkg.savedAt, projects, tasksByProject, commentsByProject, scheduleWeeks }
+  return {
+    savedAt: pkg.savedAt, projects, tasksByProject, commentsByProject, scheduleWeeks,
+    indirectMaterials: pkg.indirectMaterials ?? null,
+  }
 }
 
 /** Schreibt das Paket. Best-effort — schlägt es fehl (Storage voll, Private
@@ -200,6 +216,10 @@ export function rememberProjectComments(userId: string, projectId: string, comme
 
 export function rememberScheduleWeek(userId: string, mondayIso: string, week: ScheduleWeek, now = new Date()): void {
   updatePackage(userId, now, pkg => { pkg.scheduleWeeks[mondayIso] = week; return mondayIso })
+}
+
+export function rememberIndirectMaterials(userId: string, mein: ImMein, now = new Date()): void {
+  updatePackage(userId, now, pkg => { pkg.indirectMaterials = mein; return undefined })
 }
 
 /** Löscht ALLE Lesepakete auf dem Gerät, nicht nur das des abgemeldeten
@@ -340,6 +360,7 @@ export async function prefetchOfflinePackage(userId: string, opts: PrefetchOptio
       tasksByProject: { ...(existing?.tasksByProject ?? {}) },
       commentsByProject: { ...(existing?.commentsByProject ?? {}) },
       scheduleWeeks: { ...(existing?.scheduleWeeks ?? {}) },
+      indirectMaterials: existing?.indirectMaterials ?? null,
     }
 
     const paket = await ladeSammelpaket()

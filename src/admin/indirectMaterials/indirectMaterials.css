@@ -1,0 +1,144 @@
+/* Reiter «Indirect Materials» (docs/specs/indirect-materials.md §6). */
+
+.im-panel { display: flex; flex-direction: column; gap: var(--s-4); }
+
+.im-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.im-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* Umschalter zwischen den Ansichten und den Buchungsarten. */
+.im-umschalter {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.im-umschalter-knopf {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.im-umschalter-knopf.aktiv { background: var(--surface); color: var(--text-strong); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+.im-filter { flex-wrap: wrap; }
+.im-filter .admin-form-select { width: auto; flex-shrink: 0; }
+
+.im-zeile { cursor: pointer; }
+.im-zeile:hover { background: var(--surface-2); }
+
+.im-foto-zelle { width: 40px; }
+.im-rechts { text-align: right; }
+.im-mono { font-family: var(--mono); font-size: 12px; }
+.im-leise { color: var(--text-muted); font-size: 12px; }
+.im-faellig-vorbei { color: var(--danger); font-size: 12px; font-weight: 600; }
+.im-badge-warn { background: var(--warning-soft); color: var(--warning); }
+
+/* Dialoge */
+.im-felder { display: contents; border: 0; padding: 0; margin: 0; }
+.im-block { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); }
+.im-buchen { display: flex; flex-direction: column; gap: var(--s-3); margin: var(--s-3) 0; }
+.im-haekchen { display: flex; align-items: center; gap: 8px; font-size: var(--font-sm); }
+.im-orte { margin: 0; padding-left: 18px; }
+.im-an-bord td { vertical-align: middle; }
+
+/* Dokumente: Ablagefläche wie im Projekt (FileSection). */
+.im-ablage {
+  display: block;
+  padding: 18px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.im-ablage-aktiv { border-color: var(--primary); background: var(--surface-2); }
+
+.im-dateien, .im-verlauf, .im-import-fehler { margin: 0; padding: 0; list-style: none; }
+
+.im-dateien li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.im-dateien a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.im-verlauf li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: 4px 0;
+  font-size: var(--font-sm);
+}
+
+.im-import-fehler { max-height: 200px; overflow: auto; color: var(--danger); font-size: var(--font-sm); }
+
+/* Import: Feld → Spalte */
+.im-zuordnung { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-2) var(--s-4); }
+.im-zuordnung-zeile { display: flex; flex-direction: column; gap: 4px; font-size: var(--font-sm); }
+
+@media (max-width: 640px) {
+  .im-verlauf li { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Übergabe und Rücknahme (Phase 2) */
+.im-anzahl {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 11px;
+}
+.im-angaben { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--s-3); margin: 0 0 var(--s-3); }
+.im-angaben dt { color: var(--text-muted); }
+.im-angaben dd { margin: 0; }
+.im-bestaetigung { margin: var(--s-2) 0; font-size: var(--font-sm); }
+.im-hinweis {
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
+  font-size: var(--font-sm);
+}
+.im-magazin-wahl { display: flex; gap: var(--s-2); }
+.im-menge { width: 90px; }
+.im-person-fest { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+
+/* Ansicht «Meldungen»: Gegenstand als Sprung in seinen Stammsatz. */
+.im-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.im-link:hover { text-decoration: underline; }

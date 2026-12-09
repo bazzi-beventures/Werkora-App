@@ -70,6 +70,10 @@ function IconBoxLow() {
   return <svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3a1 1 0 0 0-1 1v2h14V4a1 1 0 0 0-1-1H4zm13 5H3v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zm-9 3h4a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2z"/></svg>
 }
 
+function IconTruck() {
+  return <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2h2.586a1 1 0 0 1 .707.293l2.414 2.414A1 1 0 0 1 18 10.414V14a1 1 0 0 1-1 1h-.535a2.5 2.5 0 0 0-4.93 0H8.465a2.5 2.5 0 0 0-4.93 0H3a1 1 0 0 1-1-1V5zm12 4v2h2.586L14.586 9H14zM6 17a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+}
+
 // ─── Dashboard ───────────────────────────────────────────────
 
 export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showReminders, onOverdueCount, projektleiterFilter = false }: Props) {
@@ -171,10 +175,11 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
           statt 0, wenn Modul oder Flag fehlen — eine Kachel «Inventur: 0 zu
           zählen» wäre sonst eine Zahl ohne Bedeutung, und der Klick führte in
           einen Reiter, den es gar nicht gibt. */}
-      {dashboard?.inventory_count_open_items != null && (
+      {(dashboard?.inventory_count_open_items != null || dashboard?.indirect_materials_offen != null) && (
         <section className="dash-gruppe">
           <h3 className="admin-kpi-group-title">Lager</h3>
           <div className="dash-kacheln">
+            {dashboard.inventory_count_open_items != null && (<>
             <KpiKachel
               label="Inventur: zu zählen"
               value={dashboard.inventory_count_open_items}
@@ -194,6 +199,18 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
               onClick={() => onNav('materials', 'lager')}
               icon={<IconBoxLow />}
             />
+            </>)}
+            {/* Indirect Materials (Spec §6.5): unbestätigte Übergaben, offene Meldungen,
+                eingereichte Inventuren, erreichte Termine — ohne Zeitfenster. */}
+            {dashboard.indirect_materials_offen != null && (
+              <KpiKachel
+                label="Indirect Materials"
+                value={dashboard.indirect_materials_offen}
+                ton="pendent"
+                onClick={() => onNav('materials', `indirect:${dashboard.indirect_materials_ziel ?? 'uebergaben'}`)}
+                icon={<IconTruck />}
+              />
+            )}
           </div>
         </section>
       )}

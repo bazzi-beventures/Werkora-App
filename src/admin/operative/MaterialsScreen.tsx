@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { adjustStock } from '../../api/admin/inventory'
 import type { StockMovementType } from '../../api/admin/inventory'
@@ -20,13 +20,19 @@ import CountsScreen from '../lager/CountsScreen'
 import LagerOverview from '../lager/LagerOverview'
 import UnitsPanel from './UnitsPanel'
 import { UserInfo } from '../../api/auth'
-import { hasModule, isFeatureEnabled } from '../../api/modules'
+import { hasModule, indirectMaterialsAn, isFeatureEnabled } from '../../api/modules'
 import { AdminCardList } from '../components/AdminCardList'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useIsMobile } from '../useIsMobile'
 import { useTabStrip } from '../hooks/useTabStrip'
 import { vkFromEk } from '../utils/quotePricing'
 import { ImageThumb } from '../../shared/FileThumb'
+import { BildFeld } from '../components/BildFeld'
+import { useBildEinfuegen } from '../components/useBildEinfuegen'
+import { BetaBadge } from '../../shared/BetaBadge'
+
+// Reiter «Indirect Materials» (WF-59): eigener Ordner, nachgeladen (Spec §6).
+const IndirectMaterialsPanel = lazy(() => import('../indirectMaterials/IndirectMaterialsPanel'))
 
 interface StockModalProps {
   material: Material
@@ -228,41 +234,7 @@ function MaterialModal({ material, onClose, onSaved, existingCategories, existin
   const [error, setError] = useState('')
   // Bild: bestehendes (signierte URL aus der Liste) als Startvorschau; neue Auswahl
   // wird erst nach dem Speichern der Stammdaten hochgeladen (art_nr muss existieren).
-  const [imageFile, setImageFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string | null>(material?.image_url ?? null)
-  const [removeImage, setRemoveImage] = useState(false)
-  const [lightboxOpen, setLightboxOpen] = useState(false)  // Bild-Vollansicht per Klick
-
-  // Ein Bild übernehmen — egal ob per Datei-Auswahl oder aus der Zwischenablage.
-  const acceptImageFile = useCallback((f: File | null) => {
-    if (!f || !f.type.startsWith('image/')) return
-    setImageFile(f)
-    setRemoveImage(false)
-    setImagePreview(URL.createObjectURL(f))
-  }, [])
-
-  function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
-    acceptImageFile(e.target.files?.[0] ?? null)
-  }
-
-  // Bild per Strg+V aus der Zwischenablage einfügen (z.B. Screenshot oder kopiertes
-  // Bild), solange das Modal offen ist. Ergänzt den Datei-Upload, ersetzt ihn nicht.
-  useEffect(() => {
-    function onPaste(e: ClipboardEvent) {
-      const item = Array.from(e.clipboardData?.items ?? []).find(i => i.type.startsWith('image/'))
-      if (!item) return
-      const f = item.getAsFile()
-      if (f) { e.preventDefault(); acceptImageFile(f) }
-    }
-    document.addEventListener('paste', onPaste)
-    return () => document.removeEventListener('paste', onPaste)
-  }, [acceptImageFile])
-
-  function onRemoveImage() {
-    setImageFile(null)
-    setImagePreview(null)
-    setRemoveImage(!!material?.image_path)  // nur löschen, wenn vorher ein Bild da war
-  }
+  const bild = useBildEinfuegen(material?.image_url ?? null, !!material?.image_path)
 
   // Nur für den Aufschlag in PROZENT — das ist kein Geldbetrag und wird auf zwei
   // Stellen gerundet. Der VK dagegen läuft über `vkFromEk` (5-Rappen-Aufrundung,
@@ -335,9 +307,9 @@ function MaterialModal({ material, onClose, onSaved, existingCategories, existin
       }, isNew ? undefined : artNr)
       // Bild nach dem Speichern der Stammdaten verarbeiten (art_nr steht jetzt fest,
       // Artikel existiert auch bei Neuanlage). Fehler hier nicht verschlucken.
-      if (imageFile) {
-        await uploadMaterialImage(artNr.trim(), imageFile)
-      } else if (removeImage) {
+      if (bild.datei) {
+        await uploadMaterialImage(artNr.trim(), bild.datei)
+      } else if (bild.entfernen) {
         await deleteMaterialImage(artNr.trim())
       }
       // Neue Einheit best-effort ins Vokabular aufnehmen (409 = existiert schon → egal).
@@ -465,27 +437,7 @@ function MaterialModal({ material, onClose, onSaved, existingCategories, existin
               </div>
             </div>
           )}
-          <div className="admin-form-group">
-            <label className="admin-form-label">Bild</label>
-            {imagePreview ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <img src={imagePreview} alt={name} title="Zum Vergrössern klicken" onClick={() => setLightboxOpen(true)} style={{ height: 72, width: 'auto', maxWidth: 160, objectFit: 'contain', display: 'block', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', cursor: 'zoom-in' }} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer' }}>
-                    Ändern
-                    <input type="file" accept="image/*" onChange={onPickImage} style={{ display: 'none' }} />
-                  </label>
-                  <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={onRemoveImage}>Entfernen</button>
-                </div>
-              </div>
-            ) : (
-              <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer', width: 'fit-content' }}>
-                Bild wählen…
-                <input type="file" accept="image/*" onChange={onPickImage} style={{ display: 'none' }} />
-              </label>
-            )}
-            <div className="admin-form-hint">JPEG/PNG/WebP — wird automatisch verkleinert (max. ~1024 px). Bild aus der Zwischenablage mit Strg+V einfügen.</div>
-          </div>
+          <BildFeld bild={bild} alt={name} />
         </form>
         <div className="admin-modal-footer">
           <button className="admin-btn admin-btn-secondary" onClick={onClose}>Abbrechen</button>
@@ -495,14 +447,6 @@ function MaterialModal({ material, onClose, onSaved, existingCategories, existin
         </div>
       </div>
     </div>
-    {lightboxOpen && imagePreview && (
-      <div
-        onClick={() => setLightboxOpen(false)}
-        style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out', padding: 24 }}
-      >
-        <img src={imagePreview} alt={name} style={{ maxWidth: '95vw', maxHeight: '95vh', objectFit: 'contain', borderRadius: 'var(--radius-sm)' }} />
-      </div>
-    )}
     </>
   )
 }
@@ -909,7 +853,7 @@ function MaterialInventoryPanel({ user }: { user: UserInfo }) {
 // Einstellung des Mandanten. Mit dem Container ist der Nebeneffekt weg.
 //
 // Ganz rechts, neben "Import": beides sind Werkzeuge am Stamm, nicht am Tagesbestand.
-type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'frequent' | 'vkbulk' | 'import' | 'units'
+type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'indirect' | 'frequent' | 'vkbulk' | 'import' | 'units'
 
 /**
  * Wohin ein Direktsprung führt. Muster wie bei `QuotesScreen initialStatus`:
@@ -917,29 +861,33 @@ type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'frequent' | 'vkbulk' | 
  * Screen wertet es genau einmal aus (`onConsumed`).
  *
  * `'lager'` und `'inventur'` öffnen den Reiter, `'inventur:<id>'` zusätzlich
- * die Zählung. Alles andere wird ignoriert — ein unbekanntes Ziel soll den
+ * die Zählung; `'indirect'` bzw. `'indirect:<rest>'` den Reiter «Indirect Materials»
+ * (Rest siehe `parseImSprung`, etwa `fahrzeug:<id>`). Alles andere wird ignoriert — ein unbekanntes Ziel soll den
  * Screen nicht leer lassen.
  */
-function parseSprung(detailId?: string): { tab: MaterialTab; countId?: string } | null {
+function parseSprung(detailId?: string): { tab: MaterialTab; ziel?: string } | null {
   if (!detailId) return null
+  if (detailId === 'indirect' || detailId.startsWith('indirect:')) {
+    return { tab: 'indirect', ziel: detailId.slice('indirect:'.length) }
+  }
   if (detailId === 'lager') return { tab: 'lager' }
   if (detailId === 'inventur') return { tab: 'inventur' }
   if (detailId.startsWith('inventur:')) {
     const id = detailId.slice('inventur:'.length).trim()
-    return id ? { tab: 'inventur', countId: id } : { tab: 'inventur' }
+    return id ? { tab: 'inventur', ziel: id } : { tab: 'inventur' }
   }
   return null
 }
 
 export default function MaterialsScreen({ user, detailId, onConsumed }: {
   user: UserInfo
-  /** Direktsprung: 'lager' | 'inventur' | 'inventur:<count_id>' (siehe parseSprung). */
+  /** Direktsprung: 'lager' | 'inventur[:<count_id>]' | 'indirect[:<rest>]' (siehe parseSprung). */
   detailId?: string
   onConsumed?: () => void
 }) {
   const sprung = parseSprung(detailId)
   const [tab, setTab] = useState<MaterialTab>(sprung?.tab ?? 'inventory')
-  const [sprungCountId, setSprungCountId] = useState<string | undefined>(sprung?.countId)
+  const [sprungZiel, setSprungZiel] = useState<string | undefined>(sprung?.ziel)
   const tabsRef = useTabStrip(tab)
   // Tab "Häufig benutzte Produkte" nur, wenn der Workflow ersatzteil_prompt aktiv ist.
   const ersatzteilEnabled = isFeatureEnabled(user, 'ersatzteil_prompt')
@@ -949,6 +897,7 @@ export default function MaterialsScreen({ user, detailId, onConsumed }: {
   // es die Bestandsführung in dieser Tiefe nicht — die Bestandsspalte im Katalog
   // bleibt davon unberührt, sie hängt allein am Modul.
   const lagerV2 = hasModule(user, 'inventory') && isFeatureEnabled(user, 'lager_v2')
+  const indirect = indirectMaterialsAn(user)
 
   return (
     <div className="admin-page">
@@ -973,6 +922,11 @@ export default function MaterialsScreen({ user, detailId, onConsumed }: {
             onClick={() => setTab('inventur')}
           >
             Inventur
+          </button>
+        )}
+        {indirect && (
+          <button className={`kpi-admin-tab${tab === 'indirect' ? ' active' : ''}`} onClick={() => setTab('indirect')}>
+            Indirect Materials <BetaBadge />
           </button>
         )}
         {ersatzteilEnabled && (
@@ -1009,9 +963,14 @@ export default function MaterialsScreen({ user, detailId, onConsumed }: {
       {tab === 'lager' && lagerV2 && <LagerOverview />}
       {tab === 'inventur' && lagerV2 && (
         <CountsScreen
-          openCountId={sprungCountId}
-          onConsumed={() => { setSprungCountId(undefined); onConsumed?.() }}
+          openCountId={sprungZiel}
+          onConsumed={() => { setSprungZiel(undefined); onConsumed?.() }}
         />
+      )}
+      {tab === 'indirect' && indirect && (
+        <Suspense fallback={<div className="admin-loading"><div className="admin-spinner" /> Laden…</div>}>
+          <IndirectMaterialsPanel sprung={sprungZiel} onConsumed={() => { setSprungZiel(undefined); onConsumed?.() }} />
+        </Suspense>
       )}
       {tab === 'frequent' && ersatzteilEnabled && <FrequentMaterialsPanel />}
       {tab === 'vkbulk' && ownArticleEnabled && <MaterialVkBulkPanel />}

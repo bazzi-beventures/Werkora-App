@@ -27,9 +27,11 @@ interface Props {
   skillMatrix?: boolean
   tab?: StaffTab
   onTab?: (tab: StaffTab) => void
+  // Indirect Materials (Lager + Beta-Flag): Link zum Fahrzeug/Werkzeug der Person (E8a).
+  onIndirectMaterials?: (ziel: string) => void
 }
 
-export default function StaffScreen({ actingRole, filialen = false, personalordner = false, skillMatrix = false, tab = 'liste', onTab }: Props) {
+export default function StaffScreen({ actingRole, filialen = false, personalordner = false, skillMatrix = false, tab = 'liste', onTab, onIndirectMaterials }: Props) {
   const isMobile = useIsMobile()
   const [staff, setStaff] = useState<StaffMember[]>([])
   const [loading, setLoading] = useState(true)
@@ -79,6 +81,7 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
         actingRole={actingRole}
         filialen={filialen}
         personalordner={personalordner}
+        onIndirectMaterials={onIndirectMaterials}
         onClose={() => setSelected(null)}
         onSaved={() => { setSelected(null); load() }}
       />
@@ -218,6 +221,7 @@ export default function StaffScreen({ actingRole, filialen = false, personalordn
       {austritt && (
         <AustrittDialog
           person={{ id: String(austritt.id), name: austritt.name }}
+          onIndirectMaterials={onIndirectMaterials}
           onClose={() => setAustritt(null)}
           onDone={() => { setAustritt(null); void load() }}
         />

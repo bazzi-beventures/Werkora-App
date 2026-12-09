@@ -1,0 +1,61 @@
+/* Inventur ausfüllen (docs/specs/indirect-materials.md §9) — in der App und im Büro; deshalb
+   mit Rückfall zwischen den Namen der beiden Paletten (App: --surface2/--muted, Admin:
+   --surface-2/--text-muted). */
+.iz { display: flex; flex-direction: column; gap: 8px; }
+.iz-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.iz-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.iz-zeile:first-child { border-top: none; }
+.iz-ab .iz-text > div:first-child { font-weight: 600; }
+.iz-text { flex: 1 1 160px; min-width: 0; }
+.iz-leise { color: var(--text-muted, var(--muted)); font-size: 13px; }
+.iz-wahl { display: flex; gap: 4px; }
+.iz-wahl button,
+.iz-fund button,
+.iz-plus,
+.iz-zweit,
+.iz-haupt {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface2));
+  color: var(--text);
+  cursor: pointer;
+}
+.iz-wahl button:disabled,
+.iz-plus:disabled,
+.iz-haupt:disabled,
+.iz-zweit:disabled { opacity: 0.5; cursor: default; }
+.iz-wahl .iz-an { border-color: var(--accent); background: var(--accent-dim, var(--surface)); font-weight: 600; }
+.iz-wahl .iz-fehlt,
+.iz-wahl .iz-defekt { border-color: var(--accent-red-ink, var(--accent)); }
+.iz-zahl { width: 80px; }
+.iz-zahl,
+.iz-notiz,
+.iz-fund input {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface2));
+  color: var(--text);
+}
+.iz-notiz { flex: 1 1 100%; }
+.iz-titel { margin: 8px 0 0; font-size: 13px; color: var(--text-muted, var(--muted)); font-weight: 600; }
+.iz-fund { display: flex; gap: 6px; align-items: center; }
+.iz-fund input:first-child { flex: 1; min-width: 0; }
+.iz-plus { align-self: flex-start; }
+.iz-knoepfe { display: flex; gap: 8px; margin-top: 4px; }
+.iz-knoepfe button { flex: 1; padding: 10px; }
+.iz-haupt { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.iz-gesperrt { color: var(--text-muted, var(--muted)); font-size: 13px; font-style: italic; }
+.iz-fehler { color: var(--accent-red-ink, var(--accent)); font-size: 14px; margin: 0; }

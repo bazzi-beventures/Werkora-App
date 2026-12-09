@@ -35,6 +35,9 @@ export const UNMAPPED = 'nicht_zugeordnet'
 const RULES: { test: RegExp; module: UsageModule }[] = [
   // Der rohe DSGVO-Audit-Trail aus db/ (Grossbuchstaben, kein Präfix).
   { test: /^(INSERT|UPDATE|DELETE|ANONYMIZE)$/,  module: 'datenkorrektur' },
+  // Indirect Materials (docs/specs/indirect-materials.md): Werkzeug, Geräte, Fahrzeuge.
+  // Hängt am Modul «Lager» (Beta-Flag `indirect_materials`, Entscheid 09.12.2026).
+  { test: /^indirect_material_/,                 module: 'inventory' },
   // Rapport-Aktionen der Monteur-Seite. Muss VOR der Material-Regel stehen —
   // sonst schnappt sich /material/ das `report_kleinmaterial_recorded` und der
   // Rapport landet unter Lager.
@@ -349,6 +352,29 @@ const ACTION_LABELS: Record<string, string> = {
   admin_reorder_staff_roles: 'Funktionen sortiert',
   admin_upload_staff_file: 'Personalordner: Datei abgelegt',
   datenuebergabe_upload: 'Datenübergabe: Dateien an Werkora übergeben',
+  indirect_material_anlegen: 'Indirect Materials: Werkzeug angelegt',
+  indirect_material_aendern: 'Indirect Materials: Werkzeug geändert',
+  indirect_material_buchen: 'Indirect Materials: umgebucht',
+  indirect_material_ausscheiden: 'Indirect Materials: Werkzeug ausgeschieden',
+  indirect_material_bild: 'Indirect Materials: Foto abgelegt',
+  indirect_material_bild_entfernen: 'Indirect Materials: Foto entfernt',
+  indirect_material_dateien: 'Indirect Materials: Dokumente abgelegt',
+  indirect_material_datei_loeschen: 'Indirect Materials: Dokument gelöscht',
+  indirect_material_import: 'Indirect Materials: Liste importiert',
+  indirect_material_fahrzeug_anlegen: 'Indirect Materials: Fahrzeug angelegt',
+  indirect_material_fahrzeug_aendern: 'Indirect Materials: Fahrzeug geändert',
+  indirect_material_fahrzeug_bild: 'Indirect Materials: Fahrzeugfoto abgelegt',
+  indirect_material_fahrzeug_bild_entfernen: 'Indirect Materials: Fahrzeugfoto entfernt',
+  indirect_material_uebergabe_anlegen: 'Indirect Materials: Übergabe angelegt',
+  indirect_material_ruecknahme_anlegen: 'Indirect Materials: Rücknahme angelegt',
+  indirect_material_uebergabe_abschliessen: 'Indirect Materials: Übergabe/Rücknahme abgeschlossen',
+  indirect_material_uebergabe_stornieren: 'Indirect Materials: Übergabe/Rücknahme storniert',
+  indirect_material_melden: 'Indirect Materials: Defekt/Verloren gemeldet (App)',
+  indirect_material_meldung_erledigen: 'Indirect Materials: Meldung erledigt',
+  indirect_material_inventur_starten: 'Indirect Materials: Inventur gestartet',
+  indirect_material_inventur_einreichen: 'Indirect Materials: Inventur eingereicht',
+  indirect_material_inventur_abschliessen: 'Indirect Materials: Inventur abgeschlossen',
+  indirect_material_inventur_abbrechen: 'Indirect Materials: Inventur abgebrochen',
   admin_delete_staff_file: 'Personalordner: Datei gelöscht',
   admin_create_filiale: 'Filiale angelegt',
   admin_update_filiale: 'Filiale geändert',

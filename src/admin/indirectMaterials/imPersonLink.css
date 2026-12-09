@@ -1,0 +1,13 @@
+/* Link beim Mitarbeiter und Hinweis im Austritt (Indirect Materials, Spec §6.4). */
+.im-person-zeile { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-2) 0; }
+.im-person-hinweis { color: var(--warning); }
+.im-person-link {
+  border: 0;
+  padding: 0;
+  margin-right: var(--s-2);
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+.im-person-link:hover { text-decoration: underline; }

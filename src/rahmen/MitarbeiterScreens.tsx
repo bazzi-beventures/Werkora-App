@@ -15,6 +15,9 @@ import ConsentScreen from '../auth/ConsentScreen'
 import LoginScreen from '../auth/LoginScreen'
 import PinScreen from '../auth/PinScreen'
 import ChatScreen from '../chat/ChatScreen'
+import { MeinFahrzeugKachel } from '../indirectMaterials/MeinFahrzeugKachel'
+import MeinFahrzeugScreen from '../indirectMaterials/MeinFahrzeugScreen'
+import { meinFahrzeugMoeglich } from '../indirectMaterials/useMeinFahrzeug'
 import InventurScreen from '../inventur/InventurScreen'
 import AbsenzenScreen from '../screens/AbsenzenScreen'
 import ArbeitsZeitScreen from '../screens/ArbeitsZeitScreen'
@@ -97,6 +100,9 @@ export function MitarbeiterScreens({
           onSwitchToAdmin={isAdminRole(user.role) ? () => go('admin') : undefined}
           inventur={user.inventur_offen ?? null}
           onNavInventur={() => go('inventur')}
+          meinFahrzeug={meinFahrzeugMoeglich(user)
+            ? <MeinFahrzeugKachel user={user} onOpen={() => go('meinFahrzeug')} />
+            : null}
           onNavFerienantraege={showFerienantraege(user) ? () => go('ferienantraege') : undefined}
           onNavLieferschein={hasModule(user, 'lieferschein_erfassung') ? () => go('lieferschein') : undefined}
           lieferscheinZuerst={(user.permissions ?? []).includes('wareneingang')}
@@ -120,6 +126,8 @@ export function MitarbeiterScreens({
           onLoggedOut={goToAuth}
         />
       )
+    case 'meinFahrzeug':
+      return <MeinFahrzeugScreen user={user} onBack={() => go('home')} />
     case 'inventur':
       return (
         <InventurScreen

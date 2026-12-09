@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { apiFetch, ApiError, isOfflineError } from '../api/client'
 import { ModuleName } from '../api/modules'
 import { useOnline } from '../shared/useOnline'
@@ -24,6 +24,8 @@ interface Props {
    *  (docs/specs/rollierende-inventur.md §10.5). */
   inventur?: { count_id: string; title: string | null; offen: number; ueberfaellig: boolean } | null
   onNavInventur?: () => void
+  /** Kachel «Mein Fahrzeug» (Indirect Materials): zeigt sich selbst nur mit Zuteilung. */
+  meinFahrzeug?: ReactNode
   /** Kachel «Ferienanträge» — nur für ein Konto ohne Admin-Rolle mit dem Recht
    *  `absence_approve` (docs/specs/ferien-freigabe-recht.md §3.3). Fehlt der
    *  Handler, fehlt die Kachel. */
@@ -81,7 +83,7 @@ function formatClockIn(isoUtc: string): string {
   return dt.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' })
 }
 
-export default function HomeScreen({ displayName, logoUrl, role, enabledModules, onNavRapport, onNavArbeitszeit, onNavProjekte, onNavOfferten, onNavProjektEntwurf, onNavProfile, onLoggedOut, onSwitchToAdmin, inventur, onNavInventur, onNavFerienantraege, onNavLieferschein, lieferscheinZuerst = false }: Props) {
+export default function HomeScreen({ displayName, logoUrl, role, enabledModules, onNavRapport, onNavArbeitszeit, onNavProjekte, onNavOfferten, onNavProjektEntwurf, onNavProfile, onLoggedOut, onSwitchToAdmin, inventur, onNavInventur, meinFahrzeug, onNavFerienantraege, onNavLieferschein, lieferscheinZuerst = false }: Props) {
   const firstName = displayName.split(' ')[0]
   const isLight = role === 'user_light'
   const has = (m: ModuleName) => enabledModules.includes(m)
@@ -209,6 +211,8 @@ export default function HomeScreen({ displayName, logoUrl, role, enabledModules,
             </div>
           </div>
         )}
+
+        {meinFahrzeug}
 
         {onNavFerienantraege && (
           <div className="tile tile-green tile-full" onClick={onNavFerienantraege}>

@@ -1886,6 +1886,1084 @@ export interface paths {
         };
         trace?: never;
     };
+    "/pwa/admin/indirect-materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebersicht"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/dateien/{datei_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/fahrzeuge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImFahrzeug"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImFahrzeugDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImFahrzeug"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}/bild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImBild"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImBild"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/fahrzeuge/{vehicle_id}/dateien": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImDateien"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImImportErgebnis"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/import/spalten": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImImportSpalten"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/inventuren": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventuren"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventurDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/inventuren/{count_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventurDetail"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventurDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/inventuren/{count_id}/abbrechen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventurDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/inventuren/{count_id}/abschliessen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImInventurDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/meldungen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldungen"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/meldungen/{issue_id}/erledigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/person/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImPersonZuteilung"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergaben"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabe"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben/vorschlag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabeVorschlag"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/bestaetigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabe"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/papier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabe"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/stornieren": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImUebergabe"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImStammsatz"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImStammsatzDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImStammsatz"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/ausscheiden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImStammsatz"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/bild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImBild"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImBild"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/buchen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImBewegung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/werkzeug/{material_id}/dateien": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImDateien"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/installation-templates": {
         parameters: {
             query?: never;
@@ -5690,6 +6768,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/indirect-materials/mein": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMein"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/indirect-materials/mein/inventuren/{count_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeineInventurGespeichert"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/indirect-materials/mein/meldungen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/indirect-materials/mein/vorgaenge/{handover_id}/bestaetigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeinBestaetigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/news": {
         parameters: {
             query?: never;
@@ -7907,6 +9125,309 @@ export interface components {
             gebucht_von_name: string | null;
             gebucht_am: string | null;
         };
+        ImAnBord: {
+            indirect_material_id: string;
+            bezeichnung: string;
+            kategorie: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            zustand: ("ok" | "defekt" | "in_reparatur") | null;
+            menge: number;
+            image_url: string | null;
+        };
+        ImBewegung: {
+            id: string;
+            indirect_material_id: string;
+            bezeichnung: string;
+            menge: number;
+            /** @enum {string} */
+            art: "zugang" | "umbuchung" | "abgang";
+            grund: string;
+            von_name: string | null;
+            nach_name: string | null;
+            notiz: string | null;
+            created_at: string;
+        };
+        ImBild: {
+            image_url: string | null;
+        };
+        ImDatei: {
+            id: string;
+            dateiname: string;
+            content_type: string;
+            groesse_bytes: number;
+            created_at: string;
+        };
+        ImDateien: {
+            dateien: components["schemas"]["ImDatei"][];
+        };
+        ImFahrzeug: {
+            id: string;
+            name: string;
+            kennzeichen: string | null;
+            marke_modell: string | null;
+            /** @enum {string} */
+            art: "lieferwagen" | "personenwagen" | "lastwagen" | "anhaenger" | "sonstiges";
+            /** @description Verantwortliche Person, null = Poolfahrzeug. */
+            staff_id: string | null;
+            staff_name: string | null;
+            is_active: boolean;
+            mfk_faellig_am: string | null;
+            service_faellig_am: string | null;
+            notiz: string | null;
+            image_url: string | null;
+            /** @description Wie viele Stammsätze an Bord liegen. */
+            positionen: number;
+        };
+        ImFahrzeugDetail: {
+            fahrzeug: components["schemas"]["ImFahrzeug"];
+            an_bord: components["schemas"]["ImAnBord"][];
+            bewegungen: components["schemas"]["ImBewegung"][];
+            dateien: components["schemas"]["ImDatei"][];
+        };
+        ImImportErgebnis: {
+            /** @description false = nur Vorschau, nichts gespeichert. */
+            uebernommen: boolean;
+            gueltig: number;
+            fehler: components["schemas"]["ImImportFehler"][];
+            neue_fahrzeuge: string[];
+            angelegt: number;
+            uebersprungen: components["schemas"]["ImImportFehler"][];
+        };
+        ImImportFehler: {
+            zeile: number;
+            grund: string;
+        };
+        ImImportFeld: {
+            key: string;
+            label: string;
+            required: boolean;
+        };
+        ImImportSpalten: {
+            spalten: string[];
+            felder: components["schemas"]["ImImportFeld"][];
+            zuordnung: {
+                [key: string]: string | null;
+            };
+            /** @description Die ersten Zeilen der Datei, roh. */
+            beispiel: {
+                [key: string]: unknown;
+            }[];
+            zeilen: number;
+        };
+        ImInventur: {
+            id: string;
+            vehicle_id: string | null;
+            staff_id: string | null;
+            assigned_staff_id: string | null;
+            /** @description Wer zählt; leer = das Büro. */
+            assigned_name: string | null;
+            /** @enum {string} */
+            status: "offen" | "eingereicht" | "abgeschlossen" | "abgebrochen";
+            /** @enum {string} */
+            ausloeser: "hand" | "rhythmus";
+            notiz: string | null;
+            /** @enum {string} */
+            ort_art: "magazin" | "fahrzeug" | "person";
+            ort_name: string;
+            started_at: string;
+            started_by: string | null;
+            eingereicht_at: string | null;
+            eingereicht_by: string | null;
+            closed_at: string | null;
+            closed_by: string | null;
+            zeilen: number;
+            gezaehlt: number;
+            abweichungen: number;
+        };
+        ImInventurDetail: {
+            inventur: components["schemas"]["ImInventur"];
+            positionen: components["schemas"]["ImInventurPosition"][];
+        };
+        ImInventurPosition: {
+            id: string;
+            count_id: string;
+            indirect_material_id: string | null;
+            bezeichnung: string;
+            kategorie: string | null;
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            soll_menge: number;
+            ist_menge: number | null;
+            befund: ("ok" | "fehlt" | "defekt" | "fund") | null;
+            notiz: string | null;
+            entscheid: ("bleibt" | "verloren" | "gestohlen" | "entsorgt" | "defekt" | "magazin" | "aufnehmen" | "verwerfen") | null;
+            sort: number;
+            abweichung: ("fehlt" | "defekt" | "mehr" | "fund") | null;
+            differenz: number;
+            /** @description Erlaubte Entscheide, der erste ist der Vorschlag. */
+            entscheide: ("bleibt" | "verloren" | "gestohlen" | "entsorgt" | "defekt" | "magazin" | "aufnehmen" | "verwerfen")[];
+        };
+        ImInventuren: {
+            inventuren: components["schemas"]["ImInventur"][];
+        };
+        ImMein: {
+            fahrzeuge: components["schemas"]["MeinFahrzeug"][];
+            persoenlich: components["schemas"]["MeinGegenstand"][];
+            offene_vorgaenge: components["schemas"]["MeinVorgang"][];
+            meldungen: components["schemas"]["ImMeldung"][];
+            inventuren: components["schemas"]["MeineInventur"][];
+            /** @description Kachel zeigen: etwas zugeteilt, eine Bestätigung oder Inventur offen. */
+            hat_etwas: boolean;
+        };
+        ImMeldung: {
+            id: string;
+            indirect_material_id: string;
+            bezeichnung: string;
+            inventar_nr: string | null;
+            staff_id: string | null;
+            staff_name: string | null;
+            /** @enum {string} */
+            art: "defekt" | "verloren";
+            text: string | null;
+            hat_foto: boolean;
+            /** @enum {string} */
+            status: "offen" | "erledigt";
+            erledigt_by: string | null;
+            erledigt_at: string | null;
+            erledigt_notiz: string | null;
+            created_by: string | null;
+            created_at: string;
+        };
+        ImMeldungen: {
+            meldungen: components["schemas"]["ImMeldung"][];
+        };
+        ImOrt: {
+            /** @enum {string} */
+            ort_art: "magazin" | "fahrzeug" | "person";
+            ort_id: string | null;
+            /** @description «Magazin», Rufname des Fahrzeugs oder Name der Person. */
+            ort_name: string;
+            menge: number;
+        };
+        ImPerson: {
+            id: string;
+            name: string;
+            is_active: boolean;
+        };
+        ImPersonFahrzeug: {
+            id: string;
+            name: string;
+        };
+        /** @description Was beim Mitarbeiter als Link steht und was der Austritt-Dialog anzeigt (§6.4). */
+        ImPersonZuteilung: {
+            fahrzeuge: components["schemas"]["ImPersonFahrzeug"][];
+            werkzeug_positionen: number;
+            offene_vorgaenge: number;
+        };
+        /** @description Eine Zeile der eingefrorenen Liste. */
+        ImPosition: {
+            indirect_material_id: string;
+            bezeichnung: string;
+            kategorie: string | null;
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            zustand?: ("ok" | "defekt" | "in_reparatur") | null;
+            menge: number;
+            /**
+             * @description Woher: vom Fahrzeug, aus dem Magazin oder bei der Person.
+             * @enum {string}
+             */
+            quelle: "fahrzeug" | "magazin" | "person";
+            /** @description Nur bei der Rücknahme. */
+            ergebnis: ("zurueck" | "fehlt" | "defekt") | null;
+        };
+        ImStammsatz: {
+            id: string;
+            bezeichnung: string;
+            kategorie: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            hersteller: string | null;
+            typ: string | null;
+            anschaffung_am: string | null;
+            anschaffungswert: number | null;
+            naechste_pruefung_am: string | null;
+            zustand: ("ok" | "defekt" | "in_reparatur") | null;
+            is_active: boolean;
+            ausgeschieden_am: string | null;
+            ausscheide_grund: ("verloren" | "gestohlen" | "entsorgt" | "verkauft") | null;
+            notiz: string | null;
+            /** @description Signierte URL des Fotos (1 h), sonst null. */
+            image_url: string | null;
+            /** @description Wo das Stück liegt: Magazin zuerst, dann Fahrzeuge, dann Personen. */
+            orte: components["schemas"]["ImOrt"][];
+            menge_gesamt: number;
+        };
+        ImStammsatzDetail: {
+            stammsatz: components["schemas"]["ImStammsatz"];
+            bewegungen: components["schemas"]["ImBewegung"][];
+            dateien: components["schemas"]["ImDatei"][];
+        };
+        /** @description Ein erreichter Termin (§9): MFK oder Service am Fahrzeug, Prüfung am Werkzeug. */
+        ImTermin: {
+            /** @enum {string} */
+            art: "mfk" | "service" | "pruefung";
+            datum: string;
+            vehicle_id: string | null;
+            indirect_material_id: string | null;
+            name: string;
+        };
+        ImUebergabe: {
+            id: string;
+            /** @enum {string} */
+            art: "uebergabe" | "ruecknahme";
+            staff_id: string;
+            staff_name: string;
+            vehicle_id: string | null;
+            vehicle_name: string | null;
+            positionen: components["schemas"]["ImPosition"][];
+            km_stand: number | null;
+            bemerkung: string | null;
+            /** @enum {string} */
+            status: "offen" | "bestaetigt" | "ohne_bestaetigung" | "storniert";
+            bestaetigt_am: string | null;
+            bestaetigt_art: ("app" | "vor_ort" | "papier") | null;
+            bestaetigt_von: string | null;
+            ohne_grund: string | null;
+            /** @description Abgelegtes PDF, oder bei «offen» der Entwurf zum Drucken. */
+            hat_protokoll: boolean;
+            hat_scan: boolean;
+            /** @description Rücknahme-Zeilen mit «fehlt»: das Büro entscheidet danach. */
+            fehlende: number;
+            created_by: string | null;
+            created_at: string;
+        };
+        ImUebergabeVorschlag: {
+            positionen: components["schemas"]["ImPosition"][];
+        };
+        ImUebergaben: {
+            uebergaben: components["schemas"]["ImUebergabe"][];
+        };
+        ImUebersicht: {
+            materialien: components["schemas"]["ImStammsatz"][];
+            fahrzeuge: components["schemas"]["ImFahrzeug"][];
+            personen: components["schemas"]["ImPerson"][];
+            /** @description Vorschläge und schon benutzte Kategorien. */
+            kategorien: string[];
+            naechste_inventar_nr: string;
+            /** @description Übergaben und Rücknahmen, die noch auf die Bestätigung warten. */
+            offene_uebergaben: number;
+            /** @description Meldungen «defekt»/«verloren» aus der App, noch nicht erledigt. */
+            offene_meldungen: number;
+            /** @description Eingereichte Inventuren, die das Büro noch abschliessen muss. */
+            offene_inventuren: number;
+            /** @description Erreichte Termine, ältestes zuerst. */
+            termine: components["schemas"]["ImTermin"][];
+        };
         Jahresabschluss: {
             jahr: number;
             personen: number;
@@ -8011,6 +9532,100 @@ export interface components {
             werkora_bonus_base_total_price?: number;
             /** @description Platz unter den Waren, über Material und Produkte gezählt (Maske «Offerte neu»). Fehlt er, gilt die alte Reihenfolge: erst Material, dann Produkte (services/waren_reihenfolge.py). */
             pos?: number;
+        };
+        MeinBestaetigt: {
+            id: string;
+            /** @constant */
+            status: "bestaetigt";
+        };
+        MeinFahrzeug: {
+            id: string;
+            name: string;
+            kennzeichen: string | null;
+            marke_modell: string | null;
+            /** @enum {string} */
+            art: "lieferwagen" | "personenwagen" | "lastwagen" | "anhaenger" | "sonstiges";
+            mfk_faellig_am: string | null;
+            service_faellig_am: string | null;
+            image_url: string | null;
+            an_bord: components["schemas"]["MeinGegenstand"][];
+        };
+        MeinFund: {
+            bezeichnung: string;
+            ist_menge: number | null;
+            notiz: string | null;
+        };
+        /** @description Eine Zeile der Liste an Bord oder des persönlichen Werkzeugs — ohne Anschaffungswert. */
+        MeinGegenstand: {
+            indirect_material_id: string;
+            bezeichnung: string;
+            kategorie: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            hersteller: string | null;
+            typ: string | null;
+            naechste_pruefung_am: string | null;
+            zustand: ("ok" | "defekt" | "in_reparatur") | null;
+            menge: number;
+            image_url: string | null;
+            /** @description Art der offenen Meldung dazu, sonst leer. */
+            gemeldet: ("defekt" | "verloren") | null;
+        };
+        MeinInventurPosition: {
+            id: string;
+            indirect_material_id: string | null;
+            bezeichnung: string;
+            kategorie: string | null;
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            soll_menge: number;
+            ist_menge: number | null;
+            befund: ("ok" | "fehlt" | "defekt" | "fund") | null;
+            notiz: string | null;
+        };
+        /** @description Ein offener Vorgang, der auf die Unterschrift der Person wartet. */
+        MeinVorgang: {
+            id: string;
+            /** @enum {string} */
+            art: "uebergabe" | "ruecknahme";
+            created_at: string | null;
+            vehicle_name: string | null;
+            km_stand: number | null;
+            bemerkung: string | null;
+            positionen: components["schemas"]["MeinePosition"][];
+            /** @description Der Satz, den die Person mit der Unterschrift bestätigt. */
+            bestaetigung: string;
+        };
+        /** @description Eine offene, der Person zugeteilte Inventur — ohne Entscheide des Büros. */
+        MeineInventur: {
+            id: string;
+            ort_name: string;
+            started_at: string | null;
+            notiz: string | null;
+            positionen: components["schemas"]["MeinInventurPosition"][];
+            funde: components["schemas"]["MeinFund"][];
+        };
+        MeineInventurGespeichert: {
+            id: string;
+            /** @enum {string} */
+            status: "offen" | "eingereicht";
+        };
+        MeinePosition: {
+            indirect_material_id: string;
+            bezeichnung: string;
+            kategorie: string | null;
+            inventar_nr: string | null;
+            seriennummer: string | null;
+            /** @enum {string} */
+            fuehrung: "einzeln" | "menge";
+            menge: number;
+            /** @enum {string} */
+            quelle: "fahrzeug" | "magazin" | "person";
+            ergebnis: ("zurueck" | "fehlt" | "defekt") | null;
         };
         MeineSperrfrist: {
             titel: string;

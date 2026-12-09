@@ -34,7 +34,7 @@ import { useZurueckKnopf } from './rahmen/useZurueckKnopf'
 
 // Steht wörtlich hier und ohne `export` davor: tests/unit/test_help_targets.py liest
 // die Masken aus genau dieser Zeile.
-type Screen = 'loading' | 'login' | 'pin' | 'consent' | 'home' | 'rapport' | 'rapportOffline' | 'arbeitszeit' | 'profile' | 'bericht' | 'projekte' | 'offerten' | 'projektEntwurf' | 'admin' | 'absenzen' | 'inventur' | 'roadmap' | 'news' | 'ferienantraege' | 'lieferschein'
+type Screen = 'loading' | 'login' | 'pin' | 'consent' | 'home' | 'rapport' | 'rapportOffline' | 'arbeitszeit' | 'profile' | 'bericht' | 'projekte' | 'offerten' | 'projektEntwurf' | 'admin' | 'absenzen' | 'inventur' | 'roadmap' | 'news' | 'ferienantraege' | 'lieferschein' | 'meinFahrzeug'
 export type { Screen }
 
 export default function App() {

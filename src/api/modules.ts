@@ -66,6 +66,15 @@ export function isFeatureEnabled(user: UserInfo | null, key: string): boolean {
 }
 
 /**
+ * Indirect Materials (docs/specs/indirect-materials.md E11): kein eigenes Modul, sondern
+ * Modul «Lager» plus Beta-Flag `indirect_materials` (Entscheid des Betreibers 09.12.2026).
+ * Das Flag kommt je Konto schon aufgelöst an (Beta-Häkchen), wie bei `lager_v2`.
+ */
+export function indirectMaterialsAn(user: UserInfo | null): boolean {
+  return hasModule(user, 'inventory') && isFeatureEnabled(user, 'indirect_materials')
+}
+
+/**
  * Not-Aus des Rapport-Chats (Feature `rapport_bot`, docs/specs/rapport-bot-guardrails.md
  * §4.7). Anders als `isFeatureEnabled` gilt ein FEHLENDER Eintrag als «an»: der
  * Schalter ist standardmässig an, und ein älterer Server oder ein zwischengespeichertes

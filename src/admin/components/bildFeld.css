@@ -1,0 +1,37 @@
+/* Foto eines Stammsatzes (Katalogmaterial, Werkzeug, Fahrzeug) — BildFeld.tsx. */
+
+.bild-feld { display: flex; align-items: center; gap: 12px; }
+
+.bild-feld-vorschau {
+  display: block;
+  height: 72px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+.bild-feld-knoepfe { display: flex; flex-direction: column; gap: 6px; }
+
+.bild-feld-knopf { cursor: pointer; width: fit-content; }
+
+.bild-feld-gross {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+
+.bild-feld-gross img {
+  max-width: 95vw;
+  max-height: 95vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}

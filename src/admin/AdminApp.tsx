@@ -45,7 +45,7 @@ import { trackNav } from '../shared/breadcrumbs'
 import { zaehleSprung, type SprungWeg } from './querverweisZaehler'
 import { DEEP_LINK_EVENT, takeCustomerDeepLink, takeKpiDeepLink, takeProjectDeepLink } from '../shared/deepLink'
 import type { ProjectTab } from './operative/projectDetail/ProjectTabBar'
-import { hasModule, isFeatureEnabled } from '../api/modules'
+import { hasModule, indirectMaterialsAn, isFeatureEnabled } from '../api/modules'
 import { hasWerkzeug } from '../api/serviceBegleitung'
 import { getKreditorenZaehler, type KreditorZaehler } from '../api/kreditoren'
 import { appointmentJumpState, readScheduleView, writeScheduleView } from './operative/scheduleViewState'
@@ -319,7 +319,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'staff-roles':  return <StaffScreen actingRole={user.role} filialen={isFeatureEnabled(user, 'filialen')}
                                                 personalordner={isFeatureEnabled(user, 'personalordner')} skillMatrix={isManagement}
                                                 tab={screen === 'staff-roles' ? 'skills' : 'liste'}
-                                                onTab={t => guardedNav(t === 'skills' ? 'staff-roles' : 'staff')} />
+                                                onTab={t => guardedNav(t === 'skills' ? 'staff-roles' : 'staff')} onIndirectMaterials={indirectMaterialsAn(user) ? z => guardedNav('materials', `indirect:${z}`) : undefined} />
       case 'bulk-clockin': return guard('timekeeping', <BulkClockInScreen />)
       case 'absences':     return guard('hr', (
         <AbsencesScreen

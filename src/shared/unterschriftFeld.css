@@ -1,0 +1,34 @@
+.unterschrift-feld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unterschrift-feld-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--muted, #666);
+}
+
+.unterschrift-feld-loeschen {
+  background: none;
+  border: none;
+  color: var(--primary, #2563eb);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+
+.unterschrift-feld-flaeche {
+  width: 100%;
+  height: 180px;
+  border: 1px dashed var(--border, #cbd5e1);
+  border-radius: 8px;
+  /* Fest hell, auch im dunklen Theme: die Unterschrift landet so im PDF. */
+  background: #fff;
+  color: #111;
+  touch-action: none;
+  cursor: crosshair;
+}

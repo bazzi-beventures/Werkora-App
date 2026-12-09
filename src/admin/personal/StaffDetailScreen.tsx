@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { StaffMember, StaffRole, upsertStaff, getStaffRoles } from '../../api/admin'
 import { mayManageWages, mayOpenPersonalordner } from '../../shared/roles'
 import Personalordner from './Personalordner'
+import { ImPersonLink } from '../indirectMaterials/ImPersonLink'
 import { useFilialen } from '../configuration/useFilialen'
 
 interface Props {
@@ -17,11 +18,14 @@ interface Props {
   // Feature `personalordner` (WW-106): der Ordner erscheint nur damit UND für
   // Manager/Manager light — das Büro sieht ihn nicht.
   personalordner?: boolean
+  // Indirect Materials (Lager + Beta-Flag): nur ein Link zum Fahrzeug bzw. zum Werkzeug der Person,
+  // keine Maske (docs/specs/indirect-materials.md E8a). Ziel = Rest nach `indirect:`.
+  onIndirectMaterials?: (ziel: string) => void
   onClose: () => void
   onSaved: () => void
 }
 
-export default function StaffDetailScreen({ member, actingRole, filialen = false, personalordner = false, onClose, onSaved }: Props) {
+export default function StaffDetailScreen({ member, actingRole, filialen = false, personalordner = false, onIndirectMaterials, onClose, onSaved }: Props) {
   const showWages = mayManageWages(actingRole)
   const [name, setName] = useState(member.name)
   const [kuerzel, setKuerzel] = useState(member.kuerzel ?? '')
@@ -80,6 +84,7 @@ export default function StaffDetailScreen({ member, actingRole, filialen = false
         <div>
           <div className="admin-page-title">{member.name}</div>
           <div className="admin-page-subtitle">Mitarbeiter bearbeiten</div>
+          {onIndirectMaterials && <ImPersonLink staffId={String(member.id)} onOeffnen={onIndirectMaterials} />}
         </div>
         <button className="admin-btn admin-btn-secondary" onClick={onClose}>← Zurück</button>
       </div>

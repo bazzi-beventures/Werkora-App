@@ -5,14 +5,18 @@ import { useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { erfasseAustritt } from '../../api/admin/austritt'
 import { todayISO } from '../utils/format'
+import { ImPersonLink } from '../indirectMaterials/ImPersonLink'
 
 interface Props {
   person: { id: string; name: string }
+  // Indirect Materials (Lager + Beta-Flag): Hinweis «Noch zugeteilt: Bus 3, 14 Werkzeuge» mit Link —
+  // keine Sperre, der Austritt kann vor der Rückgabe liegen (indirect-materials.md §6.4).
+  onIndirectMaterials?: (ziel: string) => void
   onClose: () => void
   onDone: () => void
 }
 
-export function AustrittDialog({ person, onClose, onDone }: Props) {
+export function AustrittDialog({ person, onIndirectMaterials, onClose, onDone }: Props) {
   const heute = todayISO()
   const [datum, setDatum] = useState(heute)
   const [busy, setBusy] = useState(false)
@@ -41,6 +45,7 @@ export function AustrittDialog({ person, onClose, onDone }: Props) {
             mehr anmelden. Stunden, Rapporte und Unterlagen bleiben erhalten (Aufbewahrungspflicht).
             Rückgängig unter «Ausgetretene anzeigen».
           </p>
+          {onIndirectMaterials && <ImPersonLink staffId={person.id} onOeffnen={onIndirectMaterials} hinweis />}
           <label className="admin-form-label" htmlFor="austritt-am">Letzter Arbeitstag</label>
           <input
             id="austritt-am"
