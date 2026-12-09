@@ -253,3 +253,44 @@ describe('QuotesTab — Per Post versendet', () => {
     expect(screen.getByLabelText('Versanddatum')).toBeInTheDocument()
   })
 })
+
+describe('QuotesTab — Kopier-Knöpfe sperren gemeinsam', () => {
+  // Vorfall 09.12.2026: zwei Varianten kurz nacheinander «Neue Version» → zwei gleichzeitige
+  // Anlagen mit derselben Offertennummer. Darum sperrt eine laufende Kopie ALLE Kopier-Knöpfe.
+  function renderZwei(regeneratingQuoteId: number | null, addingVariantId: number | null) {
+    render(
+      <QuotesTab
+        quotes={[
+          makeQuote({ id: 1, parent_id: 1, quote_number: 'OFF-2026-001', status: 'entwurf' }),
+          makeQuote({ id: 2, parent_id: 2, quote_number: 'OFF-2026-002', status: 'entwurf' }),
+        ]}
+        invoices={[]} regeneratingQuoteId={regeneratingQuoteId} hasLocalDraft={false}
+        dankEnabled={false} absageEnabled={false} sendingRejectionId={null}
+        onShowCreateForm={() => {}} onResumeDraft={() => {}} onUpdateStatus={() => {}}
+        onRegenerate={() => {}} onSend={() => {}} onSendThankyou={() => {}} onSendOrderConfirmation={() => {}}
+        onMarkSentByPost={async () => true} onSendRejection={() => {}} onEdit={() => {}}
+        addingVariantId={addingVariantId} onAddVariant={() => {}}
+      />
+    )
+  }
+
+  function kopierKnoepfe() {
+    return screen.getAllByRole('button').filter((b) =>
+      /^(Neue Version|\+ Variante|\+ Weitere Offerte|…)$/.test(b.textContent ?? ''))
+  }
+
+  it.each([
+    ['Neue Version läuft', 1, null],
+    ['Weitere Offerte läuft', null, 1],
+  ] as const)('%s: auch die Knöpfe der anderen Offerte sind gesperrt', (_name, regen, adding) => {
+    renderZwei(regen, adding)
+    const knoepfe = kopierKnoepfe()
+    expect(knoepfe.length).toBeGreaterThanOrEqual(6)
+    for (const b of knoepfe) expect(b).toBeDisabled()
+  })
+
+  it('ohne laufende Kopie sind alle Kopier-Knöpfe frei', () => {
+    renderZwei(null, null)
+    for (const b of kopierKnoepfe()) expect(b).toBeEnabled()
+  })
+})

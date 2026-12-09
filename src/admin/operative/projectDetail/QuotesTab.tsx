@@ -60,6 +60,10 @@ export function QuotesTab({
   const [postalQuote, setPostalQuote] = useState<ProjectQuote | null>(null)
   const [postalDate, setPostalDate] = useState('')
   const [markingPostal, setMarkingPostal] = useState(false)
+  // Solange eine Kopie mit neuer Nummer läuft, sind ALLE Kopier-Knöpfe gesperrt, nicht nur
+  // der angeklickte: zwei gleichzeitige Anlagen bekamen dieselbe Offertennummer (Varianten
+  // kurz nacheinander «Neue Version», Vorfall 09.12.2026, services/beleg_ablage.py).
+  const kopieLaeuft = regeneratingQuoteId != null || addingVariantId != null
 
   function openPostal(q: ProjectQuote) {
     setPostalDate(todayISO())
@@ -297,7 +301,7 @@ export function QuotesTab({
                             )}
                             <button
                               className="admin-btn admin-btn-secondary admin-btn-sm"
-                              disabled={regeneratingQuoteId === q.id}
+                              disabled={kopieLaeuft}
                               onClick={() => onRegenerate(q.id)}
                               title="Neue Offerten-Nummer mit gleichen Positionen — Kunde und Objekt werden vom aktuellen Projektstand übernommen"
                             >
@@ -307,7 +311,7 @@ export function QuotesTab({
                               <>
                                 <button
                                   className="admin-btn admin-btn-secondary admin-btn-sm"
-                                  disabled={addingVariantId === q.id}
+                                  disabled={kopieLaeuft}
                                   onClick={() => onAddVariant(q.id, 'variante')}
                                   title="Kopiert diese Offerte als Variante — der Kunde wählt in einem Mail GENAU EINE (Option A/B/C)"
                                 >
@@ -315,7 +319,7 @@ export function QuotesTab({
                                 </button>
                                 <button
                                   className="admin-btn admin-btn-secondary admin-btn-sm"
-                                  disabled={addingVariantId === q.id}
+                                  disabled={kopieLaeuft}
                                   onClick={() => onAddVariant(q.id, 'mehrfach')}
                                   title="Eine eigenständige zusätzliche Offerte — der Kunde kann sie zusätzlich annehmen (Offerte 1/2)"
                                 >
