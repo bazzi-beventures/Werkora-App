@@ -80,6 +80,9 @@ export const IMPORTANCE_LABEL: Record<Importance, string> = {
   dringend: 'Ohne geht es kaum',
 }
 
+/** Vorbelegung von «Wie wichtig?» — «Wäre schön» (Betreiber-Entscheid 2026-12-08). */
+export const DEFAULT_IMPORTANCE: Importance = 'schoen'
+
 export const CHANNEL_LABEL: Record<Channel, string> = {
   whatsapp: 'WhatsApp',
   telefon: 'Telefon',
@@ -583,8 +586,18 @@ export function searchSimilarFeatures(q: string): Promise<{ features: BoardCard[
   return apiFetch(`/pwa/features/similar?q=${encodeURIComponent(q)}`)
 }
 
+/** Wonach der Duplikat-Hinweis sucht: der erste Satz des Wunschs, wie der
+ *  Server daraus den Titel macht (`services/feature_request_titel.py`).
+ *  Die Route deckelt `q` bei 120 Zeichen. */
+export function wishSearchText(text: string): string {
+  const line = text.trim().split('\n')[0] ?? ''
+  const sentence = line.split(/(?<=\p{L}{3}[.!?])\s+(?=\p{Lu})/u)[0] ?? ''
+  return (sentence.length >= 20 ? sentence : line).slice(0, 120).trim()
+}
+
+/** Ohne `title` macht der Server ihn aus dem ersten Satz (Spec §5.2). */
 export function submitWish(body: {
-  title: string
+  title?: string
   description: string
   problem?: string
   area: string

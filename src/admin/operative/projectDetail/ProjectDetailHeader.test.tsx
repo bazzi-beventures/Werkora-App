@@ -38,6 +38,7 @@ function setup(over: {
   customer?: { id: string; name: string } | null
   onOpenCustomer?: (id: string) => void
   backLabel?: string
+  onBackToList?: () => void
 } = {}) {
   render(
     <ProjectDetailHeader
@@ -56,6 +57,7 @@ function setup(over: {
       onOpenCustomer={over.onOpenCustomer}
       onBack={vi.fn()}
       backLabel={over.backLabel}
+      onBackToList={over.onBackToList}
     />,
   )
 }
@@ -178,5 +180,15 @@ describe('Zurück-Knopf', () => {
   it('nennt nach einem Sprung aus der Einsatzplanung das Ziel (WW-105)', () => {
     setup({ backLabel: 'Einsatzplanung' })
     expect(screen.getByRole('button', { name: '← Einsatzplanung' })).toBeTruthy()
+  })
+
+  it('zeigt «← Projektliste» nur, wenn der Weg in die Liste angeboten wird', () => {
+    setup({ backLabel: 'Einsatzplanung', onBackToList: () => {} })
+    expect(screen.getByRole('button', { name: '← Projektliste' })).toBeTruthy()
+  })
+
+  it('zeigt ohne Sprung keinen zweiten Knopf', () => {
+    setup()
+    expect(screen.queryByRole('button', { name: '← Projektliste' })).toBeNull()
   })
 })

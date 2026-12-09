@@ -333,6 +333,8 @@ export default function ProjectsScreen({
   const openedByJumpRef = useRef(false)
   // Dasselbe als Zustand, für die Beschriftung des Zurück-Knopfs (Refs nicht im Render).
   const [vonSprung, setVonSprung] = useState(false)
+  // Nach einem Sprung wählt der Knopf «← Projektliste» die Liste statt des Absprungs.
+  const zurListeRef = useRef(false)
   // Der Rücksprung läuft erst, wenn die Maske abgebaut ist: solange sie steht,
   // ist ihr «ungespeicherte Änderungen»-Guard noch angemeldet, und AdminApps
   // guardedNav fragte nach dem eben beantworteten Verlassen-Dialog ein zweites
@@ -589,6 +591,7 @@ export default function ProjectsScreen({
     if (!openedByJumpRef.current) return
     openedByJumpRef.current = false
     setVonSprung(false)
+    if (zurListeRef.current) { zurListeRef.current = false; return }
     if (onReturnFromJump) setReturnPending(true)
   }
 
@@ -607,6 +610,7 @@ export default function ProjectsScreen({
         project={showNew ? null : selected}
         initialTab={initialTab ?? undefined}
         backLabel={vonSprung && onReturnFromJump ? returnLabel : undefined}
+        onZielListe={vonSprung && onReturnFromJump ? v => { zurListeRef.current = v } : undefined}
         onClose={() => { setSelected(null); setShowNew(false); setInitialTab(null); returnIfJumped() }}
         onSaved={saved => {
           if (!saved) returnIfJumped()

@@ -6,6 +6,7 @@ import { queryClient } from '../../shared/queryClient'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { ToastFn } from '../components/useToast'
 import { fmtDate } from '../utils/format'
+import { RegelBearbeitenDialog } from './RegelBearbeitenDialog'
 import { LEERES_WISSEN, wissenEingabe, type WissenEntwurf } from './buchhaltungLogik'
 import { KONTEN_KEY, WISSEN_KEY, useKonten, useWissen } from './useBuchhaltung'
 
@@ -14,7 +15,7 @@ import { KONTEN_KEY, WISSEN_KEY, useKonten, useWissen } from './useBuchhaltung'
  * Ein Eintrag ist ein Satz, optional mit Lieferant, Konto und Zahlungsweg. Die KI
  * liest die passenden zu jedem Beleg nach und lehnt sich daran an — sie sind kein
  * fester Treffer. Viele legt der Assistent selbst an (erste Buchung eines
- * Lieferanten, «merk dir …» im Chat); hier sieht man sie und räumt auf.
+ * Lieferanten, «merk dir …» im Chat); hier sieht man sie, ändert und räumt auf.
  */
 
 const ZAHLUNGSWEGE: { wert: string; label: string }[] = [
@@ -34,6 +35,7 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
   const [fehler, setFehler] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [loeschen, setLoeschen] = useState<WissenEintrag | null>(null)
+  const [bearbeiten, setBearbeiten] = useState<WissenEintrag | null>(null)
 
   const neuLaden = () => queryClient.invalidateQueries({ queryKey: WISSEN_KEY })
 
@@ -143,6 +145,10 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
                   <td className="bh-breit-nur">{r.zuletzt_benutzt ? fmtDate(r.zuletzt_benutzt) : '—'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" disabled={busy !== null}
+                            onClick={() => setBearbeiten(r)}>
+                      Bearbeiten
+                    </button>{' '}
+                    <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" disabled={busy !== null}
                             onClick={() => void los(r.id, () => wissenAendern(r.id, { aktiv: !r.aktiv }))}>
                       {r.aktiv ? 'Pausieren' : 'Aktivieren'}
                     </button>{' '}
@@ -169,6 +175,18 @@ export default function RegelnTab({ showToast }: { showToast: ToastFn }) {
           </button>
         )}
       </div>
+
+      {bearbeiten && (
+        <RegelBearbeitenDialog
+          regel={bearbeiten} konten={konten} zahlungswege={ZAHLUNGSWEGE}
+          onSave={async eingabe => {
+            await wissenAendern(bearbeiten.id, eingabe)
+            showToast('Regel gespeichert', 'success')
+            await neuLaden()
+          }}
+          onClose={() => setBearbeiten(null)}
+        />
+      )}
 
       {loeschen && (
         <ConfirmDialog

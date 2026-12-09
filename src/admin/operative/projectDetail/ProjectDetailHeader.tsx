@@ -25,7 +25,7 @@ const BADGE_CLASS: Record<'ok' | 'warn' | 'muted', string> = {
 export function ProjectDetailHeader({
   project, isNew, status, beschaffungSteps, beschaffung, beschaffungAt, beschaffungSource,
   warranty, repairProjects, repairCase = null, onOpenProject, customer = null, onOpenCustomer, onBack,
-  backLabel,
+  backLabel, onBackToList,
 }: {
   project: Project | null
   isNew: boolean
@@ -50,6 +50,9 @@ export function ProjectDetailHeader({
   onBack: () => void
   /** Ziel nach einem Direktsprung («Einsatzplanung») — sonst schlicht «Zurück». */
   backLabel?: string
+  /** Nach einem Direktsprung zusätzlich der Weg in die Projektliste — der Knopf
+   *  oben führt dann zurück zum Absprung (Einsatzplanung, Offerten …). */
+  onBackToList?: () => void
 }) {
   // `parseIsoDate` und nicht `new Date(...)`: der Server schickt 'YYYY-MM-DD',
   // und `new Date('2028-03-14')` liest UTC-Mitternacht — westlich von Greenwich
@@ -170,7 +173,12 @@ export function ProjectDetailHeader({
             )}
           </div>
         </div>
-        <button className="admin-btn admin-btn-secondary" onClick={onBack}>← {backLabel ?? 'Zurück'}</button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {onBackToList && (
+            <button className="admin-btn admin-btn-secondary" onClick={onBackToList}>← Projektliste</button>
+          )}
+          <button className="admin-btn admin-btn-secondary" onClick={onBack}>← {backLabel ?? 'Zurück'}</button>
+        </div>
       </div>
   )
 }

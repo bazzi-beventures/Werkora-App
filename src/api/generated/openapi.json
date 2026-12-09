@@ -5,6 +5,22 @@
     "version": "1"
   },
   "paths": {
+    "/health/bereit": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bereitschaft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/absences/pruefen": {
       "post": {
         "responses": {
@@ -2760,6 +2776,22 @@
         }
       }
     },
+    "/pwa/offline-package": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflinePaket"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/projects/{project_id}/reports": {
       "get": {
         "responses": {
@@ -4964,6 +4996,23 @@
           "rolle"
         ],
         "description": "Ein Konto, das den Eingang öffnen kann (§5) — nur die Betreiber-Seite sieht die Rolle."
+      },
+      "Bereitschaft": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "«bereit» oder «migration_ausstehend» (dann HTTP 503)."
+          },
+          "fehlend": {
+            "type": "integer",
+            "description": "Anzahl Migrationen aus dem Image, die der DB noch fehlen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "fehlend"
+        ]
       },
       "BeschreibungVorschlag": {
         "properties": {
@@ -9655,6 +9704,137 @@
           "endziffern_aufrundung"
         ],
         "description": "``POST /admin/quotes/preview``: rechnet wie das Speichern, speichert nichts."
+      },
+      "OfflineAufgabe": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "is_done": {
+            "type": "boolean"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "is_done",
+          "done_at",
+          "done_by_name",
+          "created_by_name",
+          "created_at"
+        ],
+        "description": "Eine Zeile der Checkliste — dieselben Spalten wie ``/projects/{id}/tasks``."
+      },
+      "OfflineKommentar": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "author_name",
+          "text",
+          "created_at"
+        ],
+        "description": "Ein Kommentar — dieselben Spalten wie ``/projects/{id}/comments``."
+      },
+      "OfflinePaket": {
+        "properties": {
+          "aufgaben": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfflineAufgabe"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Projekt-id → Checkliste. `null`: gerade nicht lesbar — der Client behält seinen alten Stand."
+          },
+          "kommentare": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfflineKommentar"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Projekt-id → Kommentare, chronologisch. `null` wie bei `aufgaben`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "aufgaben",
+          "kommentare"
+        ]
       },
       "PdfAuszug": {
         "properties": {

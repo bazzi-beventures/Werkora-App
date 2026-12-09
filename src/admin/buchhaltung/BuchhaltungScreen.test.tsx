@@ -174,6 +174,31 @@ describe('Regeln', () => {
     await user.click(screen.getByRole('button', { name: 'Pausieren' }))
     expect(wissenAendern).toHaveBeenCalledWith('r1', { aktiv: false })
   })
+
+  it('bearbeitet eine Regel im Dialog', async () => {
+    getVerlauf.mockResolvedValue(verlauf([]))
+    listWissen.mockResolvedValue([eintrag])
+    wissenAendern.mockRejectedValueOnce(new Error('Konto: nur Aufwandskonten der Klassen 4 oder 6.'))
+    wissenAendern.mockResolvedValue({ ...eintrag, text: 'Shell ist Unterhalt', quelle: 'hand' })
+    const user = userEvent.setup()
+    render(<BuchhaltungScreen />)
+    await user.click(screen.getByRole('button', { name: 'Regeln' }))
+    await user.click(await screen.findByRole('button', { name: 'Bearbeiten' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/nicht mehr um/)).toBeInTheDocument()
+    const satz = within(dialog).getByLabelText('Regel in Worten')
+    expect(satz).toHaveValue('Shell ist Tanken, Konto 6200')
+    await user.clear(satz)
+    await user.type(satz, 'Shell ist Unterhalt')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/Aufwandskonten/)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    expect(wissenAendern).toHaveBeenLastCalledWith('r1', {
+      text: 'Shell ist Unterhalt', muster_name: 'Shell', konto_no: '6200', zahlungsweg: 'firmenkarte' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
 })
 
 describe('Verlauf', () => {

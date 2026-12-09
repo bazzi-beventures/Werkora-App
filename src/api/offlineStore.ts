@@ -21,7 +21,8 @@
 //     weiterhin der Server; ein inzwischen geschlossenes Projekt kann angezeigt,
 //     aber nicht falsch bearbeitet werden.
 
-import { apiFetch } from './client'
+import { ApiError, apiFetch } from './client'
+import type { Antwort } from './generated'
 import type { ProjectTask } from './projectTasks'
 import type { ScheduleWeek } from './schedule'
 import { mondayOfISO, shiftDayISO, todayISO } from './schedule'
@@ -62,7 +63,7 @@ export const MAX_WEEKS = 2
 export const SNAPSHOT_STALE_MS = 24 * 60 * 60 * 1000
 
 /** Frühestens alle 15 Minuten prefetchen. Verglichen wird gegen `savedAt`, nicht
- *  gegen einen RAM-Zähler: ein Neustart der App soll nicht jedes Mal 5–25 GETs
+ *  gegen einen RAM-Zähler: ein Neustart der App soll nicht jedes Mal einen Prefetch
  *  auslösen. */
 export const PREFETCH_MIN_INTERVAL_MS = 15 * 60 * 1000
 
@@ -265,14 +266,50 @@ export interface PrefetchOptions {
   now?: Date
 }
 
+type OfflinePaketAntwort = Antwort<'OfflinePaket'>
+
+/**
+ * Aufgaben und Kommentare aller zugewiesenen Projekte in EINEM Request.
+ *
+ * Bis 2026-12 holte der Prefetch je Projekt einzeln `/tasks` und `/comments` —
+ * bis zu 60 GETs auf einmal, in der Messung ein Siebtel aller DB-Roundtrips des
+ * Backends (docs/specs/antwortzeiten-hebel.md §3).
+ *
+ * - `'einzeln'`: der Server kennt die Route noch nicht (404, Frontend vor dem
+ *   Backend deployt) → alter Einzelweg. Dieser Rückfall fällt mit einem
+ *   späteren PR weg, sobald beide Seiten in Produktion sind.
+ * - Jeder andere Fehler: beide Teile `null` — der alte Snapshot bleibt, die
+ *   frisch geladene Projektliste wird trotzdem geschrieben (wie bisher, wenn
+ *   einzelne GETs ausfielen).
+ */
+async function ladeSammelpaket(): Promise<OfflinePaketAntwort | 'einzeln'> {
+  try {
+    return await apiFetch<OfflinePaketAntwort>('/pwa/offline-package')
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return 'einzeln'
+    return { aufgaben: null, kommentare: null }
+  }
+}
+
+async function ladeEinzeln(wanted: MonteurProject[], next: OfflinePackage): Promise<void> {
+  await Promise.all(wanted.map(async p => {
+    const [tasks, comments] = await Promise.all([
+      apiFetch<ProjectTask[]>(`/pwa/projects/${p.id}/tasks`).catch(() => null),
+      apiFetch<ProjectComment[]>(`/pwa/projects/${p.id}/comments`).catch(() => null),
+    ])
+    if (Array.isArray(tasks)) next.tasksByProject[p.id] = tasks
+    if (Array.isArray(comments)) next.commentsByProject[p.id] = comments
+  }))
+}
+
 /**
  * Lädt das Lesepaket aktiv, solange Netz da ist: nach App-Start (sobald
  * `/pwa/me` durch ist) und nach erfolgreichem Einstempeln — morgens, meist noch
  * im WLAN des Werkhofs.
  *
- * Bewusst kein Sammel-Endpoint: bei einstelliger Projektzahl sind das ~5–25
- * kleine GETs gegen bestehende Routen, also kein Backend-Change. Ein
- * `/pwa/offline-package` kommt erst, falls das messbar stört (Spec §6).
+ * Drei Requests statt 2 × Projekte + 1: Projektliste, Sammelpaket
+ * (`/pwa/offline-package`, siehe `ladeSammelpaket`), mit Modul `scheduling`
+ * zusätzlich die beiden Wochen.
  *
  * Wirft nie. Ein misslungener Prefetch ist ein Nicht-Ereignis — der alte
  * Snapshot bleibt stehen, der Write-through füllt weiter nach.
@@ -305,14 +342,19 @@ export async function prefetchOfflinePackage(userId: string, opts: PrefetchOptio
       scheduleWeeks: { ...(existing?.scheduleWeeks ?? {}) },
     }
 
-    await Promise.all(wanted.map(async p => {
-      const [tasks, comments] = await Promise.all([
-        apiFetch<ProjectTask[]>(`/pwa/projects/${p.id}/tasks`).catch(() => null),
-        apiFetch<ProjectComment[]>(`/pwa/projects/${p.id}/comments`).catch(() => null),
-      ])
-      if (Array.isArray(tasks)) next.tasksByProject[p.id] = tasks
-      if (Array.isArray(comments)) next.commentsByProject[p.id] = comments
-    }))
+    const paket = await ladeSammelpaket()
+    if (paket === 'einzeln') {
+      await ladeEinzeln(wanted, next)
+    } else {
+      // Nur für die Projekte der Liste — der Server rechnet dieselbe Liste, aber
+      // was nicht in `projects` steht, würfen die Deckel beim Schreiben ohnehin weg.
+      for (const p of wanted) {
+        const tasks = paket.aufgaben?.[p.id]
+        const comments = paket.kommentare?.[p.id]
+        if (Array.isArray(tasks)) next.tasksByProject[p.id] = tasks
+        if (Array.isArray(comments)) next.commentsByProject[p.id] = comments
+      }
+    }
 
     if (opts.scheduling) {
       const thisMonday = mondayOfISO(todayISO())

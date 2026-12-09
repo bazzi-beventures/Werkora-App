@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
 import {
   AREA_LABEL,
+  DEFAULT_IMPORTANCE,
   IMPORTANCE_LABEL,
   MAX_WISH_FILE_BYTES,
   MAX_WISH_FILES,
   areaForRoute,
   searchSimilarFeatures,
   submitWish,
+  wishSearchText,
   supportFeatureWish,
   transcribeWishAudio,
   uploadWishScreenshots,
@@ -23,11 +25,15 @@ import { useOnline } from './useOnline'
  *
  * Zwei Dinge unterscheiden das Formular von der Support-Meldung:
  *
- * 1. **Vor dem Absenden steht, was es schon gibt.** Ab drei Zeichen im Titel
- *    fragt es die Roadmap ab; «Brauchen wir auch» ersetzt dann das Absenden.
+ * 1. **Vor dem Absenden steht, was es schon gibt.** Ab drei Zeichen fragt es
+ *    mit dem ersten Satz die Roadmap ab; «Brauchen wir auch» ersetzt dann das Absenden.
  *    Die billigste Deduplizierung ist die, die der Nutzer selbst macht (F5).
  * 2. **Kein Snapshot.** Ein Wunsch hat keinen Fehlerzustand, den man
  *    rekonstruieren müsste.
+ *
+ * EIN Textfeld (2026-12-08): vorher standen Titel «in einem Satz» und «Wie
+ * soll es funktionieren?» als zwei Pflichtfelder hintereinander — doppelte
+ * Arbeit. Den Titel macht der Server aus dem ersten Satz.
  *
  * Screenshots dagegen ja (Nachtrag 2026-10-02): «auf der ersten Maske» sagt
  * dem Betreiber nichts, ein Bild der Maske alles. Wie beim Support hängt der
@@ -37,8 +43,7 @@ import { useOnline } from './useOnline'
  */
 
 const ERROR_TEXT: Record<string, string> = {
-  title_required: 'Bitte beschreibe deinen Wunsch in einem Satz.',
-  description_required: 'Bitte sag kurz, wie es funktionieren soll.',
+  description_required: 'Bitte beschreib kurz, was du dir wünschst.',
   invalid_area: 'Bitte wähle einen Bereich.',
   rate_limited: 'Du hast gerade mehrere Wünsche geschickt. Bitte in einer Stunde erneut.',
   module_disabled: 'Wünsche sind für deinen Betrieb nicht aktiviert.',
@@ -68,7 +73,7 @@ function SimilarHint({ card, appContext, onSupported }: {
 }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
-  const [importance, setImportance] = useState<Importance>('wichtig')
+  const [importance, setImportance] = useState<Importance>(DEFAULT_IMPORTANCE)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(card.mine !== null)
 
@@ -124,11 +129,10 @@ function SimilarHint({ card, appContext, onSupported }: {
 
 export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap }: Props) {
   const online = useOnline()
-  const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [problem, setProblem] = useState('')
   const [area, setArea] = useState(() => areaForRoute(route))
-  const [importance, setImportance] = useState<Importance>('wichtig')
+  const [importance, setImportance] = useState<Importance>(DEFAULT_IMPORTANCE)
   const [similar, setSimilar] = useState<BoardCard[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -141,8 +145,9 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
 
   // Duplikat-Hinweis: entprellt, erst ab drei Zeichen. Kein Treffer ist
   // kein Fehler — dann ist der Wunsch eben neu.
+  const searchText = wishSearchText(description)
   useEffect(() => {
-    const q = title.trim()
+    const q = searchText
     if (q.length < 3 || !online) return
     let cancelled = false
     const timer = setTimeout(() => {
@@ -151,7 +156,7 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
         .catch(() => { if (!cancelled) setSimilar([]) })
     }, 400)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [title, online])
+  }, [searchText, online])
 
   async function handleAudio(blob: Blob) {
     setTranscribing(true)
@@ -207,7 +212,6 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
     setError('')
     try {
       const res = await submitWish({
-        title: title.trim(),
         description: description.trim(),
         ...(problem.trim() ? { problem: problem.trim() } : {}),
         area,
@@ -238,8 +242,8 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
   }
 
   function reset() {
-    setTitle(''); setDescription(''); setProblem(''); setSimilar([])
-    setImportance('wichtig'); setArea(areaForRoute(route)); setReference(''); setError('')
+    setDescription(''); setProblem(''); setSimilar([])
+    setImportance(DEFAULT_IMPORTANCE); setArea(areaForRoute(route)); setReference(''); setError('')
     setFiles([]); setLostFiles(0)
   }
 
@@ -266,29 +270,15 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
     )
   }
 
-  const shownSimilar = title.trim().length >= 3 ? similar : []
-  const ready = online && !busy && !!title.trim() && !!description.trim() && !!area
+  const shownSimilar = searchText.length >= 3 ? similar : []
+  const ready = online && !busy && !!description.trim() && !!area
 
   return (
     <>
       <label className="wish-field">
-        <span>Was wünschst du dir, in einem Satz?</span>
-        <input className="wish-input" maxLength={120} value={title} onChange={e => setTitle(e.target.value)}
-               onPaste={handlePaste} />
-      </label>
-
-      {shownSimilar.length > 0 && (
-        <div className="wish-similar" aria-label="Gibt es vielleicht schon">
-          <span className="wish-muted">Gibt es vielleicht schon:</span>
-          {shownSimilar.map(card => (
-            <SimilarHint key={card.id} card={card} appContext={appContext} onSupported={() => onSubmitted?.()} />
-          ))}
-        </div>
-      )}
-
-      <label className="wish-field">
-        <span>Wie soll es funktionieren?</span>
+        <span>Was wünschst du dir?</span>
         <textarea className="wish-input" rows={4} maxLength={2000} value={description}
+                  placeholder="z.B. Offerten als Vorlage speichern, damit ich sie für ähnliche Aufträge wiederverwenden kann."
                   onChange={e => setDescription(e.target.value)} onPaste={handlePaste} />
       </label>
       {voiceSupported && (
@@ -305,6 +295,15 @@ export default function WishForm({ route, appContext, onSubmitted, onOpenRoadmap
               {transcribing ? 'Wird umgewandelt …' : '🎤 Wunsch diktieren'}
             </button>
           )}
+        </div>
+      )}
+
+      {shownSimilar.length > 0 && (
+        <div className="wish-similar" aria-label="Gibt es vielleicht schon">
+          <span className="wish-muted">Gibt es vielleicht schon:</span>
+          {shownSimilar.map(card => (
+            <SimilarHint key={card.id} card={card} appContext={appContext} onSupported={() => onSubmitted?.()} />
+          ))}
         </div>
       )}
 

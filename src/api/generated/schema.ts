@@ -3,6 +3,41 @@
 // erzeugt mit: npm run api:gen (openapi-typescript). Charge N,
 // docs/specs/refactoring-wachstum.md §5.
 export interface paths {
+    "/health/bereit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bereitschaft"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/absences/pruefen": {
         parameters: {
             query?: never;
@@ -5690,6 +5725,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/offline-package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OfflinePaket"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/projects/{project_id}/reports": {
         parameters: {
             query?: never;
@@ -7208,6 +7278,12 @@ export interface components {
             name: string;
             rolle: string;
         };
+        Bereitschaft: {
+            /** @description «bereit» oder «migration_ausstehend» (dann HTTP 503). */
+            status: string;
+            /** @description Anzahl Migrationen aus dem Image, die der DB noch fehlen. */
+            fehlend: number;
+        };
         /** @description «Beschreibung formulieren». */
         BeschreibungVorschlag: {
             description: string;
@@ -8182,6 +8258,33 @@ export interface components {
             marge: components["schemas"]["VorschauMarge"] | null;
             /** @description Beim Speichern wird das Total auf die Endziffern aufgerundet; der Betrag hängt an der Offertennummer und steht erst dann fest. */
             endziffern_aufrundung: boolean;
+        };
+        /** @description Eine Zeile der Checkliste — dieselben Spalten wie ``/projects/{id}/tasks``. */
+        OfflineAufgabe: {
+            id: string;
+            text: string;
+            is_done: boolean;
+            done_at: string | null;
+            done_by_name: string | null;
+            created_by_name: string | null;
+            created_at: string;
+        };
+        /** @description Ein Kommentar — dieselben Spalten wie ``/projects/{id}/comments``. */
+        OfflineKommentar: {
+            id: string;
+            author_name: string | null;
+            text: string;
+            created_at: string;
+        };
+        OfflinePaket: {
+            /** @description Projekt-id → Checkliste. `null`: gerade nicht lesbar — der Client behält seinen alten Stand. */
+            aufgaben: {
+                [key: string]: components["schemas"]["OfflineAufgabe"][];
+            } | null;
+            /** @description Projekt-id → Kommentare, chronologisch. `null` wie bei `aufgaben`. */
+            kommentare: {
+                [key: string]: components["schemas"]["OfflineKommentar"][];
+            } | null;
         };
         /** @description Antwort von ``POST /admin/quotes/extract-pdf``. */
         PdfAuszug: {

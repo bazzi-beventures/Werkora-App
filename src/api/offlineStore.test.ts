@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiFetch } from './client'
+import { ApiError, apiFetch } from './client'
 import {
   MAX_COMMENTS_PER_PROJECT, MAX_PROJECTS, MAX_TASKS_PER_PROJECT, MAX_WEEKS,
   clearOfflinePackages, loadOfflinePackage, offlinePackageKey, prefetchOfflinePackage,
@@ -12,9 +12,12 @@ import type { MonteurProject } from '../shared/projectDetail/types'
 
 // Offline-Lesepaket (docs/specs/offline-modus.md §3). Zwei Dinge müssen halten:
 // die Deckel (ein volles localStorage darf keinen Screen brechen) und die
-// Drosselung des Prefetch (sonst feuert jeder App-Start 5–25 GETs).
+// Drosselung des Prefetch (sonst feuert jeder App-Start einen Prefetch).
 
-vi.mock('./client', () => ({ apiFetch: vi.fn() }))
+vi.mock('./client', async importOriginal => ({
+  ...(await importOriginal<typeof import('./client')>()),
+  apiFetch: vi.fn(),
+}))
 
 const mockFetch = vi.mocked(apiFetch)
 const USER = 'u-42'
@@ -237,15 +240,16 @@ describe('offlineStore — Prefetch', () => {
         return v instanceof Error ? Promise.reject(v) : Promise.resolve(v)
       }
       if (path === '/pwa/projects') return Promise.resolve([project('p1')])
+      if (path === '/pwa/offline-package') return Promise.resolve({ aufgaben: {}, kommentare: {} })
       return Promise.resolve([])
     })
   }
 
-  it('lädt Projekte, Aufgaben und Kommentare und legt sie ab', async () => {
-    routes({
-      '/pwa/projects/p1/tasks': [{ id: 't1', text: 'Fenster', is_done: false, done_at: null, done_by_name: null, created_at: 'x' }],
-      '/pwa/projects/p1/comments': [{ id: 'c1', author_name: null, text: 'Notiz', created_at: 'x' }],
-    })
+  const TASK = { id: 't1', text: 'Fenster', is_done: false, done_at: null, done_by_name: null, created_by_name: null, created_at: 'x' }
+  const COMMENT = { id: 'c1', author_name: null, text: 'Notiz', created_at: 'x' }
+
+  it('lädt Projekte und das Sammelpaket — zwei Requests statt einen je Projekt und Teil', async () => {
+    routes({ '/pwa/offline-package': { aufgaben: { p1: [TASK] }, kommentare: { p1: [COMMENT] } } })
 
     await prefetchOfflinePackage(USER, { scheduling: false })
 
@@ -253,8 +257,40 @@ describe('offlineStore — Prefetch', () => {
     expect(back.projects.map(p => p.id)).toEqual(['p1'])
     expect(back.tasksByProject.p1).toHaveLength(1)
     expect(back.commentsByProject.p1).toHaveLength(1)
+    expect(mockFetch.mock.calls.map(([p]) => p)).toEqual(['/pwa/projects', '/pwa/offline-package'])
     // Ohne Modul `scheduling` kein Wochenplan-Request — die Route wäre gated.
     expect(mockFetch.mock.calls.some(([p]) => String(p).startsWith('/pwa/schedule/'))).toBe(false)
+  })
+
+  it('fällt auf die Einzel-GETs zurück, solange der Server das Sammelpaket nicht kennt (404)', async () => {
+    routes({
+      '/pwa/offline-package': new ApiError(404, 'Not Found'),
+      '/pwa/projects/p1/tasks': [TASK],
+      '/pwa/projects/p1/comments': [COMMENT],
+    })
+
+    await prefetchOfflinePackage(USER, { scheduling: false })
+
+    const back = loadOfflinePackage(USER)!
+    expect(back.tasksByProject.p1).toHaveLength(1)
+    expect(back.commentsByProject.p1).toHaveLength(1)
+  })
+
+  it('schreibt bei einem anderen Fehler des Sammelpakets die Liste und behält Aufgaben und Kommentare', async () => {
+    rememberProjects(USER, [project('p1')], new Date('2026-08-27T06:00:00Z'))
+    rememberProjectTasks(USER, 'p1', [{ ...TASK, text: 'von gestern' }], new Date('2026-08-27T06:00:00Z'))
+    routes({
+      '/pwa/projects': [project('p1'), project('p2')],
+      '/pwa/offline-package': new ApiError(503, 'db_unavailable'),
+    })
+
+    await prefetchOfflinePackage(USER, { scheduling: false, now: new Date('2026-08-28T06:00:00Z') })
+
+    const back = loadOfflinePackage(USER)!
+    expect(back.projects.map(p => p.id)).toEqual(['p1', 'p2'])
+    expect(back.tasksByProject.p1[0].text).toBe('von gestern')
+    // Kein Rückfall auf 2 × Projekte GETs — das wäre genau der Stoss, den das Paket vermeidet.
+    expect(mockFetch.mock.calls.some(([p]) => String(p).includes('/tasks'))).toBe(false)
   })
 
   it('holt mit Modul scheduling die laufende und die folgende Woche', async () => {
@@ -303,10 +339,12 @@ describe('offlineStore — Prefetch', () => {
       { id: 't-alt', text: 'von gestern', is_done: false, done_at: null, done_by_name: null, created_at: 'x' },
     ], new Date('2026-08-27T06:00:00Z'))
 
-    routes({ '/pwa/projects/p1/tasks': new Error('kein Netz') })
+    // `null` heisst: dieser Teil war gerade nicht lesbar.
+    routes({ '/pwa/offline-package': { aufgaben: null, kommentare: { p1: [COMMENT] } } })
     await prefetchOfflinePackage(USER, { scheduling: false, now: new Date('2026-08-28T06:00:00Z') })
 
     expect(loadOfflinePackage(USER)!.tasksByProject.p1[0].text).toBe('von gestern')
+    expect(loadOfflinePackage(USER)!.commentsByProject.p1).toHaveLength(1)
   })
 
   it('wirft nie — ein misslungener Prefetch ist ein Nicht-Ereignis', async () => {

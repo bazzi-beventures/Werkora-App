@@ -31,6 +31,7 @@ import {
   fetchFeatureRequests,
   fetchFeatures,
   fmtDay,
+  DEFAULT_IMPORTANCE,
   IMPORTANCE_LABEL,
   PHASE_LABEL,
   searchFeatures,
@@ -434,7 +435,7 @@ function CaptureDialog({ tenants, features, initialTenantId, onClose, onCreated 
   const [description, setDescription] = useState('')
   const [problem, setProblem] = useState('')
   const [area, setArea] = useState('')
-  const [importance, setImportance] = useState<Importance>('wichtig')
+  const [importance, setImportance] = useState<Importance>(DEFAULT_IMPORTANCE)
   const [featureId, setFeatureId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

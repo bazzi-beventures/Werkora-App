@@ -94,11 +94,14 @@ interface Props {
   initialTab?: ProjectTab
   /** Ziel des Zurück-Knopfs nach einem Direktsprung («Einsatzplanung», WW-105). */
   backLabel?: string
+  /** Nach einem Direktsprung: welches Ziel der nächste Abgang nimmt (true =
+   *  Projektliste statt Absprung). Gesetzt nur, wenn es den zweiten Knopf gibt. */
+  onZielListe?: (zurListe: boolean) => void
 }
 
 export default function ProjectDetailScreen({
   project, onClose, onSaved, onOpenProject, onOpenCustomer, onOpenSchedule, initialTab, onProjectUpdated,
-  backLabel,
+  backLabel, onZielListe,
 }: Props) {
   const isNew = !project
 
@@ -590,8 +593,9 @@ export default function ProjectDetailScreen({
         // Das Embed nur, wenn die Auswahlliste den Kunden nicht kennt (WW-51).
         customer={linkCustomer}
         onOpenCustomer={onOpenCustomer}
-        onBack={requestClose}
+        onBack={() => { onZielListe?.(false); requestClose() }}
         backLabel={backLabel}
+        onBackToList={onZielListe ? () => { onZielListe(true); requestClose() } : undefined}
       />
 
       {/* ── Tab-Leiste ──────────────────────────────────────── */}

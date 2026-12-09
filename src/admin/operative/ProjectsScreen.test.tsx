@@ -324,6 +324,19 @@ describe('ProjectsScreen — Zurück aus einem Direktsprung (einsatzplanung-ruec
     await waitFor(() => expect(zurueck).toHaveBeenCalledTimes(1))
   })
 
+  it('führt nach einem Sprung über «← Projektliste» in die Liste statt zum Absprung', async () => {
+    routeMitEinzelprojekt()
+    const zurueck = vi.fn()
+    const user = userEvent.setup()
+    render(<ProjectsScreen openProjectId={EXISTING.id} onReturnFromJump={zurueck} returnLabel="Einsatzplanung" />)
+    await screen.findByLabelText('Projektname *')
+
+    await user.click(screen.getByRole('button', { name: '← Projektliste' }))
+
+    expect(await screen.findByRole('button', { name: /Neues Projekt/ })).toBeInTheDocument()
+    expect(zurueck).not.toHaveBeenCalled()
+  })
+
   it('bleibt beim normalen Öffnen aus der Liste bei der Projektliste', async () => {
     routeMitEinzelprojekt()
     const zurueck = vi.fn()

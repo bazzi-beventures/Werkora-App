@@ -52,8 +52,7 @@ beforeEach(() => {
 })
 
 function fillAndPick(files: File[]) {
-  fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Nächster Termin' } })
-  fireEvent.change(screen.getByLabelText(/Wie soll es funktionieren/), { target: { value: 'Auf der ersten Maske' } })
+  fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'Auf der ersten Maske' } })
   fireEvent.change(screen.getByLabelText('Screenshot wählen'), { target: { files } })
 }
 
@@ -63,13 +62,13 @@ describe('WishForm', () => {
   it('zeigt ähnliche Features und unterstützt statt neu einzureichen', async () => {
     const onSubmitted = vi.fn()
     render(<WishForm route="offerten" appContext="pwa" onSubmitted={onSubmitted} />)
-    fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Offerte Vorlage' } })
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'Offerte Vorlage' } })
     expect(await screen.findByText(/Offerten als Vorlage speichern/, {}, { timeout: 2000 })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Brauchen wir auch' }))
     fireEvent.change(screen.getByPlaceholderText(/Wofür braucht ihr das/), { target: { value: 'Für Bäder' } })
     fireEvent.click(screen.getByRole('button', { name: 'Unterstützen' }))
     await waitFor(() => expect(api.supportFeatureWish).toHaveBeenCalledWith(
-      'f-1', { text: 'Für Bäder', importance: 'wichtig', app_context: 'pwa' }))
+      'f-1', { text: 'Für Bäder', importance: 'schoen', app_context: 'pwa' }))
     expect(await screen.findByText(/Unterstützt/)).toBeTruthy()
     expect(api.submitWish).not.toHaveBeenCalled()
     expect(onSubmitted).toHaveBeenCalled()
@@ -77,20 +76,28 @@ describe('WishForm', () => {
 
   it('reicht ein und quittiert mit der Nummer; Bereich aus dem Screen vorbelegt', async () => {
     render(<WishForm route="offerten" appContext="admin" />)
-    fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Neu' } })
-    fireEvent.change(screen.getByLabelText(/Wie soll es funktionieren/), { target: { value: 'So und so' } })
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'So und so' } })
     fireEvent.click(screen.getByRole('button', { name: 'Wunsch senden' }))
     await waitFor(() => expect(api.submitWish).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Neu', description: 'So und so', area: 'offerten', importance: 'wichtig',
+      description: 'So und so', area: 'offerten', importance: 'schoen',
       route: 'offerten', app_context: 'admin',
     })))
     expect(await screen.findByText('WW-2001')).toBeTruthy()
+    expect(api.submitWish.mock.calls[0][0]).not.toHaveProperty('title')
+  })
+
+  it('sucht Ähnliches mit dem ersten Satz, nicht mit dem ganzen Text', async () => {
+    render(<WishForm route="offerten" appContext="pwa" />)
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), {
+      target: { value: 'Offerten als Vorlage speichern. Dann muss ich nicht alles neu tippen.' },
+    })
+    await waitFor(() => expect(api.searchSimilarFeatures)
+      .toHaveBeenCalledWith('Offerten als Vorlage speichern.'), { timeout: 2000 })
   })
 
   it('ohne Bild kein Upload-Request', async () => {
     render(<WishForm route="projekte" appContext="pwa" />)
-    fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Neu' } })
-    fireEvent.change(screen.getByLabelText(/Wie soll es funktionieren/), { target: { value: 'So' } })
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'So' } })
     fireEvent.click(screen.getByRole('button', { name: 'Wunsch senden' }))
     expect(await screen.findByText('WW-2001')).toBeTruthy()
     expect(api.uploadWishScreenshots).not.toHaveBeenCalled()
@@ -133,18 +140,16 @@ describe('WishForm', () => {
 
   it('unbekannter Screen belegt keinen Bereich vor — Senden bleibt gesperrt', () => {
     render(<WishForm route="home" appContext="pwa" />)
-    fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Etwas' } })
-    fireEvent.change(screen.getByLabelText(/Wie soll es funktionieren/), { target: { value: 'So' } })
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'So' } })
     expect(screen.getByRole('button', { name: 'Wunsch senden' })).toBeDisabled()
   })
 
   it('offline: gesperrt statt abgelehnt, der Text bleibt', () => {
     setOnline(false)
     render(<WishForm route="offerten" appContext="pwa" />)
-    fireEvent.change(screen.getByLabelText(/in einem Satz/), { target: { value: 'Neu' } })
-    fireEvent.change(screen.getByLabelText(/Wie soll es funktionieren/), { target: { value: 'So' } })
+    fireEvent.change(screen.getByLabelText(/Was wünschst du dir/), { target: { value: 'So' } })
     expect(screen.getByRole('button', { name: 'Wunsch senden' })).toBeDisabled()
     expect(screen.getByText(/Ohne Netz/)).toBeTruthy()
-    expect((screen.getByLabelText(/in einem Satz/) as HTMLInputElement).value).toBe('Neu')
+    expect((screen.getByLabelText(/Was wünschst du dir/) as HTMLTextAreaElement).value).toBe('So')
   })
 })
