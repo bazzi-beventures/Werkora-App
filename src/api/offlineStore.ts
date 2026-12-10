@@ -48,7 +48,7 @@ export interface OfflinePackage {
   /** Wochenplan, nach Montag (ISO) abgelegt — dieselbe Schlüsselform wie im
    *  Wochenplan-State. */
   scheduleWeeks: Record<string, ScheduleWeek>
-  /** «Mein Fahrzeug» (Indirect Materials, docs/specs/indirect-materials.md §8): der
+  /** «Mein Fahrzeug» (Betriebsmaterial, docs/specs/indirect-materials.md §8): der
    *  zuletzt online gelesene Stand. Fehlt bei Paketen von vor Phase 3 — dann `null`. */
   indirectMaterials?: ImMein | null
 }
@@ -109,12 +109,15 @@ export function loadOfflinePackage(userId: string): OfflinePackage | null {
       scheduleWeeks: isRecord(parsed.scheduleWeeks)
         ? (parsed.scheduleWeeks as Record<string, ScheduleWeek>)
         : {},
-      // `inventuren` kam mit Phase 4 dazu; ein älteres Paket hat das Feld nicht.
+      // `inventuren` kam mit Phase 4 dazu, `meldungen` mit Phase 5; ein älteres Paket hat sie nicht.
       indirectMaterials: isRecord(parsed.indirectMaterials) && Array.isArray(parsed.indirectMaterials.fahrzeuge)
         ? {
             ...(parsed.indirectMaterials as unknown as ImMein),
             inventuren: Array.isArray(parsed.indirectMaterials.inventuren)
               ? (parsed.indirectMaterials.inventuren as ImMein['inventuren'])
+              : [],
+            meldungen: Array.isArray(parsed.indirectMaterials.meldungen)
+              ? (parsed.indirectMaterials.meldungen as ImMein['meldungen'])
               : [],
           }
         : null,

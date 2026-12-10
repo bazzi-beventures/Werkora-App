@@ -64,6 +64,9 @@ export function QuotesTab({
   // der angeklickte: zwei gleichzeitige Anlagen bekamen dieselbe Offertennummer (Varianten
   // kurz nacheinander «Neue Version», Vorfall 09.12.2026, services/beleg_ablage.py).
   const kopieLaeuft = regeneratingQuoteId != null || addingVariantId != null
+  // Ältere Version zurückholen: dieselbe «Neue Version» des Backends, nur mit einer
+  // älteren Zeile als Vorlage (regenerate kopiert genau die übergebene Offerte).
+  const [restoreQuote, setRestoreQuote] = useState<{ quote: ProjectQuote; latest: ProjectQuote; nextVersion: number } | null>(null)
 
   function openPostal(q: ProjectQuote) {
     setPostalDate(todayISO())
@@ -329,6 +332,16 @@ export function QuotesTab({
                             )}
                           </>
                         )}
+                        {idx > 0 && (
+                          <button
+                            className="admin-btn admin-btn-secondary admin-btn-sm"
+                            disabled={kopieLaeuft}
+                            onClick={() => setRestoreQuote({ quote: q, latest, nextVersion: latest.version + 1 })}
+                            title="Diese ältere Version als neue Version übernehmen (gleiche Positionen und Preise)"
+                          >
+                            {regeneratingQuoteId === q.id ? '…' : 'Wiederherstellen'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </ActionRow>
@@ -375,6 +388,27 @@ export function QuotesTab({
             />
           </div>
         </ConfirmDialog>
+      )}
+
+      {restoreQuote && (
+        <ConfirmDialog
+          title={`V${restoreQuote.quote.version} wiederherstellen?`}
+          message={
+            <>
+              {restoreQuote.quote.quote_number} · {fmtCHF(restoreQuote.quote.total_amount)}<br />
+              Die Positionen und Preise dieser Version werden als neue Version
+              V{restoreQuote.nextVersion} übernommen (Entwurf, neue Offertennummer).
+              Kunde und Objekt kommen vom aktuellen Projektstand.
+            </>
+          }
+          warning={['entwurf', 'gesendet'].includes(restoreQuote.latest.status)
+            ? `Die aktuelle V${restoreQuote.latest.version} (${restoreQuote.latest.quote_number}) wird dabei archiviert.`
+            : undefined}
+          confirmLabel="Wiederherstellen"
+          maxWidth={440}
+          onCancel={() => setRestoreQuote(null)}
+          onConfirm={() => { onRegenerate(restoreQuote.quote.id); setRestoreQuote(null) }}
+        />
       )}
 
       {onUploadFile && onDeleteFile && onRenameFile && (

@@ -68,7 +68,7 @@ export function zurueckAufHome(
     case 'offerten': return light || !user.enabled_modules?.includes('quotes')
     case 'projektEntwurf': return light
     case 'bericht': return !user.enabled_modules?.includes('hr')
-    // Indirect Materials (docs/specs/indirect-materials.md §8): Lager + Beta-Flag, nicht user_light.
+    // Betriebsmaterial (docs/specs/indirect-materials.md §8): Lager + Beta-Flag, nicht user_light.
     case 'meinFahrzeug': return !meinFahrzeugMoeglich(user)
     default: return false
   }

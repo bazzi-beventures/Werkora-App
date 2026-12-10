@@ -1,10 +1,11 @@
-// Reine Hilfen des Reiters «Indirect Materials» (docs/specs/indirect-materials.md §6):
+// Reine Hilfen zu Betriebsmaterial (docs/specs/indirect-materials.md §6):
 // Ortswahl, Standort-Text, Filter, Wörter. Ohne React, damit die Tests sie direkt prüfen.
 import type {
   ImAusscheideGrund, ImBuchung, ImBuchungsGrund, ImFahrzeug, ImFahrzeugArt, ImOrtArt, ImPerson, ImStammsatz, ImZustand,
 } from '../../api/admin/indirectMaterials'
 
 export const IM_KEY = ['indirect-materials'] as const
+export const UEBERSICHT_KEY = [...IM_KEY, 'uebersicht'] as const
 
 export const FAHRZEUG_ARTEN: Record<ImFahrzeugArt, string> = {
   lieferwagen: 'Lieferwagen',
@@ -160,34 +161,6 @@ export function grundAutomatisch(art: ImBuchung['art'], nach: string): ImBuchung
   if (art === 'zugang') return 'neu'
   if (art === 'abgang') return 'defekt'
   return nach === 'magazin' ? 'rueckgabe' : 'zuteilung'
-}
-
-// ─── Direktsprung (§6, `parseSprung` in MaterialsScreen) ────
-
-export type ImSprung =
-  | { ansicht: 'werkzeug'; standort?: string }
-  | { ansicht: 'fahrzeuge'; fahrzeugId?: string }
-  | { ansicht: 'uebergaben' }
-  | { ansicht: 'meldungen' }
-  | { ansicht: 'inventuren' }
-
-/** `''` → Werkzeug, `'person:<id>'` → Werkzeug bei dieser Person, `'fahrzeuge'` →
- *  Fahrzeugliste, `'fahrzeug:<id>'` → das Fahrzeug offen, `'uebergaben'` → Übergaben,
- *  `'meldungen'` → Meldungen aus der App, `'inventuren'`/`'termine'` → Inventur mit Terminen. */
-export function parseImSprung(rest: string): ImSprung {
-  const nach = (praefix: string) => rest.slice(praefix.length).trim()
-  if (rest === 'fahrzeuge') return { ansicht: 'fahrzeuge' }
-  if (rest === 'uebergaben') return { ansicht: 'uebergaben' }
-  if (rest === 'meldungen') return { ansicht: 'meldungen' }
-  if (rest === 'inventuren' || rest === 'termine') return { ansicht: 'inventuren' }
-  if (rest.startsWith('fahrzeug:')) {
-    const id = nach('fahrzeug:')
-    return id ? { ansicht: 'fahrzeuge', fahrzeugId: id } : { ansicht: 'fahrzeuge' }
-  }
-  if (rest.startsWith('person:') && nach('person:')) {
-    return { ansicht: 'werkzeug', standort: ortWert('person', nach('person:')) }
-  }
-  return { ansicht: 'werkzeug' }
 }
 
 /** Leere Eingabe als null — der Server speichert sonst einen leeren Text. */

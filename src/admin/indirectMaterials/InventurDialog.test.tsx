@@ -1,6 +1,6 @@
-// Fahrzeuginventur im Büro (docs/specs/indirect-materials.md §9): Ansicht mit erreichten
-// Terminen, Starten mit der Person am Fahrzeug als Zähler, Entscheide je Abweichung und
-// Abschluss mit allen Entscheiden (auch den Vorschlägen).
+// Fahrzeuginventur im Büro (docs/specs/indirect-materials.md §9, §14.2): Reiter «Inventur»
+// und «Termine» unter Operativ → Betriebsmaterial, Starten mit der Person am Fahrzeug als
+// Zähler, Entscheide je Abweichung und Abschluss mit allen Entscheiden (auch den Vorschlägen).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { queryClient } from '../../shared/queryClient'
@@ -24,7 +24,7 @@ vi.mock('../../api/admin/indirectMaterialInventuren', async (orig) => ({
   schliesseInventurAb: (id: string, e: unknown) => abschliessen(id, e),
 }))
 
-import IndirectMaterialsPanel from './IndirectMaterialsPanel'
+import BetriebsmaterialScreen from './BetriebsmaterialScreen'
 
 const BUS = {
   id: 'v-1', name: 'Bus 3', kennzeichen: null, marke_modell: null, art: 'lieferwagen', staff_id: 's-1',
@@ -32,7 +32,7 @@ const BUS = {
   image_url: null, positionen: 2,
 }
 const DATEN = {
-  materialien: [], fahrzeuge: [BUS], personen: [{ id: 's-1', name: 'Marco', is_active: true }],
+  materialien: [], fahrzeuge: [BUS], personen: [{ id: 's-1', name: 'Marco', is_active: true, kann_bestaetigen: true }],
   kategorien: [], naechste_inventar_nr: '1', offene_uebergaben: 0, offene_meldungen: 0, offene_inventuren: 1,
   termine: [{ art: 'mfk', datum: '2020-01-01', vehicle_id: 'v-1', indirect_material_id: null, name: 'Bus 3' }],
 }
@@ -66,15 +66,19 @@ beforeEach(() => {
 })
 
 describe('Inventur im Büro', () => {
-  it('zeigt Termine und laufende Inventuren mit Zahl am Umschalter', async () => {
-    render(<IndirectMaterialsPanel sprung="inventuren" />)
-    expect(await screen.findByText('Erreichte Termine')).toBeTruthy()
-    expect(screen.getByRole('tab', { name: /Inventur/ }).textContent).toContain('2')
+  it('zeigt laufende Inventuren und die Termine je mit Zahl am Reiter; ein Termin springt in den Stammsatz', async () => {
+    const stammsatz = vi.fn()
+    render(<BetriebsmaterialScreen sprung="inventuren" onStammsatz={stammsatz} />)
     expect(await screen.findByText('2 von 2 gezählt · 2 Abweichungen')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Inventur\s*1/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Termine/ }))
+    expect(await screen.findByText('Erreichte Termine')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Bus 3' }))
+    expect(stammsatz).toHaveBeenCalledWith('fahrzeuge:v-1')
   })
 
   it('startet mit der Person am Fahrzeug als Zähler', async () => {
-    render(<IndirectMaterialsPanel sprung="inventuren" />)
+    render(<BetriebsmaterialScreen sprung="inventuren" onStammsatz={vi.fn()} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Inventur starten…' }))
     fireEvent.change(screen.getByLabelText('Ort *'), { target: { value: 'fahrzeug:v-1' } })
     expect((screen.getByLabelText('Wer zählt') as HTMLSelectElement).value).toBe('s-1')
@@ -85,7 +89,7 @@ describe('Inventur im Büro', () => {
   })
 
   it('schliesst mit gewähltem Entscheid und den Vorschlägen ab', async () => {
-    render(<IndirectMaterialsPanel sprung="inventuren" />)
+    render(<BetriebsmaterialScreen sprung="inventuren" onStammsatz={vi.fn()} />)
     fireEvent.click(await screen.findByText('2 von 2 gezählt · 2 Abweichungen'))
     fireEvent.change(await screen.findByLabelText('Entscheid Laser'), { target: { value: 'verloren' } })
     fireEvent.click(screen.getByRole('button', { name: 'Abschliessen und buchen' }))

@@ -1181,7 +1181,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImMeldung"
+                  "$ref": "#/components/schemas/ImMeldungSchritt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/indirect-materials/meldungen/{issue_id}/uebernehmen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldungSchritt"
                 }
               }
             }
@@ -1283,7 +1299,7 @@
         }
       }
     },
-    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/papier": {
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/erinnern": {
       "post": {
         "responses": {
           "200": {
@@ -3323,6 +3339,38 @@
       }
     },
     "/pwa/indirect-materials/mein/meldungen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein/meldungen/{issue_id}": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/indirect-materials/mein/meldungen/{issue_id}/zurueckziehen": {
       "post": {
         "responses": {
           "200": {
@@ -9237,7 +9285,7 @@
           },
           "meldungen": {
             "items": {
-              "$ref": "#/components/schemas/ImMeldung"
+              "$ref": "#/components/schemas/MeineMeldung"
             },
             "type": "array"
           },
@@ -9249,7 +9297,7 @@
           },
           "hat_etwas": {
             "type": "boolean",
-            "description": "Kachel zeigen: etwas zugeteilt, eine Bestätigung oder Inventur offen."
+            "description": "Kachel zeigen: etwas zugeteilt, eine Bestätigung, Inventur oder Meldung."
           }
         },
         "type": "object",
@@ -9268,10 +9316,39 @@
             "type": "string"
           },
           "indirect_material_id": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handover_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aus der Bestätigung dieses Vorgangs entstanden."
           },
           "bezeichnung": {
-            "type": "string"
+            "type": "string",
+            "description": "Gegenstand oder Fahrzeug."
           },
           "inventar_nr": {
             "anyOf": [
@@ -9307,7 +9384,10 @@
             "type": "string",
             "enum": [
               "defekt",
-              "verloren"
+              "verloren",
+              "mangel",
+              "fehlt",
+              "einwand"
             ]
           },
           "text": {
@@ -9327,7 +9407,40 @@
             "type": "string",
             "enum": [
               "offen",
-              "erledigt"
+              "in_arbeit",
+              "erledigt",
+              "zurueckgezogen"
+            ]
+          },
+          "buero_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nachricht des Büros beim Übernehmen; die Person liest sie."
+          },
+          "uebernommen_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uebernommen_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "erledigt_by": {
@@ -9358,6 +9471,35 @@
               {
                 "type": "null"
               }
+            ],
+            "description": "Nachricht des Büros beim Erledigen; die Person liest sie."
+          },
+          "ergebnis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "repariert",
+                  "ersetzt",
+                  "ausgeschieden",
+                  "gefunden",
+                  "kein_mangel",
+                  "sonstiges"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zurueckgezogen_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "created_by": {
@@ -9372,12 +9514,24 @@
           },
           "created_at": {
             "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "id",
           "indirect_material_id",
+          "vehicle_id",
+          "handover_id",
           "bezeichnung",
           "inventar_nr",
           "staff_id",
@@ -9386,12 +9540,274 @@
           "text",
           "hat_foto",
           "status",
+          "buero_notiz",
+          "uebernommen_at",
+          "uebernommen_by",
           "erledigt_by",
           "erledigt_at",
           "erledigt_notiz",
+          "ergebnis",
+          "zurueckgezogen_grund",
           "created_by",
-          "created_at"
-        ]
+          "created_at",
+          "updated_at"
+        ],
+        "description": "Eine Meldung im Büro (§14.5): zu einem Gegenstand oder zu einem Fahrzeug."
+      },
+      "ImMeldungSchritt": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handover_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aus der Bestätigung dieses Vorgangs entstanden."
+          },
+          "bezeichnung": {
+            "type": "string",
+            "description": "Gegenstand oder Fahrzeug."
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "staff_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "defekt",
+              "verloren",
+              "mangel",
+              "fehlt",
+              "einwand"
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hat_foto": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "in_arbeit",
+              "erledigt",
+              "zurueckgezogen"
+            ]
+          },
+          "buero_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nachricht des Büros beim Übernehmen; die Person liest sie."
+          },
+          "uebernommen_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uebernommen_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nachricht des Büros beim Erledigen; die Person liest sie."
+          },
+          "ergebnis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "repariert",
+                  "ersetzt",
+                  "ausgeschieden",
+                  "gefunden",
+                  "kein_mangel",
+                  "sonstiges"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zurueckgezogen_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zustand_neu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Neuer Zustand des Einzelstücks, sonst leer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "indirect_material_id",
+          "vehicle_id",
+          "handover_id",
+          "bezeichnung",
+          "inventar_nr",
+          "staff_id",
+          "staff_name",
+          "art",
+          "text",
+          "hat_foto",
+          "status",
+          "buero_notiz",
+          "uebernommen_at",
+          "uebernommen_by",
+          "erledigt_by",
+          "erledigt_at",
+          "erledigt_notiz",
+          "ergebnis",
+          "zurueckgezogen_grund",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "Antwort auf «Übernehmen» und «Erledigen»: die Meldung, dazu ob der Zustand des\nStücks geändert wurde."
       },
       "ImMeldungen": {
         "properties": {
@@ -9460,13 +9876,18 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "kann_bestaetigen": {
+            "type": "boolean",
+            "description": "Sieht Betriebsmaterial in der App und kann einen Vorgang bestätigen (§14.3)."
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "is_active"
+          "is_active",
+          "kann_bestaetigen"
         ]
       },
       "ImPersonFahrzeug": {
@@ -9601,6 +10022,33 @@
               }
             ],
             "description": "Nur bei der Rücknahme."
+          },
+          "annahme": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "mangel",
+                  "fehlt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Antwort der Person beim Bestätigen (§14.4)."
+          },
+          "annahme_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mangel oder Widerspruch in ihren Worten."
           }
         },
         "type": "object",
@@ -10011,9 +10459,33 @@
               }
             ]
           },
+          "fahrzeug_annahme": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "mangel"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fahrzeug_annahme_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "hat_protokoll": {
             "type": "boolean",
-            "description": "Abgelegtes PDF, oder bei «offen» der Entwurf zum Drucken."
+            "description": "Abgelegtes PDF (erst nach dem Abschluss)."
           },
           "hat_scan": {
             "type": "boolean"
@@ -10021,6 +10493,10 @@
           "fehlende": {
             "type": "integer",
             "description": "Rücknahme-Zeilen mit «fehlt»: das Büro entscheidet danach."
+          },
+          "person_kann_bestaetigen": {
+            "type": "boolean",
+            "description": "Die Person sieht Betriebsmaterial in der App (Konto, Rolle, Beta-Häkchen) und kann bestätigen."
           },
           "created_by": {
             "anyOf": [
@@ -10052,9 +10528,12 @@
           "bestaetigt_art",
           "bestaetigt_von",
           "ohne_grund",
+          "fahrzeug_annahme",
+          "fahrzeug_annahme_text",
           "hat_protokoll",
           "hat_scan",
           "fehlende",
+          "person_kann_bestaetigen",
           "created_by",
           "created_at"
         ]
@@ -10123,7 +10602,7 @@
           },
           "offene_meldungen": {
             "type": "integer",
-            "description": "Meldungen «defekt»/«verloren» aus der App, noch nicht erledigt."
+            "description": "Meldungen, offen oder in Arbeit (Pendenz, §14.5)."
           },
           "offene_inventuren": {
             "type": "integer",
@@ -10970,14 +11449,44 @@
                 "type": "string",
                 "enum": [
                   "defekt",
-                  "verloren"
+                  "verloren",
+                  "mangel",
+                  "fehlt",
+                  "einwand"
                 ]
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Art der offenen Meldung dazu, sonst leer."
+            "description": "Art der laufenden Meldung dazu, sonst leer."
+          },
+          "meldung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Die laufende Meldung dazu (offen oder in Arbeit)."
+          },
+          "meldung_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "offen",
+                  "in_arbeit",
+                  "erledigt",
+                  "zurueckgezogen"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -10994,7 +11503,9 @@
           "zustand",
           "menge",
           "image_url",
-          "gemeldet"
+          "gemeldet",
+          "meldung_id",
+          "meldung_status"
         ],
         "description": "Eine Zeile der Liste an Bord oder des persönlichen Werkzeugs — ohne Anschaffungswert."
       },
@@ -11140,6 +11651,17 @@
               }
             ]
           },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mit Fahrzeug ist es die erste Zeile der Annahme."
+          },
           "vehicle_name": {
             "anyOf": [
               {
@@ -11186,13 +11708,14 @@
           "id",
           "art",
           "created_at",
+          "vehicle_id",
           "vehicle_name",
           "km_stand",
           "bemerkung",
           "positionen",
           "bestaetigung"
         ],
-        "description": "Ein offener Vorgang, der auf die Unterschrift der Person wartet."
+        "description": "Ein offener Vorgang, der auf die Bestätigung der Person wartet (§14.3)."
       },
       "MeineInventur": {
         "properties": {
@@ -11264,6 +11787,180 @@
           "id",
           "status"
         ]
+      },
+      "MeineMeldung": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indirect_material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handover_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bezeichnung": {
+            "type": "string"
+          },
+          "inventar_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "defekt",
+              "verloren",
+              "mangel",
+              "fehlt",
+              "einwand"
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hat_foto": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "in_arbeit",
+              "erledigt",
+              "zurueckgezogen"
+            ]
+          },
+          "buero_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uebernommen_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "erledigt_notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ergebnis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "repariert",
+                  "ersetzt",
+                  "ausgeschieden",
+                  "gefunden",
+                  "kein_mangel",
+                  "sonstiges"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zurueckgezogen_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "indirect_material_id",
+          "vehicle_id",
+          "handover_id",
+          "bezeichnung",
+          "inventar_nr",
+          "art",
+          "text",
+          "hat_foto",
+          "status",
+          "buero_notiz",
+          "uebernommen_at",
+          "erledigt_at",
+          "erledigt_notiz",
+          "ergebnis",
+          "zurueckgezogen_grund",
+          "created_at"
+        ],
+        "description": "Eine eigene Meldung unter «Meine Meldungen» (§14.5): Offenes und in Arbeit,\nErledigtes und Zurückgezogenes noch 30 Tage."
       },
       "MeinePosition": {
         "properties": {

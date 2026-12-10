@@ -1,4 +1,4 @@
-/* Reiter «Indirect Materials» (docs/specs/indirect-materials.md §6). */
+/* Betriebsmaterial im Admin: Stammdaten-Reiter und Operativ-Screen (docs/specs/indirect-materials.md §6, §14). */
 
 .im-panel { display: flex; flex-direction: column; gap: var(--s-4); }
 
@@ -119,7 +119,6 @@
 .im-angaben { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--s-3); margin: 0 0 var(--s-3); }
 .im-angaben dt { color: var(--text-muted); }
 .im-angaben dd { margin: 0; }
-.im-bestaetigung { margin: var(--s-2) 0; font-size: var(--font-sm); }
 .im-hinweis {
   margin-top: var(--s-3);
   padding: var(--s-2) var(--s-3);
@@ -142,3 +141,6 @@
   cursor: pointer;
 }
 .im-link:hover { text-decoration: underline; }
+
+/* Meldungen aus der Bestätigung eines Vorgangs (§14.3). */
+.im-meldungen-kurz { margin: 0 0 var(--s-2); padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }

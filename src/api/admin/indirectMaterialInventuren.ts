@@ -1,4 +1,4 @@
-// Fahrzeuginventur im Büro (Indirect Materials, docs/specs/indirect-materials.md §5.6, §9):
+// Fahrzeuginventur im Büro (Betriebsmaterial, docs/specs/indirect-materials.md §5.6, §9):
 // starten, selbst ausfüllen, je Abweichung entscheiden und abschliessen. Erst der Abschluss
 // bucht.
 import { apiFetch } from '../client'

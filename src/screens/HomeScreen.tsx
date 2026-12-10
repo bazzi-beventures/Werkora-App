@@ -24,7 +24,7 @@ interface Props {
    *  (docs/specs/rollierende-inventur.md §10.5). */
   inventur?: { count_id: string; title: string | null; offen: number; ueberfaellig: boolean } | null
   onNavInventur?: () => void
-  /** Kachel «Mein Fahrzeug» (Indirect Materials): zeigt sich selbst nur mit Zuteilung. */
+  /** Kachel «Mein Fahrzeug» (Betriebsmaterial): zeigt sich selbst nur mit Zuteilung. */
   meinFahrzeug?: ReactNode
   /** Kachel «Ferienanträge» — nur für ein Konto ohne Admin-Rolle mit dem Recht
    *  `absence_approve` (docs/specs/ferien-freigabe-recht.md §3.3). Fehlt der

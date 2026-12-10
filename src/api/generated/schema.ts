@@ -2441,7 +2441,42 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ImMeldung"];
+                        "application/json": components["schemas"]["ImMeldungSchritt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/indirect-materials/meldungen/{issue_id}/uebernehmen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldungSchritt"];
                     };
                 };
             };
@@ -2646,7 +2681,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/papier": {
+    "/pwa/admin/indirect-materials/uebergaben/{handover_id}/erinnern": {
         parameters: {
             query?: never;
             header?: never;
@@ -6873,6 +6908,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/indirect-materials/mein/meldungen/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldung"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/indirect-materials/mein/meldungen/{issue_id}/zurueckziehen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImMeldung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/indirect-materials/mein/vorgaenge/{handover_id}/bestaetigen": {
         parameters: {
             query?: never;
@@ -9274,29 +9379,79 @@ export interface components {
             fahrzeuge: components["schemas"]["MeinFahrzeug"][];
             persoenlich: components["schemas"]["MeinGegenstand"][];
             offene_vorgaenge: components["schemas"]["MeinVorgang"][];
-            meldungen: components["schemas"]["ImMeldung"][];
+            meldungen: components["schemas"]["MeineMeldung"][];
             inventuren: components["schemas"]["MeineInventur"][];
-            /** @description Kachel zeigen: etwas zugeteilt, eine Bestätigung oder Inventur offen. */
+            /** @description Kachel zeigen: etwas zugeteilt, eine Bestätigung, Inventur oder Meldung. */
             hat_etwas: boolean;
         };
+        /** @description Eine Meldung im Büro (§14.5): zu einem Gegenstand oder zu einem Fahrzeug. */
         ImMeldung: {
             id: string;
-            indirect_material_id: string;
+            indirect_material_id: string | null;
+            vehicle_id: string | null;
+            /** @description Aus der Bestätigung dieses Vorgangs entstanden. */
+            handover_id: string | null;
+            /** @description Gegenstand oder Fahrzeug. */
             bezeichnung: string;
             inventar_nr: string | null;
             staff_id: string | null;
             staff_name: string | null;
             /** @enum {string} */
-            art: "defekt" | "verloren";
+            art: "defekt" | "verloren" | "mangel" | "fehlt" | "einwand";
             text: string | null;
             hat_foto: boolean;
             /** @enum {string} */
-            status: "offen" | "erledigt";
+            status: "offen" | "in_arbeit" | "erledigt" | "zurueckgezogen";
+            /** @description Nachricht des Büros beim Übernehmen; die Person liest sie. */
+            buero_notiz: string | null;
+            uebernommen_at: string | null;
+            uebernommen_by: string | null;
             erledigt_by: string | null;
             erledigt_at: string | null;
+            /** @description Nachricht des Büros beim Erledigen; die Person liest sie. */
             erledigt_notiz: string | null;
+            ergebnis: ("repariert" | "ersetzt" | "ausgeschieden" | "gefunden" | "kein_mangel" | "sonstiges") | null;
+            zurueckgezogen_grund: string | null;
             created_by: string | null;
             created_at: string;
+            updated_at: string | null;
+        };
+        /**
+         * @description Antwort auf «Übernehmen» und «Erledigen»: die Meldung, dazu ob der Zustand des
+         *     Stücks geändert wurde.
+         */
+        ImMeldungSchritt: {
+            id: string;
+            indirect_material_id: string | null;
+            vehicle_id: string | null;
+            /** @description Aus der Bestätigung dieses Vorgangs entstanden. */
+            handover_id: string | null;
+            /** @description Gegenstand oder Fahrzeug. */
+            bezeichnung: string;
+            inventar_nr: string | null;
+            staff_id: string | null;
+            staff_name: string | null;
+            /** @enum {string} */
+            art: "defekt" | "verloren" | "mangel" | "fehlt" | "einwand";
+            text: string | null;
+            hat_foto: boolean;
+            /** @enum {string} */
+            status: "offen" | "in_arbeit" | "erledigt" | "zurueckgezogen";
+            /** @description Nachricht des Büros beim Übernehmen; die Person liest sie. */
+            buero_notiz: string | null;
+            uebernommen_at: string | null;
+            uebernommen_by: string | null;
+            erledigt_by: string | null;
+            erledigt_at: string | null;
+            /** @description Nachricht des Büros beim Erledigen; die Person liest sie. */
+            erledigt_notiz: string | null;
+            ergebnis: ("repariert" | "ersetzt" | "ausgeschieden" | "gefunden" | "kein_mangel" | "sonstiges") | null;
+            zurueckgezogen_grund: string | null;
+            created_by: string | null;
+            created_at: string;
+            updated_at: string | null;
+            /** @description Neuer Zustand des Einzelstücks, sonst leer. */
+            zustand_neu?: string | null;
         };
         ImMeldungen: {
             meldungen: components["schemas"]["ImMeldung"][];
@@ -9313,6 +9468,8 @@ export interface components {
             id: string;
             name: string;
             is_active: boolean;
+            /** @description Sieht Betriebsmaterial in der App und kann einen Vorgang bestätigen (§14.3). */
+            kann_bestaetigen: boolean;
         };
         ImPersonFahrzeug: {
             id: string;
@@ -9342,6 +9499,10 @@ export interface components {
             quelle: "fahrzeug" | "magazin" | "person";
             /** @description Nur bei der Rücknahme. */
             ergebnis: ("zurueck" | "fehlt" | "defekt") | null;
+            /** @description Antwort der Person beim Bestätigen (§14.4). */
+            annahme?: ("ok" | "mangel" | "fehlt") | null;
+            /** @description Mangel oder Widerspruch in ihren Worten. */
+            annahme_text?: string | null;
         };
         ImStammsatz: {
             id: string;
@@ -9398,11 +9559,15 @@ export interface components {
             bestaetigt_art: ("app" | "vor_ort" | "papier") | null;
             bestaetigt_von: string | null;
             ohne_grund: string | null;
-            /** @description Abgelegtes PDF, oder bei «offen» der Entwurf zum Drucken. */
+            fahrzeug_annahme: ("ok" | "mangel") | null;
+            fahrzeug_annahme_text: string | null;
+            /** @description Abgelegtes PDF (erst nach dem Abschluss). */
             hat_protokoll: boolean;
             hat_scan: boolean;
             /** @description Rücknahme-Zeilen mit «fehlt»: das Büro entscheidet danach. */
             fehlende: number;
+            /** @description Die Person sieht Betriebsmaterial in der App (Konto, Rolle, Beta-Häkchen) und kann bestätigen. */
+            person_kann_bestaetigen: boolean;
             created_by: string | null;
             created_at: string;
         };
@@ -9421,7 +9586,7 @@ export interface components {
             naechste_inventar_nr: string;
             /** @description Übergaben und Rücknahmen, die noch auf die Bestätigung warten. */
             offene_uebergaben: number;
-            /** @description Meldungen «defekt»/«verloren» aus der App, noch nicht erledigt. */
+            /** @description Meldungen, offen oder in Arbeit (Pendenz, §14.5). */
             offene_meldungen: number;
             /** @description Eingereichte Inventuren, die das Büro noch abschliessen muss. */
             offene_inventuren: number;
@@ -9570,8 +9735,11 @@ export interface components {
             zustand: ("ok" | "defekt" | "in_reparatur") | null;
             menge: number;
             image_url: string | null;
-            /** @description Art der offenen Meldung dazu, sonst leer. */
-            gemeldet: ("defekt" | "verloren") | null;
+            /** @description Art der laufenden Meldung dazu, sonst leer. */
+            gemeldet: ("defekt" | "verloren" | "mangel" | "fehlt" | "einwand") | null;
+            /** @description Die laufende Meldung dazu (offen oder in Arbeit). */
+            meldung_id: string | null;
+            meldung_status: ("offen" | "in_arbeit" | "erledigt" | "zurueckgezogen") | null;
         };
         MeinInventurPosition: {
             id: string;
@@ -9587,12 +9755,14 @@ export interface components {
             befund: ("ok" | "fehlt" | "defekt" | "fund") | null;
             notiz: string | null;
         };
-        /** @description Ein offener Vorgang, der auf die Unterschrift der Person wartet. */
+        /** @description Ein offener Vorgang, der auf die Bestätigung der Person wartet (§14.3). */
         MeinVorgang: {
             id: string;
             /** @enum {string} */
             art: "uebergabe" | "ruecknahme";
             created_at: string | null;
+            /** @description Mit Fahrzeug ist es die erste Zeile der Annahme. */
+            vehicle_id: string | null;
             vehicle_name: string | null;
             km_stand: number | null;
             bemerkung: string | null;
@@ -9613,6 +9783,31 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "offen" | "eingereicht";
+        };
+        /**
+         * @description Eine eigene Meldung unter «Meine Meldungen» (§14.5): Offenes und in Arbeit,
+         *     Erledigtes und Zurückgezogenes noch 30 Tage.
+         */
+        MeineMeldung: {
+            id: string;
+            indirect_material_id: string | null;
+            vehicle_id: string | null;
+            handover_id: string | null;
+            bezeichnung: string;
+            inventar_nr: string | null;
+            /** @enum {string} */
+            art: "defekt" | "verloren" | "mangel" | "fehlt" | "einwand";
+            text: string | null;
+            hat_foto: boolean;
+            /** @enum {string} */
+            status: "offen" | "in_arbeit" | "erledigt" | "zurueckgezogen";
+            buero_notiz: string | null;
+            uebernommen_at: string | null;
+            erledigt_at: string | null;
+            erledigt_notiz: string | null;
+            ergebnis: ("repariert" | "ersetzt" | "ausgeschieden" | "gefunden" | "kein_mangel" | "sonstiges") | null;
+            zurueckgezogen_grund: string | null;
+            created_at: string;
         };
         MeinePosition: {
             indirect_material_id: string;

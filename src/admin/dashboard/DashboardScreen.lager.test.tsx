@@ -89,18 +89,18 @@ describe('Lager-Sektion des Dashboards', () => {
   })
 })
 
-describe('Kachel «Indirect Materials» (docs/specs/indirect-materials.md §6.5)', () => {
+describe('Kachel «Betriebsmaterial» (docs/specs/indirect-materials.md §6.5, §14.2)', () => {
   it('fehlt ohne Lager und Beta-Flag', () => {
     render(<DashboardScreen dashboard={dashboard()} onNav={vi.fn()} />)
-    expect(screen.queryByText('Indirect Materials')).toBeNull()
+    expect(screen.queryByText('Betriebsmaterial')).toBeNull()
   })
 
-  it('steht auch ohne Lager-Zählung und springt zu den Meldungen', () => {
+  it('steht auch ohne Lager-Zählung und springt unter Operativ zu den Meldungen', () => {
     const onNav = vi.fn()
     render(<DashboardScreen dashboard={dashboard({ indirect_materials_offen: 2, indirect_materials_ziel: 'meldungen' })}
       onNav={onNav} />)
     expect(screen.queryByText('Inventur: zu zählen')).toBeNull()
-    fireEvent.click(screen.getByText('Indirect Materials'))
-    expect(onNav).toHaveBeenCalledWith('materials', 'indirect:meldungen')
+    fireEvent.click(screen.getByText('Betriebsmaterial'))
+    expect(onNav).toHaveBeenCalledWith('indirect-materials', 'meldungen')
   })
 })

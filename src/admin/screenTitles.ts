@@ -29,6 +29,7 @@ export const SCREEN_TITLES: Record<AdminScreen, string> = {
   'assistent': 'KI-Assistent',
   'kreditoren': 'Lieferantenrechnungen',
   'aftersales': 'After Sales',
+  'indirect-materials': 'Betriebsmaterial',
   'payment-reconciliation': 'Zahlungsabgleich',
   'suppliers': 'Lieferanten',
   'supplier-wiki': 'Lieferanten-Wiki',

@@ -66,7 +66,7 @@ export function isFeatureEnabled(user: UserInfo | null, key: string): boolean {
 }
 
 /**
- * Indirect Materials (docs/specs/indirect-materials.md E11): kein eigenes Modul, sondern
+ * Betriebsmaterial (docs/specs/indirect-materials.md E11): kein eigenes Modul, sondern
  * Modul «Lager» plus Beta-Flag `indirect_materials` (Entscheid des Betreibers 09.12.2026).
  * Das Flag kommt je Konto schon aufgelöst an (Beta-Häkchen), wie bei `lager_v2`.
  */

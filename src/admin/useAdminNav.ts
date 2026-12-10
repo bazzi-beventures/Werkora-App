@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { advance, retreat } from '../shared/navHistory'
+import { imUmleitung } from './indirectMaterials/imSprung'
 
 export type AdminScreen =
   | 'dashboard'
@@ -24,6 +25,7 @@ export type AdminScreen =
   | 'assistent'
   | 'kreditoren'
   | 'aftersales'
+  | 'indirect-materials'
   | 'payment-reconciliation'
   | 'suppliers'
   | 'supplier-wiki'
@@ -83,8 +85,11 @@ export function useAdminNav(): AdminNavState {
   // Besuchte Stationen ohne die aktuelle.
   const [history, setHistory] = useState<AdminLocation[]>([])
 
-  function nav(nextScreen: AdminScreen, nextDetailId?: string) {
-    const nextDetail = nextDetailId ?? null
+  function nav(zielScreen: AdminScreen, zielDetail?: string) {
+    // Alte Sprungziele des Betriebsmaterials (`materials` + `indirect:…`, vor Phase 5).
+    const um = zielScreen === 'materials' && zielDetail ? imUmleitung(zielDetail) : null
+    const nextScreen: AdminScreen = um?.screen ?? zielScreen
+    const nextDetail = um?.detail ?? zielDetail ?? null
     if (nextScreen === screen && nextDetail === detailId) {
       setResetTick(t => t + 1)
     }

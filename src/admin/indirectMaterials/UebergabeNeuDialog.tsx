@@ -1,7 +1,8 @@
 // Übergabe oder Rücknahme anlegen (Spec §7 Schritt 1): Person und Fahrzeug wählen, die
 // vorgeschlagene Liste durchgehen, bei der Übergabe persönliches Werkzeug aus dem
 // Magazin dazunehmen, bei der Rücknahme je Zeile «zurück», «fehlt» oder «defekt».
-// Angelegt ist der Vorgang offen; gebucht wird erst beim Abschluss.
+// Angelegt ist der Vorgang offen; gebucht wird erst, wenn die Person in der App bestätigt
+// (§14.3). Kann sie das nicht (kein Konto, Rolle, Beta-Häkchen), warnt der Dialog schon hier.
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ImUebersicht } from '../../api/admin/indirectMaterials'
@@ -46,6 +47,7 @@ export function UebergabeNeuDialog({ start, uebersicht, onClose, onAngelegt }: {
   const zeilen = liste ?? vorschlag.data ?? []
 
   const personen = uebersicht.personen.filter(p => p.is_active || p.id === staffId)
+  const gewaehlt = uebersicht.personen.find(p => p.id === staffId)
   // Übergabe: aktive Fahrzeuge ohne Person (oder schon dieser). Rücknahme: die der Person.
   const fahrzeuge = uebersicht.fahrzeuge.filter(f => f.id === vehicleId || (art === 'uebergabe'
     ? f.is_active && (!f.staff_id || f.staff_id === staffId)
@@ -106,6 +108,11 @@ export function UebergabeNeuDialog({ start, uebersicht, onClose, onAngelegt }: {
                 <option value="">— wählen —</option>
                 {personen.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
+              {gewaehlt && !gewaehlt.kann_bestaetigen && (
+                <div className="im-hinweis" role="alert">
+                  {gewaehlt.name} sieht Betriebsmaterial in der App nicht und kann nicht bestätigen.
+                </div>
+              )}
             </div>
             <div className="admin-form-group">
               <label className="admin-form-label">Fahrzeug</label>
@@ -191,8 +198,8 @@ export function UebergabeNeuDialog({ start, uebersicht, onClose, onAngelegt }: {
             </div>
           </div>
           <div className="im-leise">
-            Angelegt ist der Vorgang offen. Gebucht wird, sobald die Person unterschreibt, das
-            unterschriebene Blatt hochgeladen oder der Vorgang ohne Bestätigung abgeschlossen ist.
+            Angelegt ist der Vorgang offen, und die Person bekommt ihn in der App zum Bestätigen.
+            Gebucht wird, sobald sie bestätigt hat (oder ihr ihn ohne Bestätigung abschliesst).
           </div>
         </form>
         <div className="admin-modal-footer">

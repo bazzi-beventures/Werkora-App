@@ -1,4 +1,4 @@
-// Indirect Materials (WF-59, docs/specs/indirect-materials.md): Werkzeug, Geräte und
+// Betriebsmaterial (WF-59, docs/specs/indirect-materials.md): Werkzeug, Geräte und
 // Fahrzeuge als Stammdaten. Reiter im Screen «Material / Lager», Modul
 // `indirect_materials` (Beta). Bestand und Standort ändern nur über das Journal
 // (`buchen`, `ausscheiden`), nie direkt.

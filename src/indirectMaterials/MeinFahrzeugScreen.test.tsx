@@ -2,19 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { UserInfo } from '../api/auth'
 import { ApiError } from '../api/client'
-import { bestaetigeInDerApp, erfasseMeineInventur, getMein, melde, type ImMein } from '../api/indirectMaterialsMein'
+import {
+  bestaetigeInDerApp, erfasseMeineInventur, getMein, melde, zieheMeldungZurueck, type ImMein, type MeineMeldung,
+} from '../api/indirectMaterialsMein'
 import { loadOfflinePackage, rememberIndirectMaterials } from '../api/offlineStore'
 import MeinFahrzeugScreen from './MeinFahrzeugScreen'
 import { MeinFahrzeugKachel } from './MeinFahrzeugKachel'
 
-// docs/specs/indirect-materials.md §8: lesen, bestätigen, melden; offline aus dem
-// Lesepaket mit Stand-Badge, Bestätigen und Melden gesperrt statt abgelehnt.
+// docs/specs/indirect-materials.md §8, §14: lesen, Zeile für Zeile annehmen und bestätigen,
+// melden (auch am Fahrzeug), «Meine Meldungen» mit Schritten; offline aus dem Lesepaket mit
+// Stand-Badge, Bestätigen und Melden gesperrt statt abgelehnt; Hinweis-Dialog auf der Startseite.
 
 vi.mock('../api/indirectMaterialsMein', () => ({
   getMein: vi.fn(),
   bestaetigeInDerApp: vi.fn(),
   melde: vi.fn(),
   erfasseMeineInventur: vi.fn(),
+  aendereMeldung: vi.fn(),
+  zieheMeldungZurueck: vi.fn(),
+  meineMeldungFotoUrl: (id: string) => `/foto/${id}`,
 }))
 
 const USER = {
@@ -29,12 +35,12 @@ const MEIN: ImMein = {
     an_bord: [{
       indirect_material_id: 'm-1', bezeichnung: 'Bohrhammer', kategorie: null, fuehrung: 'einzeln',
       inventar_nr: '7', seriennummer: null, hersteller: null, typ: null, naechste_pruefung_am: null,
-      zustand: 'ok', menge: 1, image_url: null, gemeldet: null,
+      zustand: 'ok', menge: 1, image_url: null, gemeldet: null, meldung_id: null, meldung_status: null,
     }],
   }],
   persoenlich: [],
   offene_vorgaenge: [{
-    id: 'h-1', art: 'uebergabe', created_at: '2026-12-09T10:00:00Z', vehicle_name: 'Bus 3 (ZH 123)',
+    id: 'h-1', art: 'uebergabe', created_at: '2026-12-09T10:00:00Z', vehicle_id: 'v-1', vehicle_name: 'Bus 3 (ZH 123)',
     km_stand: null, bemerkung: null, bestaetigung: 'Ich bestätige, die aufgeführten Gegenstände erhalten zu haben.',
     positionen: [{ indirect_material_id: 'm-1', bezeichnung: 'Bohrhammer', kategorie: null, inventar_nr: '7',
       seriennummer: null, fuehrung: 'einzeln', menge: 1, quelle: 'fahrzeug', ergebnis: null }],
@@ -59,9 +65,17 @@ function setOnline(v: boolean) {
   Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => v })
 }
 
+const MELDUNG: MeineMeldung = {
+  id: 'i-1', indirect_material_id: 'm-1', vehicle_id: null, handover_id: null, bezeichnung: 'Bohrhammer',
+  inventar_nr: '7', art: 'defekt', text: 'Kabel ab', hat_foto: false, status: 'offen', buero_notiz: null,
+  uebernommen_at: null, erledigt_at: null, erledigt_notiz: null, ergebnis: null, zurueckgezogen_grund: null,
+  created_at: '2026-12-09T09:00:00Z',
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
   setOnline(true)
 })
 afterEach(() => setOnline(true))
@@ -84,8 +98,9 @@ describe('MeinFahrzeugScreen', () => {
     vi.mocked(getMein).mockRejectedValue(new ApiError(0, 'offline'))
     render(<MeinFahrzeugScreen user={USER} onBack={vi.fn()} />)
     expect(await screen.findByText(/Offline — Stand/)).toBeTruthy()
-    expect(screen.getByText('Unterschreiben geht nur mit Verbindung.')).toBeTruthy()
+    expect(screen.getByText('Bestätigen geht nur mit Verbindung.')).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Melden' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Bus 3 (ZH 123) melden' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('ohne Netz und ohne Lesepaket ist es ein Fehler, nie ein leerer Normalzustand', async () => {
@@ -105,16 +120,70 @@ describe('MeinFahrzeugScreen', () => {
     expect(senden.disabled).toBe(true) // «defekt» braucht einen Text
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Kabel ab' } })
     fireEvent.click(senden)
-    await waitFor(() => expect(melde).toHaveBeenCalledWith('m-1', 'defekt', 'Kabel ab', null))
-    expect(await screen.findByText(/Gemeldet/)).toBeTruthy()
+    await waitFor(() => expect(melde).toHaveBeenCalledWith({ materialId: 'm-1' }, 'defekt', 'Kabel ab', null))
+    expect(await screen.findByText(/Ein defektes Gerät bitte nicht weiter benutzen/)).toBeTruthy()
   })
 
-  it('Bestätigen braucht eine Unterschrift', async () => {
+  it('meldet das Fahrzeug selbst, nur als «defekt»', async () => {
+    vi.mocked(getMein).mockResolvedValue({ ...MEIN, offene_vorgaenge: [] })
+    vi.mocked(melde).mockResolvedValue({} as never)
+    render(<MeinFahrzeugScreen user={USER} onBack={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Bus 3 (ZH 123) melden' }))
+    expect(screen.queryByRole('button', { name: 'Verloren' })).toBeNull()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Warnlampe' } })
+    const alle = screen.getAllByRole('button', { name: 'Melden' })
+    fireEvent.click(alle[alle.length - 1])
+    await waitFor(() => expect(melde).toHaveBeenCalledWith({ vehicleId: 'v-1' }, 'defekt', 'Warnlampe', null))
+  })
+
+  it('Annahme je Zeile: unterschreiben erst, wenn jede Zeile beantwortet ist', async () => {
     vi.mocked(getMein).mockResolvedValue(MEIN)
     render(<MeinFahrzeugScreen user={USER} onBack={vi.fn()} />)
-    const knopf = await screen.findByRole('button', { name: 'Bestätigen' }) as HTMLButtonElement
-    expect(knopf.disabled).toBe(true)
+    expect(await screen.findByText(/Noch 2 Zeilen ohne Antwort/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Bestätigen' })).toBeNull()
+    // Fahrzeug: kein «Nicht erhalten».
+    const fz = screen.getByRole('group', { name: 'Antwort zu Fahrzeug: Bus 3 (ZH 123)' })
+    expect(fz.textContent).not.toContain('Nicht erhalten')
+    fireEvent.click(screen.getByRole('button', { name: 'Alle in Ordnung' }))
+    expect((await screen.findByRole('button', { name: 'Bestätigen' }) as HTMLButtonElement).disabled).toBe(true)
+    // Ein Mangel braucht einen Text und ergänzt den Satz.
+    const zeile = screen.getByRole('group', { name: 'Antwort zu Bohrhammer' })
+    fireEvent.click(zeile.querySelector('button:nth-child(2)')!)
+    expect(screen.getByText(/Mängel sind je Position vermerkt/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Bestätigen' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Welcher Mangel?'), { target: { value: 'Kabel ab' } })
+    expect(screen.getByRole('button', { name: 'Bestätigen' })).toBeTruthy()
     expect(bestaetigeInDerApp).not.toHaveBeenCalled()
+  })
+
+  it('«Meine Meldungen»: Schritte, Nachricht des Büros, Ändern und Zurückziehen nur solange gemeldet', async () => {
+    const inArbeit: MeineMeldung = {
+      ...MELDUNG, id: 'i-2', bezeichnung: 'Laser', status: 'in_arbeit', uebernommen_at: '2026-12-10T08:00:00Z',
+      buero_notiz: 'Ersatz liegt bereit',
+    }
+    vi.mocked(getMein).mockResolvedValue({
+      ...MEIN, offene_vorgaenge: [], meldungen: [MELDUNG, inArbeit],
+      fahrzeuge: [{ ...MEIN.fahrzeuge[0], an_bord: [{ ...MEIN.fahrzeuge[0].an_bord[0], gemeldet: 'defekt', meldung_id: 'i-1', meldung_status: 'offen' }] }],
+    })
+    vi.mocked(zieheMeldungZurueck).mockResolvedValue({} as never)
+    render(<MeinFahrzeugScreen user={USER} onBack={vi.fn()} />)
+    expect(await screen.findByText('Das Büro sieht deine Meldung und meldet sich.')).toBeTruthy()
+    expect(screen.getByText(/Das Büro kümmert sich seit/)).toBeTruthy()
+    expect(screen.getByText('Büro: Ersatz liegt bereit')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Defekt gemeldet →' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Ändern' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Zurückziehen' }))
+    fireEvent.change(screen.getByPlaceholderText('z.B. war doch nicht defekt'), { target: { value: 'geht wieder' } })
+    const knoepfe = screen.getAllByRole('button', { name: 'Zurückziehen' })
+    fireEvent.click(knoepfe[knoepfe.length - 1])
+    await waitFor(() => expect(zieheMeldungZurueck).toHaveBeenCalledWith('i-1', 'geht wieder'))
+  })
+
+  it('ein Lesepaket von vor Phase 5 hat keine Meldungen und bricht nicht', () => {
+    const alt = { ...MEIN } as Partial<ImMein>
+    delete alt.meldungen
+    rememberIndirectMaterials('u-1', alt as ImMein, new Date('2026-12-09T06:30:00Z'))
+    expect(loadOfflinePackage('u-1')?.indirectMaterials?.meldungen).toEqual([])
   })
 })
 
@@ -173,6 +242,34 @@ describe('MeinFahrzeugKachel', () => {
     render(<MeinFahrzeugKachel user={USER} onOpen={onOpen} />)
     fireEvent.click(await screen.findByText('Übergabe bestätigen — bitte unterschreiben'))
     expect(onOpen).toHaveBeenCalled()
+  })
+
+  it('poppt bei einer wartenden Bestätigung auf; «Später» gilt für die Sitzung', async () => {
+    vi.mocked(getMein).mockResolvedValue(MEIN)
+    const onOpen = vi.fn()
+    const { unmount } = render(<MeinFahrzeugKachel user={USER} onOpen={onOpen} />)
+    const dialog = await screen.findByRole('dialog', { name: 'Übergabe bestätigen' })
+    expect(dialog.textContent).toContain('2 Positionen')
+    fireEvent.click(screen.getByRole('button', { name: 'Später' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    unmount()
+    render(<MeinFahrzeugKachel user={USER} onOpen={onOpen} />)
+    await screen.findByText('Übergabe bestätigen — bitte unterschreiben')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    sessionStorage.clear()
+  })
+
+  it('«Jetzt ansehen» öffnet den Screen; offline kein Dialog', async () => {
+    vi.mocked(getMein).mockResolvedValue(MEIN)
+    const onOpen = vi.fn()
+    const { unmount } = render(<MeinFahrzeugKachel user={USER} onOpen={onOpen} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Jetzt ansehen' }))
+    expect(onOpen).toHaveBeenCalled()
+    unmount()
+    setOnline(false)
+    render(<MeinFahrzeugKachel user={USER} onOpen={onOpen} />)
+    await screen.findAllByText('Übergabe bestätigen — bitte unterschreiben')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('ein Serverfehler bleibt ein Fehler', async () => {

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { backdropCloseProps } from '../../shared/backdropClose'
-import { adjustStock } from '../../api/admin/inventory'
-import type { StockMovementType } from '../../api/admin/inventory'
+import { adjustStock, type StockMovementType } from '../../api/admin/inventory'
 import MovementList from './MovementList'
 import {
   deleteMaterialImage, getMaterialsMeta, listMaterials, saveMaterial, setMaterialArchived,
@@ -10,8 +9,7 @@ import {
 import type {
   Material, MaterialSortKey, MaterialStatusFilter, MaterialsListResponse,
 } from '../../api/admin/materials'
-import { listSuppliers } from '../../api/admin/suppliers'
-import type { Supplier } from '../../api/admin/suppliers'
+import { listSuppliers, type Supplier } from '../../api/admin/suppliers'
 import { createUnit } from '../../api/admin/units'
 import FrequentMaterialsPanel from './FrequentMaterialsPanel'
 import MaterialVkBulkPanel from './MaterialVkBulkPanel'
@@ -30,9 +28,11 @@ import { ImageThumb } from '../../shared/FileThumb'
 import { BildFeld } from '../components/BildFeld'
 import { useBildEinfuegen } from '../components/useBildEinfuegen'
 import { BetaBadge } from '../../shared/BetaBadge'
+import { parseStammSprung } from '../indirectMaterials/imSprung'
+import type { AdminScreen } from '../useAdminNav'
 
-// Reiter «Indirect Materials» (WF-59): eigener Ordner, nachgeladen (Spec §6).
-const IndirectMaterialsPanel = lazy(() => import('../indirectMaterials/IndirectMaterialsPanel'))
+// Betriebsmaterial (WF-59): Reiter «Werkzeug & Geräte» und «Fahrzeuge», nachgeladen (Spec §14.2).
+const StammdatenPanel = lazy(() => import('../indirectMaterials/StammdatenPanel'))
 
 interface StockModalProps {
   material: Material
@@ -853,7 +853,7 @@ function MaterialInventoryPanel({ user }: { user: UserInfo }) {
 // Einstellung des Mandanten. Mit dem Container ist der Nebeneffekt weg.
 //
 // Ganz rechts, neben "Import": beides sind Werkzeuge am Stamm, nicht am Tagesbestand.
-type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'indirect' | 'frequent' | 'vkbulk' | 'import' | 'units'
+type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'werkzeug' | 'fahrzeuge' | 'frequent' | 'vkbulk' | 'import' | 'units'
 
 /**
  * Wohin ein Direktsprung führt. Muster wie bei `QuotesScreen initialStatus`:
@@ -861,15 +861,13 @@ type MaterialTab = 'inventory' | 'lager' | 'inventur' | 'indirect' | 'frequent' 
  * Screen wertet es genau einmal aus (`onConsumed`).
  *
  * `'lager'` und `'inventur'` öffnen den Reiter, `'inventur:<id>'` zusätzlich
- * die Zählung; `'indirect'` bzw. `'indirect:<rest>'` den Reiter «Indirect Materials»
- * (Rest siehe `parseImSprung`, etwa `fahrzeug:<id>`). Alles andere wird ignoriert — ein unbekanntes Ziel soll den
- * Screen nicht leer lassen.
+ * die Zählung; `'werkzeug[:…]'`, `'fahrzeuge[:<id>]'` die Reiter des Betriebsmaterials (`parseStammSprung`;
+ * alte Ziele `indirect:…` leitet `useAdminNav` um). Unbekanntes wird ignoriert, der Screen bleibt nie leer.
  */
 function parseSprung(detailId?: string): { tab: MaterialTab; ziel?: string } | null {
   if (!detailId) return null
-  if (detailId === 'indirect' || detailId.startsWith('indirect:')) {
-    return { tab: 'indirect', ziel: detailId.slice('indirect:'.length) }
-  }
+  const im = parseStammSprung(detailId)
+  if (im) return { tab: im.ansicht, ziel: detailId }
   if (detailId === 'lager') return { tab: 'lager' }
   if (detailId === 'inventur') return { tab: 'inventur' }
   if (detailId.startsWith('inventur:')) {
@@ -879,11 +877,12 @@ function parseSprung(detailId?: string): { tab: MaterialTab; ziel?: string } | n
   return null
 }
 
-export default function MaterialsScreen({ user, detailId, onConsumed }: {
+export default function MaterialsScreen({ user, detailId, onConsumed, onNav }: {
   user: UserInfo
-  /** Direktsprung: 'lager' | 'inventur[:<count_id>]' | 'indirect[:<rest>]' (siehe parseSprung). */
+  /** Direktsprung: 'lager' | 'inventur[:<count_id>]' | 'werkzeug…' | 'fahrzeuge…' (siehe parseSprung). */
   detailId?: string
   onConsumed?: () => void
+  onNav?: (screen: AdminScreen, detailId?: string) => void
 }) {
   const sprung = parseSprung(detailId)
   const [tab, setTab] = useState<MaterialTab>(sprung?.tab ?? 'inventory')
@@ -924,11 +923,11 @@ export default function MaterialsScreen({ user, detailId, onConsumed }: {
             Inventur
           </button>
         )}
-        {indirect && (
-          <button className={`kpi-admin-tab${tab === 'indirect' ? ' active' : ''}`} onClick={() => setTab('indirect')}>
-            Indirect Materials <BetaBadge />
+        {indirect && (['werkzeug', 'fahrzeuge'] as const).map(t => (
+          <button key={t} className={`kpi-admin-tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>
+            {t === 'werkzeug' ? 'Werkzeug & Geräte' : 'Fahrzeuge'} <BetaBadge />
           </button>
-        )}
+        ))}
         {ersatzteilEnabled && (
           <button
             className={`kpi-admin-tab${tab === 'frequent' ? ' active' : ''}`}
@@ -967,9 +966,10 @@ export default function MaterialsScreen({ user, detailId, onConsumed }: {
           onConsumed={() => { setSprungZiel(undefined); onConsumed?.() }}
         />
       )}
-      {tab === 'indirect' && indirect && (
+      {(tab === 'werkzeug' || tab === 'fahrzeuge') && indirect && (
         <Suspense fallback={<div className="admin-loading"><div className="admin-spinner" /> Laden…</div>}>
-          <IndirectMaterialsPanel sprung={sprungZiel} onConsumed={() => { setSprungZiel(undefined); onConsumed?.() }} />
+          <StammdatenPanel key={tab} ansicht={tab} sprung={sprungZiel} onConsumed={() => { setSprungZiel(undefined); onConsumed?.() }}
+            onVorgaenge={id => onNav?.('indirect-materials', `uebergaben:fahrzeug:${id}`)} />
         </Suspense>
       )}
       {tab === 'frequent' && ersatzteilEnabled && <FrequentMaterialsPanel />}

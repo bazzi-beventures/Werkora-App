@@ -1,4 +1,4 @@
-/* Link beim Mitarbeiter und Hinweis im Austritt (Indirect Materials, Spec §6.4). */
+/* Link beim Mitarbeiter und Hinweis im Austritt (Betriebsmaterial, Spec §6.4). */
 .im-person-zeile { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-2) 0; }
 .im-person-hinweis { color: var(--warning); }
 .im-person-link {

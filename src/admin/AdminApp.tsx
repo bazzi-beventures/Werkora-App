@@ -55,11 +55,8 @@ import './tokens.css'
 import './admin.css'
 import './mobile.css'
 
-// Nachgeladen statt im Haupt-Bundle: die Mandanten-App enthält die Admin-App,
-// und ihr Haupt-Chunk stand am 20261004 bei 2'095 kB — knapp unter den 2 MiB,
-// ab denen Workbox eine Datei nicht mehr precacht (dann fehlte die App
-// offline). Ein eigener Chunk landet trotzdem im Precache (globPatterns), offline
-// ändert sich also nichts. Vorbild: ProjectScheduleMap.
+// Nachgeladen statt im Haupt-Bundle: der Haupt-Chunk stand am 20261004 bei 2'095 kB, knapp
+// unter den 2 MiB, ab denen Workbox nicht mehr precacht. Eigene Chunks landen trotzdem im Precache.
 const CustomersScreen = lazy(() => import('./operative/CustomersScreen'))
 const AdminProfileScreen = lazy(() => import('./system/AdminProfileScreen'))
 const HagelschadenScreen = lazy(() => import('./operative/hagelschaden/HagelschadenScreen'))
@@ -73,6 +70,7 @@ const BuchhaltungScreen = lazy(() => import('./buchhaltung/BuchhaltungScreen'))
 const AssistentScreen = lazy(() => import('./assistent/AssistentScreen'))
 const RoadmapSeite = lazy(() => import('./RoadmapSeite'))
 const NewsSeite = lazy(() => import('./NewsSeite'))
+const BetriebsmaterialScreen = lazy(() => import('./indirectMaterials/BetriebsmaterialScreen'))
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -243,6 +241,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
     deliveryNotes: dashboard?.pending_delivery_notes ?? 0,
     mailEingang: dashboard?.pending_mail_eingang ?? 0,
     kreditoren: kreditorenZaehler?.badge ?? 0,
+    ...(indirectMaterialsAn(user) ? { betriebsmaterial: dashboard?.indirect_materials_offen ?? 0 } : {}),
   }
 
   const isManagement = isManagementRole(user.role)
@@ -319,7 +318,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'staff-roles':  return <StaffScreen actingRole={user.role} filialen={isFeatureEnabled(user, 'filialen')}
                                                 personalordner={isFeatureEnabled(user, 'personalordner')} skillMatrix={isManagement}
                                                 tab={screen === 'staff-roles' ? 'skills' : 'liste'}
-                                                onTab={t => guardedNav(t === 'skills' ? 'staff-roles' : 'staff')} onIndirectMaterials={indirectMaterialsAn(user) ? z => guardedNav('materials', `indirect:${z}`) : undefined} />
+                                                onTab={t => guardedNav(t === 'skills' ? 'staff-roles' : 'staff')} onIndirectMaterials={indirectMaterialsAn(user) ? z => guardedNav('materials', z) : undefined} />
       case 'bulk-clockin': return guard('timekeeping', <BulkClockInScreen />)
       case 'absences':     return guard('hr', (
         <AbsencesScreen
@@ -445,9 +444,10 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
         <RoadmapSeite userId={user.authorized_user_id} role={user.role} compact={isMobile} />
       ))
       case 'news':         return guard('newsletter', <NewsSeite onNav={s => sprung('link')(s)} />)
-      case 'materials':    return (
-        <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} />
-      )
+      case 'materials':    return <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} onNav={guardedNav} />
+      case 'indirect-materials': return indirectMaterialsAn(user)
+        ? <BetriebsmaterialScreen sprung={detailId ?? undefined} onConsumed={clearDetail} onStammsatz={z => guardedNav('materials', z)} />
+        : <ComingSoon title="Kein Zugriff" />
       case 'pricing-rules':return <PricingRulesScreen />
       case 'quote-templates': return <QuoteTemplatesScreen user={user} />
       case 'users':        return (

@@ -3,7 +3,7 @@
 // direkt prüfen.
 import type { ImStammsatz } from '../../api/admin/indirectMaterials'
 import type {
-  ImErgebnis, ImPosition, ImPositionAnfrage, ImQuelle, ImUebergabe, ImUebergabeArt, ImUebergabeStatus,
+  ImAnnahme, ImErgebnis, ImPosition, ImPositionAnfrage, ImQuelle, ImUebergabe, ImUebergabeArt, ImUebergabeStatus,
 } from '../../api/admin/indirectMaterialUebergaben'
 import { datumZeit } from './imModell'
 
@@ -21,6 +21,15 @@ export const QUELLE_TEXT: Record<ImQuelle, string> = {
 }
 
 export const ERGEBNIS_TEXT: Record<ImErgebnis, string> = { zurueck: 'Zurück', fehlt: 'Fehlt', defekt: 'Defekt' }
+
+/** Die Antwort der Person je Zeile (§14.4), wie das Büro sie liest. */
+export function annahmeText(art: ImUebergabeArt, annahme: ImAnnahme | null | undefined, text?: string | null): string {
+  if (!annahme) return ''
+  const wort = art === 'ruecknahme'
+    ? (annahme === 'ok' ? 'Stimmt' : 'Stimmt nicht')
+    : ({ ok: 'In Ordnung', mangel: 'Mangel', fehlt: 'Nicht erhalten' } as const)[annahme]
+  return text ? `${wort}: ${text}` : wort
+}
 
 /** Eine Zeile ist eindeutig über Stück und Herkunft. */
 export function zeilenSchluessel(p: Pick<ImPosition, 'indirect_material_id' | 'quelle'>): string {
@@ -58,6 +67,7 @@ export function zuAnfrage(art: ImUebergabeArt, liste: ImPosition[]): ImPositionA
 
 /** Was in der Liste unter «Status» steht. */
 export function abschlussText(v: ImUebergabe): string {
+  if (v.status === 'offen') return 'Wartet auf Bestätigung'
   if (v.status === 'bestaetigt') {
     const wie = v.bestaetigt_art === 'papier' ? 'auf Papier' : v.bestaetigt_art === 'app' ? 'in der App' : 'vor Ort'
     return `Bestätigt ${wie}${v.bestaetigt_am ? `, ${datumZeit(v.bestaetigt_am)}` : ''}`
@@ -68,18 +78,14 @@ export function abschlussText(v: ImUebergabe): string {
 
 export type UebergabeFilter = 'offen' | 'alle'
 
-export function filtereUebergaben(liste: ImUebergabe[], f: UebergabeFilter, suche: string): ImUebergabe[] {
+export function filtereUebergaben(
+  liste: ImUebergabe[], f: UebergabeFilter, suche: string, vehicleId?: string,
+): ImUebergabe[] {
   const q = suche.trim().toLowerCase()
   return liste.filter(v => {
     if (f === 'offen' && v.status !== 'offen') return false
+    if (vehicleId && v.vehicle_id !== vehicleId) return false
     if (!q) return true
     return [v.staff_name, v.vehicle_name].some(t => (t ?? '').toLowerCase().includes(q))
   })
-}
-
-/** Der Satz über der Unterschrift; derselbe steht im PDF
- *  (`services/indirect_material_uebergabe.BESTAETIGUNG`). */
-export const BESTAETIGUNG: Record<ImUebergabeArt, string> = {
-  uebergabe: 'Ich bestätige, die aufgeführten Gegenstände erhalten zu haben, und gebe sie auf Verlangen und bei Austritt zurück.',
-  ruecknahme: 'Ich bestätige die Rückgabe der aufgeführten Gegenstände im angegebenen Zustand.',
 }

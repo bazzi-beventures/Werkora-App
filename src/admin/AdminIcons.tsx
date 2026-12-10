@@ -123,3 +123,8 @@ export function IconNews() {
   // Werkora News: Zeitung — was neu ist, nicht der Versand (dafür IconMail).
   return <svg viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v11a1 1 0 0 0 2 0V7a1 1 0 0 1 1 1v7a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2V4zm3 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H6zm0 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H6zm0 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1H6z" clipRule="evenodd"/></svg>
 }
+
+export function IconTruck() {
+  // Betriebsmaterial: Fahrzeuge, Werkzeug, Geräte.
+  return <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2h2.586a1 1 0 0 1 .707.293l2.414 2.414A1 1 0 0 1 18 10.414V14a1 1 0 0 1-1 1h-.535a2.5 2.5 0 0 0-4.93 0H8.465a2.5 2.5 0 0 0-4.93 0H3a1 1 0 0 1-1-1V5zm12 4v2h2.586L14.586 9H14zM6 17a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+}

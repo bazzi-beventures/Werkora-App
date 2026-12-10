@@ -8,7 +8,7 @@ import {
   IconDashboard, IconFolder, IconClock, IconCash,
   IconUsers, IconAddressBook, IconReceipt, IconCalendar,
   IconDocument, IconBox, IconTag, IconChart, IconKey, IconLogout, IconSettings,
-  IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload,
+  IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload, IconTruck,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -41,6 +41,8 @@ interface Props {
     mailEingang?: number
     /** Lieferantenrechnungen: zu prüfen plus eigene zu visieren. */
     kreditoren?: number
+    /** Betriebsmaterial: Pendenzen; ohne Schlüssel kein Eintrag (Lager + Beta-Flag). */
+    betriebsmaterial?: number
   }
   /** Die dem Konto zugeteilte offene Zählung. Sie ist zugleich die Berechtigung
    *  und der Einstieg: Der Eintrag erscheint, sobald eine Tranche ihm gehört —
@@ -87,7 +89,7 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
   const hasSecondaryBadge = (personal && (badges?.absences ?? 0) > 0) || (showTaskBoard && (badges?.tasks ?? 0) > 0)
     || (has('lieferschein_erfassung') && (badges?.deliveryNotes ?? 0) > 0)
     || (has('mail_eingang') && (badges?.mailEingang ?? 0) > 0)
-    || (has('kreditoren') && (badges?.kreditoren ?? 0) > 0)
+    || (has('kreditoren') && (badges?.kreditoren ?? 0) > 0) || (badges?.betriebsmaterial ?? 0) > 0
     || (has('feature_requests') && (badges?.wishes ?? 0) > 0)
 
   function navigate(target: AdminScreen, detailId?: string) {
@@ -274,6 +276,12 @@ export default function MobileNav({ screen, onNav, onLoggedOut, onSwitchToUser, 
                     {(badges?.absences ?? 0) > 0 && (
                       <span className="admin-mobile-drawer-item-badge">{badges!.absences}</span>
                     )}
+                  </button>
+                )}
+                {badges?.betriebsmaterial !== undefined && (
+                  <button className={`admin-mobile-drawer-item${screen === 'indirect-materials' ? ' active' : ''}`} onClick={() => navigate('indirect-materials')}>
+                    <IconTruck /><span>Betriebsmaterial <BetaBadge /></span>
+                    {badges.betriebsmaterial > 0 && <span className="admin-mobile-drawer-item-badge">{badges.betriebsmaterial}</span>}
                   </button>
                 )}
               </div>

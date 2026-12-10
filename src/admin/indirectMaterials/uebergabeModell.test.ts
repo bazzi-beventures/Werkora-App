@@ -2,8 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ImStammsatz } from '../../api/admin/indirectMaterials'
 import type { ImPosition, ImUebergabe } from '../../api/admin/indirectMaterialUebergaben'
-import { parseImSprung } from './imModell'
-import { abschlussText, filtereUebergaben, magazinAuswahl, magazinPosition, zuAnfrage } from './uebergabeModell'
+import { abschlussText, annahmeText, filtereUebergaben, magazinAuswahl, magazinPosition, zuAnfrage } from './uebergabeModell'
 
 function stueck(id: string, teil: Partial<ImStammsatz>): ImStammsatz {
   return {
@@ -17,7 +16,8 @@ function stueck(id: string, teil: Partial<ImStammsatz>): ImStammsatz {
 const VORGANG: ImUebergabe = {
   id: 'h-1', art: 'uebergabe', staff_id: 's-1', staff_name: 'Marco', vehicle_id: 'v-1', vehicle_name: 'Bus 3',
   positionen: [], km_stand: null, bemerkung: null, status: 'offen', bestaetigt_am: null, bestaetigt_art: null,
-  bestaetigt_von: null, ohne_grund: null, hat_protokoll: true, hat_scan: false, fehlende: 0,
+  bestaetigt_von: null, ohne_grund: null, hat_protokoll: false, hat_scan: false, fehlende: 0,
+  fahrzeug_annahme: null, fahrzeug_annahme_text: null, person_kann_bestaetigen: true,
   created_by: 'k-1', created_at: '2026-12-09T10:00:00+00:00',
 }
 
@@ -43,7 +43,7 @@ describe('uebergabeModell', () => {
   })
 
   it('beschreibt den Abschluss', () => {
-    expect(abschlussText(VORGANG)).toBe('Offen')
+    expect(abschlussText(VORGANG)).toBe('Wartet auf Bestätigung')
     expect(abschlussText({ ...VORGANG, status: 'ohne_bestaetigung', ohne_grund: 'nicht erreichbar' }))
       .toBe('Ohne Bestätigung: nicht erreichbar')
     expect(abschlussText({ ...VORGANG, status: 'bestaetigt', bestaetigt_art: 'papier' })).toBe('Bestätigt auf Papier')
@@ -53,11 +53,15 @@ describe('uebergabeModell', () => {
     const liste = [VORGANG, { ...VORGANG, id: 'h-2', status: 'bestaetigt' as const, staff_name: 'Hans', vehicle_name: null }]
     expect(filtereUebergaben(liste, 'offen', '').map(v => v.id)).toEqual(['h-1'])
     expect(filtereUebergaben(liste, 'alle', 'hans').map(v => v.id)).toEqual(['h-2'])
+    expect(filtereUebergaben(liste, 'alle', '', 'v-1').map(v => v.id)).toEqual(['h-1', 'h-2'])
+    expect(filtereUebergaben(liste, 'alle', '', 'v-9')).toEqual([])
   })
 
-  it('kennt die Sprünge vom Mitarbeiter', () => {
-    expect(parseImSprung('person:s-1')).toEqual({ ansicht: 'werkzeug', standort: 'person:s-1' })
-    expect(parseImSprung('uebergaben')).toEqual({ ansicht: 'uebergaben' })
-    expect(parseImSprung('person:')).toEqual({ ansicht: 'werkzeug' })
+  it('liest die Annahme je Zeile in Worten', () => {
+    expect(annahmeText('uebergabe', 'fehlt')).toBe('Nicht erhalten')
+    expect(annahmeText('uebergabe', 'mangel', 'Kratzer')).toBe('Mangel: Kratzer')
+    expect(annahmeText('ruecknahme', 'ok')).toBe('Stimmt')
+    expect(annahmeText('ruecknahme', 'mangel', 'war nie da')).toBe('Stimmt nicht: war nie da')
+    expect(annahmeText('uebergabe', null)).toBe('')
   })
 })

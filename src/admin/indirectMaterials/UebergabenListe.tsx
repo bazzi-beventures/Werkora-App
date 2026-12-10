@@ -1,5 +1,6 @@
-// Ansicht «Übergaben» (Spec §6, E16): alle Übergaben und Rücknahmen, offene zuerst
-// gefiltert. Ein Klick öffnet den Vorgang mit Protokoll und Abschluss.
+// Reiter «Übergaben» unter Operativ → Betriebsmaterial (Spec §14.2): alle Übergaben und
+// Rücknahmen, offene zuerst gefiltert, wahlweise nur zu einem Fahrzeug (Link aus dem
+// Fahrzeug). Ein Klick öffnet den Vorgang.
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { getUebergaben } from '../../api/admin/indirectMaterialUebergaben'
@@ -11,11 +12,18 @@ import type { UebergabeFilter } from './uebergabeModell'
 
 const UEBERGABEN_KEY = [...IM_KEY, 'uebergaben'] as const
 
-export function UebergabenListe({ onOeffnen }: { onOeffnen: (v: ImUebergabe) => void }) {
-  const [filter, setFilter] = useState<UebergabeFilter>('offen')
+export function UebergabenListe({ onOeffnen, fahrzeug, onFahrzeugWeg }: {
+  onOeffnen: (v: ImUebergabe) => void
+  /** Nur Vorgänge zu diesem Fahrzeug (dann zuerst alle, nicht nur offene). */
+  fahrzeug?: { id: string; name: string }
+  onFahrzeugWeg?: () => void
+}) {
+  const [filter, setFilter] = useState<UebergabeFilter>(fahrzeug ? 'alle' : 'offen')
   const [suche, setSuche] = useState('')
   const { data, isLoading, isError, error } = useQuery({ queryKey: UEBERGABEN_KEY, queryFn: () => getUebergaben() }, queryClient)
-  const zeilen = useMemo(() => filtereUebergaben(data ?? [], filter, suche), [data, filter, suche])
+  const zeilen = useMemo(
+    () => filtereUebergaben(data ?? [], filter, suche, fahrzeug?.id), [data, filter, suche, fahrzeug?.id],
+  )
 
   if (isLoading) return <div className="admin-loading"><div className="admin-spinner" /> Laden…</div>
   if (isError) return <div className="admin-form-error">{error instanceof Error ? error.message : 'Übergaben konnten nicht geladen werden.'}</div>
@@ -28,10 +36,16 @@ export function UebergabenListe({ onOeffnen }: { onOeffnen: (v: ImUebergabe) => 
           <option value="offen">Offen</option>
           <option value="alle">Alle</option>
         </select>
+        {fahrzeug && (
+          <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={onFahrzeugWeg}
+            aria-label="Fahrzeug-Filter entfernen">Fahrzeug: {fahrzeug.name} ×</button>
+        )}
       </div>
       {zeilen.length === 0 ? (
         <div className="admin-table-empty">
-          {filter === 'offen' ? 'Nichts offen. «Übergeben» und «Zurücknehmen» stehen auch am Fahrzeug.' : 'Noch keine Übergabe.'}
+          {filter === 'offen'
+            ? 'Keine Übergabe wartet auf Bestätigung. «Übergeben…» gibt einer Person ein Fahrzeug oder Werkzeug, «Zurücknehmen…» holt es zurück.'
+            : 'Noch keine Übergabe.'}
         </div>
       ) : (
         <table className="admin-table">

@@ -37,7 +37,7 @@ export interface AdminDashboard {
   /** Die Zählung, in die ein Tipp auf die Kachel führt. */
   inventory_count_open_id?: string | null
   inventory_below_min?: number | null
-  /** Indirect Materials (Spec indirect-materials.md §6.5): unbestätigte Übergaben plus
+  /** Betriebsmaterial (Spec indirect-materials.md §6.5): unbestätigte Übergaben plus
    *  offene Meldungen aus der App. `null` ohne Modul «Lager» oder Beta-Flag. */
   indirect_materials_offen?: number | null
   /** Wohin die Kachel springt: die Übergaben, solange welche offen sind, sonst die Meldungen. */

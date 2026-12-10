@@ -1,42 +1,51 @@
-// Ein Vorgang (Spec §7): die eingefrorene Liste und, solange er offen ist, die drei Wege
-// zum Abschluss — Unterschrift vor Ort, unterschriebenes Blatt hochladen, ohne
-// Bestätigung mit Grund. Mit dem Abschluss bucht der Server und legt das Protokoll ab.
-// Die Bestätigung «in der App» kommt mit Phase 3.
+// Ein Vorgang (Spec §7, §14.3): die eingefrorene Liste und, solange er offen ist, der
+// Stand «wartet auf die Bestätigung in der App». Unterschrieben wird nur am Handy der
+// Person; das Büro kann erinnern, ohne Bestätigung abschliessen (mit Grund) oder
+// stornieren. Nach der Bestätigung: Protokoll, Annahme je Zeile und die Meldungen daraus.
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { getMeldungen } from '../../api/admin/indirectMaterialMeldungen'
 import {
-  bestaetigeVorOrt, ladePapierHoch, schliesseOhneBestaetigungAb, storniereUebergabe,
-  uebergabeProtokollUrl, uebergabeScanUrl,
+  erinnereUebergabe, schliesseOhneBestaetigungAb, storniereUebergabe, uebergabeProtokollUrl, uebergabeScanUrl,
 } from '../../api/admin/indirectMaterialUebergaben'
 import type { ImUebergabe } from '../../api/admin/indirectMaterialUebergaben'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { queryClient } from '../../shared/queryClient'
-import { UnterschriftFeld } from '../../shared/UnterschriftFeld'
 import { IM_KEY, datumZeit, menge } from './imModell'
-import { ART_TEXT, BESTAETIGUNG, ERGEBNIS_TEXT, QUELLE_TEXT, abschlussText, zeilenSchluessel } from './uebergabeModell'
+import { MELDUNG_ART_TEXT, MELDUNG_STATUS_TEXT } from './meldungModell'
+import { ART_TEXT, ERGEBNIS_TEXT, QUELLE_TEXT, abschlussText, annahmeText, zeilenSchluessel } from './uebergabeModell'
 
-type Weg = 'vor_ort' | 'papier' | 'ohne'
+type Frage = 'ohne' | 'storno' | null
 
-const WEGE: Record<Weg, string> = { vor_ort: 'Vor Ort unterschreiben', papier: 'Papier', ohne: 'Ohne Bestätigung' }
-
-export function UebergabeDialog({ vorgang, onClose }: { vorgang: ImUebergabe; onClose: () => void }) {
+export function UebergabeDialog({ vorgang, onClose, onMeldungen }: {
+  vorgang: ImUebergabe
+  onClose: () => void
+  /** Sprung in den Reiter «Meldungen». */
+  onMeldungen?: () => void
+}) {
   const [v, setV] = useState(vorgang)
-  const [weg, setWeg] = useState<Weg>('vor_ort')
-  const [unterschrift, setUnterschrift] = useState<string | null>(null)
-  const [name, setName] = useState(vorgang.staff_name)
-  const [scan, setScan] = useState<File | null>(null)
+  const [frage, setFrage] = useState<Frage>(null)
   const [grund, setGrund] = useState('')
-  const [stornoFrage, setStornoFrage] = useState(false)
   const [busy, setBusy] = useState(false)
   const [fehler, setFehler] = useState('')
+  const [erinnert, setErinnert] = useState(false)
   const offen = v.status === 'offen'
   const ruecknahme = v.art === 'ruecknahme'
+  const mitAnnahme = v.status === 'bestaetigt' && v.positionen.some(p => p.annahme)
+  const meldungen = useQuery({
+    queryKey: [...IM_KEY, 'meldungen', 'alle'],
+    queryFn: () => getMeldungen(),
+    enabled: v.status === 'bestaetigt',
+  }, queryClient)
+  const ausVorgang = (meldungen.data ?? []).filter(m => m.handover_id === v.id)
 
-  async function ausfuehren(aktion: () => Promise<ImUebergabe>) {
+  async function ausfuehren(aktion: () => Promise<ImUebergabe>, danach?: () => void) {
     setBusy(true)
     setFehler('')
     try {
       setV(await aktion())
-      setStornoFrage(false)
+      setFrage(null)
+      danach?.()
       await queryClient.invalidateQueries({ queryKey: IM_KEY })
     } catch (err) {
       setFehler(err instanceof Error ? err.message : 'Das hat nicht geklappt.')
@@ -44,13 +53,6 @@ export function UebergabeDialog({ vorgang, onClose }: { vorgang: ImUebergabe; on
       setBusy(false)
     }
   }
-
-  function abschliessen() {
-    if (weg === 'vor_ort' && unterschrift) void ausfuehren(() => bestaetigeVorOrt(v.id, unterschrift, name.trim() || null))
-    else if (weg === 'papier' && scan) void ausfuehren(() => ladePapierHoch(v.id, scan))
-    else if (weg === 'ohne' && grund.trim()) void ausfuehren(() => schliesseOhneBestaetigungAb(v.id, grund.trim()))
-  }
-  const bereit = weg === 'vor_ort' ? !!unterschrift : weg === 'papier' ? !!scan : !!grund.trim()
 
   return (
     <div className="admin-modal-overlay" {...backdropCloseProps(() => { if (!busy) onClose() })}>
@@ -61,9 +63,22 @@ export function UebergabeDialog({ vorgang, onClose }: { vorgang: ImUebergabe; on
         </div>
         <div className="admin-modal-body">
           {fehler && <div className="admin-form-error">{fehler}</div>}
+          {offen && (
+            <div className="im-hinweis" role="status">
+              <strong>Wartet auf die Bestätigung von {v.staff_name} in der App</strong>, seit {datumZeit(v.created_at)}.
+              {!v.person_kann_bestaetigen && (
+                <div>{v.staff_name} sieht Betriebsmaterial in der App nicht und kann nicht bestätigen.</div>
+              )}
+              {erinnert && <div>Erinnerung geschickt.</div>}
+            </div>
+          )}
           <dl className="im-angaben">
             <dt>Status</dt><dd><span className={`admin-badge${offen ? ' im-badge-warn' : ''}`}>{abschlussText(v)}</span></dd>
-            <dt>Fahrzeug</dt><dd>{v.vehicle_name ?? '— ohne Fahrzeug —'}</dd>
+            <dt>Fahrzeug</dt>
+            <dd>
+              {v.vehicle_name ?? '— ohne Fahrzeug —'}
+              {v.fahrzeug_annahme && <div className="im-leise">{annahmeText(v.art, v.fahrzeug_annahme, v.fahrzeug_annahme_text)}</div>}
+            </dd>
             {v.km_stand !== null && <><dt>Kilometerstand</dt><dd>{v.km_stand} km</dd></>}
             {v.bemerkung && <><dt>Bemerkung</dt><dd>{v.bemerkung}</dd></>}
             <dt>Angelegt</dt><dd>{datumZeit(v.created_at)}</dd>
@@ -81,7 +96,12 @@ export function UebergabeDialog({ vorgang, onClose }: { vorgang: ImUebergabe; on
                       <div className="im-leise">{[QUELLE_TEXT[p.quelle], p.inventar_nr, p.seriennummer].filter(Boolean).join(' · ')}</div>
                     </td>
                     <td>{p.fuehrung === 'menge' ? `${menge(p.menge)} ×` : ''}</td>
-                    {ruecknahme && <td className="im-rechts">{p.ergebnis ? ERGEBNIS_TEXT[p.ergebnis] : ''}</td>}
+                    {ruecknahme && <td>{p.ergebnis ? ERGEBNIS_TEXT[p.ergebnis] : ''}</td>}
+                    {mitAnnahme && (
+                      <td className={`im-rechts${p.annahme && p.annahme !== 'ok' ? ' im-faellig-vorbei' : ''}`}>
+                        {annahmeText(v.art, p.annahme, p.annahme_text)}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -94,74 +114,78 @@ export function UebergabeDialog({ vorgang, onClose }: { vorgang: ImUebergabe; on
             </div>
           )}
 
-          <div className="im-knoepfe im-block">
-            {v.hat_protokoll && (
-              <a className="admin-btn admin-btn-secondary" href={uebergabeProtokollUrl(v.id)} target="_blank" rel="noreferrer">
-                {offen ? 'Entwurf drucken' : 'Protokoll öffnen'}
-              </a>
-            )}
-            {v.hat_scan && (
-              <a className="admin-btn admin-btn-secondary" href={uebergabeScanUrl(v.id)} target="_blank" rel="noreferrer">
-                Unterschriebenes Blatt
-              </a>
-            )}
-          </div>
-
-          {offen && (
+          {ausVorgang.length > 0 && (
             <div className="im-block">
-              <div className="admin-section-title">Abschliessen</div>
-              <div className="im-umschalter" role="tablist" aria-label="Weg">
-                {(Object.keys(WEGE) as Weg[]).map(w => (
-                  <button key={w} type="button" role="tab" aria-selected={weg === w}
-                    className={`im-umschalter-knopf${weg === w ? ' aktiv' : ''}`} onClick={() => setWeg(w)}>{WEGE[w]}</button>
+              <div className="admin-section-title">Meldungen aus der Bestätigung</div>
+              <ul className="im-meldungen-kurz">
+                {ausVorgang.map(m => (
+                  <li key={m.id}>
+                    <span className="admin-badge im-badge-warn">{MELDUNG_ART_TEXT[m.art]}</span> {m.bezeichnung}
+                    {m.text ? `: ${m.text}` : ''} <span className="im-leise">({MELDUNG_STATUS_TEXT[m.status]})</span>
+                  </li>
                 ))}
-              </div>
-              {weg === 'vor_ort' && (
-                <>
-                  <p className="im-bestaetigung">{BESTAETIGUNG[v.art]}</p>
-                  <UnterschriftFeld onChange={setUnterschrift} label={`Unterschrift ${v.staff_name}`} />
-                  <div className="admin-form-group">
-                    <label className="admin-form-label">Name im Protokoll</label>
-                    <input className="admin-form-input" maxLength={120} value={name} onChange={e => setName(e.target.value)} />
-                  </div>
-                </>
+              </ul>
+              {onMeldungen && (
+                <button type="button" className="im-link" onClick={onMeldungen}>Zu den Meldungen →</button>
               )}
-              {weg === 'papier' && (
-                <div className="admin-form-group">
-                  <label className="admin-form-label">Unterschriebenes Blatt (PDF, JPEG oder PNG)</label>
-                  <div className="im-leise">«Entwurf drucken», unterschreiben lassen, scannen oder fotografieren und hier hochladen.</div>
-                  <input type="file" accept="application/pdf,image/jpeg,image/png" aria-label="Unterschriebenes Blatt"
-                    onChange={e => setScan(e.target.files?.[0] ?? null)} />
-                </div>
+            </div>
+          )}
+
+          {(v.hat_protokoll || v.hat_scan) && (
+            <div className="im-knoepfe im-block">
+              {v.hat_protokoll && (
+                <a className="admin-btn admin-btn-secondary" href={uebergabeProtokollUrl(v.id)} target="_blank" rel="noreferrer">
+                  Protokoll öffnen
+                </a>
               )}
-              {weg === 'ohne' && (
-                <div className="admin-form-group">
-                  <label className="admin-form-label">Grund *</label>
-                  <textarea className="admin-form-input" rows={2} maxLength={500} value={grund}
-                    placeholder="z.B. Person nicht mehr erreichbar" onChange={e => setGrund(e.target.value)} />
-                  <div className="im-leise">Es wird gebucht; das Protokoll trägt keinen Unterschriftsvermerk.</div>
-                </div>
+              {v.hat_scan && (
+                <a className="admin-btn admin-btn-secondary" href={uebergabeScanUrl(v.id)} target="_blank" rel="noreferrer">
+                  Unterschriebenes Blatt
+                </a>
               )}
+            </div>
+          )}
+
+          {offen && frage === 'ohne' && (
+            <div className="admin-form-group im-block">
+              <label className="admin-form-label" htmlFor="im-ohne-grund">Grund *</label>
+              <textarea id="im-ohne-grund" className="admin-form-input" rows={2} maxLength={500} value={grund}
+                placeholder="z.B. Person nicht mehr erreichbar" onChange={e => setGrund(e.target.value)} />
+              <div className="im-leise">Es wird gebucht; das Protokoll trägt keine Unterschrift und vermerkt den Grund.</div>
             </div>
           )}
         </div>
         <div className="admin-modal-footer">
-          {offen && (stornoFrage ? (
+          {offen && frage === 'storno' && (
             <>
               <span className="im-leise">Vorgang stornieren? Es wird nichts gebucht.</span>
-              <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setStornoFrage(false)}>Nein</button>
+              <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setFrage(null)}>Nein</button>
               <button className="admin-btn admin-btn-danger" disabled={busy}
                 onClick={() => void ausfuehren(() => storniereUebergabe(v.id))}>Stornieren</button>
             </>
-          ) : (
-            <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setStornoFrage(true)}>Stornieren…</button>
-          ))}
-          <button className="admin-btn admin-btn-secondary" onClick={onClose} disabled={busy}>Schliessen</button>
-          {offen && !stornoFrage && (
-            <button className="admin-btn admin-btn-primary" disabled={busy || !bereit} onClick={abschliessen}>
-              {busy ? 'Buchen…' : 'Abschliessen und buchen'}
-            </button>
           )}
+          {offen && frage === 'ohne' && (
+            <>
+              <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setFrage(null)}>Zurück</button>
+              <button className="admin-btn admin-btn-primary" disabled={busy || !grund.trim()}
+                onClick={() => void ausfuehren(() => schliesseOhneBestaetigungAb(v.id, grund.trim()))}>
+                {busy ? 'Buchen…' : 'Ohne Bestätigung abschliessen'}
+              </button>
+            </>
+          )}
+          {offen && frage === null && (
+            <>
+              <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setFrage('storno')}>Stornieren…</button>
+              <button className="admin-btn admin-btn-secondary" disabled={busy} onClick={() => setFrage('ohne')}>
+                Ohne Bestätigung abschliessen…
+              </button>
+              <button className="admin-btn admin-btn-primary" disabled={busy || !v.person_kann_bestaetigen}
+                onClick={() => void ausfuehren(() => erinnereUebergabe(v.id), () => setErinnert(true))}>
+                Erneut erinnern
+              </button>
+            </>
+          )}
+          {!offen && <button className="admin-btn admin-btn-secondary" onClick={onClose}>Schliessen</button>}
         </div>
       </div>
     </div>

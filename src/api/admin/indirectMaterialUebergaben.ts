@@ -1,7 +1,7 @@
-// Übergabe und Rücknahme (Indirect Materials, docs/specs/indirect-materials.md §7).
+// Übergabe und Rücknahme (Betriebsmaterial, docs/specs/indirect-materials.md §7, §14.3).
 // Ein Vorgang entsteht offen mit eingefrorener Liste und bucht erst beim Abschluss:
-// Unterschrift vor Ort, Scan des Papiers oder «ohne Bestätigung» mit Grund.
-import { apiFetch, apiFormFetch, apiUrl } from '../client'
+// die Person bestätigt in der App, oder das Büro schliesst «ohne Bestätigung» mit Grund ab.
+import { apiFetch, apiUrl } from '../client'
 import type { Antwort } from '../generated'
 
 export type ImUebergabe = Antwort<'ImUebergabe'>
@@ -11,6 +11,7 @@ export type ImUebergabeArt = ImUebergabe['art']
 export type ImUebergabeStatus = ImUebergabe['status']
 export type ImQuelle = ImPosition['quelle']
 export type ImErgebnis = NonNullable<ImPosition['ergebnis']>
+export type ImAnnahme = NonNullable<ImPosition['annahme']>
 
 /** Eine Zeile beim Anlegen; Bezeichnung und Nummern friert der Server ein. */
 export type ImPositionAnfrage = Pick<ImPosition, 'indirect_material_id' | 'menge' | 'quelle' | 'ergebnis'>
@@ -48,32 +49,25 @@ export function getUebergabe(handoverId: string): Promise<ImUebergabe> {
   return apiFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}`)
 }
 
-/** Unterschrift am Gerät des Büros (PNG als Data-URI). */
-export function bestaetigeVorOrt(handoverId: string, unterschrift: string, name: string | null): Promise<ImUebergabe> {
-  return apiFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}/bestaetigen`,
-    json('POST', { weg: 'vor_ort', unterschrift, name }))
+/** Die Push an die Person noch einmal (§14.3). */
+export function erinnereUebergabe(handoverId: string): Promise<ImUebergabe> {
+  return apiFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}/erinnern`, { method: 'POST' })
 }
 
 export function schliesseOhneBestaetigungAb(handoverId: string, grund: string): Promise<ImUebergabe> {
   return apiFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}/bestaetigen`, json('POST', { weg: 'ohne', grund }))
 }
 
-/** Das unterschriebene Blatt (PDF, JPEG, PNG) — schliesst den Vorgang ab. */
-export function ladePapierHoch(handoverId: string, file: File): Promise<ImUebergabe> {
-  const fd = new FormData()
-  fd.append('file', file)
-  return apiFormFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}/papier`, fd)
-}
-
 export function storniereUebergabe(handoverId: string): Promise<ImUebergabe> {
   return apiFetch<ImUebergabe>(`${BASIS}/${id(handoverId)}/stornieren`, { method: 'POST' })
 }
 
-/** Das Protokoll; bei einem offenen Vorgang der Entwurf zum Drucken. */
+/** Das abgelegte Protokoll (erst nach dem Abschluss). */
 export function uebergabeProtokollUrl(handoverId: string): string {
   return apiUrl(`${BASIS}/${id(handoverId)}/protokoll`)
 }
 
+/** Das unterschriebene Blatt aus der Zeit vor Phase 5 (nur noch lesen). */
 export function uebergabeScanUrl(handoverId: string): string {
   return apiUrl(`${BASIS}/${id(handoverId)}/scan`)
 }

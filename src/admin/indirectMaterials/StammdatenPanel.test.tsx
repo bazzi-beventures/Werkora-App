@@ -1,5 +1,6 @@
-// Reiter «Indirect Materials» (docs/specs/indirect-materials.md §6): Liste,
-// Umschalter, Anlegen mit erstem Standort, Foto per Strg+V, Direktsprung aufs Fahrzeug.
+// Betriebsmaterial unter «Material / Lager» (docs/specs/indirect-materials.md §6, §14.2):
+// Listen je Reiter, Anlegen mit erstem Standort, Foto per Strg+V, Direktsprung aufs
+// Fahrzeug, am Fahrzeug nur noch der Link zu den Vorgängen.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { queryClient } from '../../shared/queryClient'
@@ -14,6 +15,7 @@ vi.mock('../../api/admin/indirectMaterials', async (orig) => ({
   legeWerkzeugAn: (f: unknown) => anlegen(f),
   ladeImBildHoch: (b: string, id: string, f: File) => bildHoch(b, id, f),
   getFahrzeug: (id: string) => fahrzeugDetail(id),
+  getWerkzeug: (id: string) => fahrzeugDetail(id).then(() => ({ stammsatz: HAMMER, bewegungen: [], dateien: [] })),
 }))
 
 const uebergaben = vi.fn()
@@ -22,7 +24,7 @@ vi.mock('../../api/admin/indirectMaterialUebergaben', async (orig) => ({
   getUebergaben: (f: unknown) => uebergaben(f),
 }))
 
-import IndirectMaterialsPanel from './IndirectMaterialsPanel'
+import StammdatenPanel from './StammdatenPanel'
 
 const BUS = {
   id: 'v-1', name: 'Bus 3', kennzeichen: 'LU 1', marke_modell: 'VW Crafter', art: 'lieferwagen',
@@ -37,7 +39,7 @@ const HAMMER = {
   orte: [{ ort_art: 'fahrzeug', ort_id: 'v-1', ort_name: 'Bus 3', menge: 1 }], menge_gesamt: 1,
 }
 const DATEN = {
-  materialien: [HAMMER], fahrzeuge: [BUS], personen: [{ id: 's-1', name: 'Marco', is_active: true }],
+  materialien: [HAMMER], fahrzeuge: [BUS], personen: [{ id: 's-1', name: 'Marco', is_active: true, kann_bestaetigen: true }],
   kategorien: ['Elektrowerkzeug', 'Handwerkzeug'], naechste_inventar_nr: '2', offene_uebergaben: 0,
   offene_meldungen: 0, offene_inventuren: 1, termine: [{ art: 'mfk', datum: '2020-01-01', vehicle_id: 'v-1', indirect_material_id: null, name: 'Bus 3' }],
 }
@@ -51,18 +53,23 @@ beforeEach(() => {
   uebergaben.mockReset().mockResolvedValue([])
 })
 
-describe('IndirectMaterialsPanel', () => {
-  it('zeigt das Werkzeug mit Standort und schaltet auf Fahrzeuge um', async () => {
-    render(<IndirectMaterialsPanel />)
+const vorgaenge = vi.fn()
+
+describe('StammdatenPanel', () => {
+  it('zeigt das Werkzeug mit Standort; der Reiter «Fahrzeuge» die Fahrzeuge', async () => {
+    const { unmount } = render(<StammdatenPanel ansicht="werkzeug" onVorgaenge={vorgaenge} />)
     expect(await screen.findByText('Bohrhammer')).toBeTruthy()
     expect(screen.getAllByText('Bus 3').length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }))
+    expect(screen.queryByRole('tab')).toBeNull()
+    unmount()
+    render(<StammdatenPanel ansicht="fahrzeuge" onVorgaenge={vorgaenge} />)
     expect(await screen.findByText('VW Crafter')).toBeTruthy()
     expect(screen.getByText('MFK 01.01.2020').className).toBe('im-faellig-vorbei')
+    expect(screen.queryByText('Bohrhammer')).toBeNull()
   })
 
   it('legt ein Stück am gewählten Ort an und lädt das eingefügte Foto danach hoch', async () => {
-    render(<IndirectMaterialsPanel />)
+    render(<StammdatenPanel ansicht="werkzeug" onVorgaenge={vorgaenge} />)
     await screen.findByText('Bohrhammer')
     fireEvent.click(screen.getByRole('button', { name: '+ Neues Werkzeug' }))
     const bezeichnung = document.querySelector<HTMLInputElement>('#im-werkzeug-form input')!
@@ -86,12 +93,21 @@ describe('IndirectMaterialsPanel', () => {
     expect(bildHoch).toHaveBeenCalledWith('werkzeug', 'm-neu', bild)
   })
 
-  it('öffnet beim Direktsprung das Fahrzeug und meldet den Sprung als verbraucht', async () => {
+  it('öffnet beim Direktsprung das Fahrzeug; dort kein Übergeben mehr, nur der Link zu den Vorgängen', async () => {
     const verbraucht = vi.fn()
-    render(<IndirectMaterialsPanel sprung="fahrzeug:v-1" onConsumed={verbraucht} />)
+    render(<StammdatenPanel ansicht="fahrzeuge" sprung="fahrzeuge:v-1" onConsumed={verbraucht} onVorgaenge={vorgaenge} />)
     expect(await screen.findByRole('button', { name: 'Speichern' })).toBeTruthy()
     expect(screen.getByDisplayValue('Bus 3')).toBeTruthy()
     await waitFor(() => expect(fahrzeugDetail).toHaveBeenCalledWith('v-1'))
     expect(verbraucht).toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Zurücknehmen…' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Übergeben…' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Vorgänge zu diesem Fahrzeug →' }))
+    expect(vorgaenge).toHaveBeenCalledWith('v-1')
+  })
+
+  it('öffnet beim Direktsprung «werkzeug:<id>» den Stammsatz', async () => {
+    render(<StammdatenPanel ansicht="werkzeug" sprung="werkzeug:m-1" onVorgaenge={vorgaenge} />)
+    expect(await screen.findByDisplayValue('Bohrhammer')).toBeTruthy()
   })
 })

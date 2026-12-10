@@ -58,6 +58,7 @@ export const HELP_TARGETS: readonly HelpTarget[] = [
   { app: 'admin', screen: 'kreditoren', module: 'kreditoren' },
   { app: 'admin', screen: 'payment-reconciliation', module: 'payment_matching' },
   { app: 'admin', screen: 'aftersales', module: 'aftersales' },
+  { app: 'admin', screen: 'indirect-materials', module: 'inventory', verlinkbar: false },
   { app: 'admin', screen: 'suppliers' },
   { app: 'admin', screen: 'supplier-wiki', module: 'supplier_wiki' },
   { app: 'admin', screen: 'materials' },

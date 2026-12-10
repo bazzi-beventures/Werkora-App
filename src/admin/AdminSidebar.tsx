@@ -6,7 +6,7 @@ import { BetaBadge } from '../shared/BetaBadge'
 import {
   IconDashboard, IconUsers, IconCalendar, IconClock, IconDocument, IconBox,
   IconFolder, IconReceipt, IconCash, IconTag, IconKey, IconChart,
-  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload,
+  IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload, IconTruck,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
 
@@ -40,6 +40,9 @@ interface Props {
     mailEingang?: number
     /** Lieferantenrechnungen: zu prüfen plus eigene zu visieren. */
     kreditoren?: number
+    /** Betriebsmaterial: Pendenzen wie in der Kachel. Fehlt der Schlüssel, gibt es den
+     *  Eintrag nicht (Lager-Modul und Beta-Flag `indirect_materials`). */
+    betriebsmaterial?: number
   }
 }
 
@@ -174,6 +177,9 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         )}
         {has('aftersales') && (
           <NavItem label="After Sales" target="aftersales" current={screen} onNav={onNav} icon={<IconAftersales />} />
+        )}
+        {badges?.betriebsmaterial !== undefined && (
+          <NavItem label="Betriebsmaterial" target="indirect-materials" current={screen} onNav={onNav} icon={<IconTruck />} badge={badges.betriebsmaterial} beta />
         )}
 
         <div className="admin-nav-group-label">Stammdaten</div>

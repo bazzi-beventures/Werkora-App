@@ -18,8 +18,8 @@ interface Props {
   // Feature `personalordner` (WW-106): der Ordner erscheint nur damit UND für
   // Manager/Manager light — das Büro sieht ihn nicht.
   personalordner?: boolean
-  // Indirect Materials (Lager + Beta-Flag): nur ein Link zum Fahrzeug bzw. zum Werkzeug der Person,
-  // keine Maske (docs/specs/indirect-materials.md E8a). Ziel = Rest nach `indirect:`.
+  // Betriebsmaterial (Lager + Beta-Flag): nur ein Link zum Fahrzeug bzw. zum Werkzeug der Person,
+  // keine Maske (docs/specs/indirect-materials.md E8a). Ziel unter «Material / Lager».
   onIndirectMaterials?: (ziel: string) => void
   onClose: () => void
   onSaved: () => void

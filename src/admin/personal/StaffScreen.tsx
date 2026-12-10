@@ -27,7 +27,7 @@ interface Props {
   skillMatrix?: boolean
   tab?: StaffTab
   onTab?: (tab: StaffTab) => void
-  // Indirect Materials (Lager + Beta-Flag): Link zum Fahrzeug/Werkzeug der Person (E8a).
+  // Betriebsmaterial (Lager + Beta-Flag): Link zum Fahrzeug/Werkzeug der Person (E8a).
   onIndirectMaterials?: (ziel: string) => void
 }
 

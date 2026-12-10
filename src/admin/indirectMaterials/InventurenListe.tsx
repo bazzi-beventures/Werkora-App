@@ -1,6 +1,6 @@
-// Ansicht «Inventur» (Spec §9): oben die erreichten Termine (MFK, Service, Prüfung), darunter
-// die Inventuren, laufende zuerst. Ein Klick öffnet die Inventur zum Ausfüllen oder
-// Abschliessen; «Inventur starten…» sitzt im Kopf des Reiters.
+// Reiter «Inventur» und «Termine» unter Operativ → Betriebsmaterial (Spec §9, §14.2):
+// die Inventuren, laufende zuerst, und die erreichten Termine (MFK, Service, Prüfung).
+// Ein Klick auf eine Inventur öffnet sie, ein Termin springt in den Stammsatz.
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getInventuren } from '../../api/admin/indirectMaterialInventuren'
@@ -18,7 +18,9 @@ export function TermineListe({ termine, heute, onFahrzeug, onWerkzeug }: {
   onFahrzeug: (id: string) => void
   onWerkzeug: (id: string) => void
 }) {
-  if (termine.length === 0) return null
+  if (termine.length === 0) {
+    return <div className="admin-table-empty">Kein Termin erreicht. Hier erscheinen fällige MFK, Services und Prüfungen.</div>
+  }
   return (
     <div className="im-termine" aria-label="Erreichte Termine">
       <strong>Erreichte Termine</strong>
@@ -56,7 +58,9 @@ export function InventurenListe({ onOeffnen }: { onOeffnen: (c: ImInventur) => v
       </div>
       {zeilen.length === 0 ? (
         <div className="admin-table-empty">
-          {filter === 'laufend' ? 'Keine laufende Inventur. «Inventur starten…» legt eine an.' : 'Noch keine Inventur.'}
+          {filter === 'laufend'
+            ? 'Keine laufende Inventur. «Inventur starten…» legt eine an; fällige Fahrzeuginventuren erscheinen hier von selbst.'
+            : 'Noch keine Inventur.'}
         </div>
       ) : (
         <table className="admin-table">

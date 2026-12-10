@@ -1,4 +1,4 @@
-// «Mein Fahrzeug» lesen (Indirect Materials, docs/specs/indirect-materials.md §8).
+// «Mein Fahrzeug» lesen (Betriebsmaterial, docs/specs/indirect-materials.md §8).
 //
 // Eine Abfrage für Kachel und Screen: die Kachel auf der Startseite entscheidet damit, ob
 // sie überhaupt erscheint (nur mit Zuteilung oder offener Bestätigung), der Screen zeigt

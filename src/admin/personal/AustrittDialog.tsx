@@ -9,7 +9,7 @@ import { ImPersonLink } from '../indirectMaterials/ImPersonLink'
 
 interface Props {
   person: { id: string; name: string }
-  // Indirect Materials (Lager + Beta-Flag): Hinweis «Noch zugeteilt: Bus 3, 14 Werkzeuge» mit Link —
+  // Betriebsmaterial (Lager + Beta-Flag): Hinweis «Noch zugeteilt: Bus 3, 14 Werkzeuge» mit Link —
   // keine Sperre, der Austritt kann vor der Rückgabe liegen (indirect-materials.md §6.4).
   onIndirectMaterials?: (ziel: string) => void
   onClose: () => void

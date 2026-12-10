@@ -294,3 +294,43 @@ describe('QuotesTab — Kopier-Knöpfe sperren gemeinsam', () => {
     for (const b of kopierKnoepfe()) expect(b).toBeEnabled()
   })
 })
+
+describe('QuotesTab — ältere Version wiederherstellen', () => {
+  // Wunsch 10.12.2026: V4 abgelehnt, der Kunde will doch V3. «Neue Version» gab es nur auf
+  // der jüngsten Zeile und kopierte deren Inhalt; jetzt holt jede ältere Zeile sich selbst zurück.
+  const kette = [
+    makeQuote({ id: 4, parent_id: 1, version: 4, quote_number: 'OFF-2026-004', status: 'entwurf', total_amount: 40703.7 }),
+    makeQuote({ id: 3, parent_id: 1, version: 3, quote_number: 'OFF-2026-003', status: 'archiviert', total_amount: 43705.95 }),
+    makeQuote({ id: 1, parent_id: 1, version: 1, quote_number: 'OFF-2026-001', status: 'archiviert' }),
+  ]
+
+  function renderKette(onRegenerate = vi.fn()) {
+    render(
+      <QuotesTab
+        quotes={kette} invoices={[]} regeneratingQuoteId={null} hasLocalDraft={false}
+        dankEnabled={false} absageEnabled={false} sendingRejectionId={null}
+        onShowCreateForm={() => {}} onResumeDraft={() => {}} onUpdateStatus={() => {}}
+        onRegenerate={onRegenerate} onSend={() => {}} onSendThankyou={() => {}} onSendOrderConfirmation={() => {}}
+        onMarkSentByPost={async () => true} onSendRejection={() => {}} onEdit={() => {}}
+      />
+    )
+    return onRegenerate
+  }
+
+  it('zeigt «Wiederherstellen» nur auf den älteren Versionen', () => {
+    renderKette()
+    expect(screen.getAllByRole('button', { name: 'Wiederherstellen' })).toHaveLength(2)
+  })
+
+  it('kopiert nach Bestätigung genau die gewählte ältere Version', async () => {
+    const onRegenerate = renderKette()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Wiederherstellen' })[0])
+    expect(screen.getByText('V3 wiederherstellen?')).toBeInTheDocument()
+    expect(screen.getByText(/neue Version\s+V5/)).toBeInTheDocument()
+    expect(screen.getByText(/V4 \(OFF-2026-004\) wird dabei archiviert/)).toBeInTheDocument()
+    expect(onRegenerate).not.toHaveBeenCalled()
+    const dialogKnoepfe = screen.getAllByRole('button', { name: 'Wiederherstellen' })
+    await userEvent.click(dialogKnoepfe[dialogKnoepfe.length - 1])
+    expect(onRegenerate).toHaveBeenCalledWith(3)
+  })
+})

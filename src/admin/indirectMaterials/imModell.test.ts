@@ -1,10 +1,11 @@
-// Reine Hilfen des Reiters «Indirect Materials» (docs/specs/indirect-materials.md §6).
+// Reine Hilfen zu Betriebsmaterial (docs/specs/indirect-materials.md §6, §14.2).
 import { describe, expect, it } from 'vitest'
 import type { ImFahrzeug, ImPerson, ImStammsatz } from '../../api/admin/indirectMaterials'
 import {
   LEERER_FILTER, faelligkeit, grundAutomatisch, filtereFahrzeuge, filtereWerkzeug, menge, ortAusWert, ortGruppen,
-  ortWert, parseImSprung, standortText,
+  ortWert, standortText,
 } from './imModell'
+import { imUmleitung, parseStammSprung, parseVorgangSprung } from './imSprung'
 
 function stueck(teil: Partial<ImStammsatz> = {}): ImStammsatz {
   return {
@@ -26,8 +27,8 @@ function fahrzeug(teil: Partial<ImFahrzeug> = {}): ImFahrzeug {
 }
 
 const PERSONEN: ImPerson[] = [
-  { id: 's-1', name: 'Marco', is_active: true },
-  { id: 's-2', name: 'Alt', is_active: false },
+  { id: 's-1', name: 'Marco', is_active: true, kann_bestaetigen: true },
+  { id: 's-2', name: 'Alt', is_active: false, kann_bestaetigen: false },
 ]
 
 describe('Orte', () => {
@@ -111,12 +112,34 @@ describe('Fälligkeit, Sprung, Buchungsgrund', () => {
     expect(faelligkeit(null, '2026-12-09')).toBeNull()
   })
 
-  it('liest den Direktsprung', () => {
-    expect(parseImSprung('')).toEqual({ ansicht: 'werkzeug' })
-    expect(parseImSprung('fahrzeuge')).toEqual({ ansicht: 'fahrzeuge' })
-    expect(parseImSprung('fahrzeug:v-1')).toEqual({ ansicht: 'fahrzeuge', fahrzeugId: 'v-1' })
-    expect(parseImSprung('meldungen')).toEqual({ ansicht: 'meldungen' })
-    expect(parseImSprung('termine')).toEqual({ ansicht: 'inventuren' })
+  it('liest die Sprünge in die Stammdaten', () => {
+    expect(parseStammSprung('werkzeug')).toEqual({ ansicht: 'werkzeug' })
+    expect(parseStammSprung('werkzeug:m-1')).toEqual({ ansicht: 'werkzeug', materialId: 'm-1' })
+    expect(parseStammSprung('werkzeug:person:s-1')).toEqual({ ansicht: 'werkzeug', standort: 'person:s-1' })
+    expect(parseStammSprung('werkzeug:person:')).toEqual({ ansicht: 'werkzeug' })
+    expect(parseStammSprung('fahrzeuge')).toEqual({ ansicht: 'fahrzeuge' })
+    expect(parseStammSprung('fahrzeuge:v-1')).toEqual({ ansicht: 'fahrzeuge', fahrzeugId: 'v-1' })
+    expect(parseStammSprung('lager')).toBeNull()
+    expect(parseStammSprung('inventur:c-1')).toBeNull()
+  })
+
+  it('liest die Sprünge in die Vorgänge', () => {
+    expect(parseVorgangSprung('meldungen')).toEqual({ reiter: 'meldungen' })
+    expect(parseVorgangSprung('termine')).toEqual({ reiter: 'termine' })
+    expect(parseVorgangSprung('uebergaben:fahrzeug:v-1')).toEqual({ reiter: 'uebergaben', fahrzeugId: 'v-1' })
+    expect(parseVorgangSprung('')).toEqual({ reiter: 'uebergaben' })
+    expect(parseVorgangSprung('quatsch')).toEqual({ reiter: 'uebergaben' })
+  })
+
+  it('leitet die alten Ziele «indirect:…» um', () => {
+    expect(imUmleitung('indirect')).toEqual({ screen: 'materials', detail: 'werkzeug' })
+    expect(imUmleitung('indirect:fahrzeuge')).toEqual({ screen: 'materials', detail: 'fahrzeuge' })
+    expect(imUmleitung('indirect:fahrzeug:v-1')).toEqual({ screen: 'materials', detail: 'fahrzeuge:v-1' })
+    expect(imUmleitung('indirect:person:s-1')).toEqual({ screen: 'materials', detail: 'werkzeug:person:s-1' })
+    expect(imUmleitung('indirect:meldungen')).toEqual({ screen: 'indirect-materials', detail: 'meldungen' })
+    expect(imUmleitung('indirect:termine')).toEqual({ screen: 'indirect-materials', detail: 'termine' })
+    expect(imUmleitung('lager')).toBeNull()
+    expect(imUmleitung('werkzeug')).toBeNull()
   })
 
   it('leitet den Grund aus dem Ziel ab', () => {

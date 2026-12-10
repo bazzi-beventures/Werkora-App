@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 /**
  * Foto eines Stammsatzes wählen oder per Strg+V aus der Zwischenablage einfügen.
  *
- * Geteilt zwischen Katalogmaterial und Indirect Materials (Werkzeug, Fahrzeug;
+ * Geteilt zwischen Katalogmaterial und Betriebsmaterial (Werkzeug, Fahrzeug;
  * docs/specs/indirect-materials.md §6.2: «anlegen wie Katalogmaterial»). Die Auswahl
  * bleibt im Dialog, bis gespeichert wird: der Stammsatz muss zuerst existieren, erst
  * dann lädt der Aufrufer `datei` hoch bzw. löscht, wenn `entfernen` gesetzt ist.

@@ -391,12 +391,12 @@ export async function* apiStreamFetch(
 }
 
 // Multipart-Gegenstück zu apiFetch — `T` bedeutet dasselbe (erwartete Antwortform).
-export async function apiFormFetch<T = unknown>(path: string, form: FormData): Promise<T> {
+export async function apiFormFetch<T = unknown>(path: string, form: FormData, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
   // No Content-Type header — browser sets it with the multipart boundary
   beginMutation()
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
-      method: 'POST',
+      method,
       credentials: 'include',
       headers: kontoHeader(path),
       body: form,

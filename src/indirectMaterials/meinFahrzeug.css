@@ -88,3 +88,34 @@
 }
 .mein-dialog-knoepfe { display: flex; gap: 8px; }
 .mein-dialog-knoepfe button { flex: 1; margin-top: 0; }
+.mein-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mein-gemeldet.mein-link { color: var(--accent-amber-ink); }
+.mein-knoepfe { display: flex; flex-direction: column; gap: 6px; }
+/* Annahme je Zeile (§14.4): Text oben, Knöpfe und Feld darunter in voller Breite. */
+.mein-annahme { flex-wrap: wrap; }
+.mein-annahme .mein-wahl, .mein-annahme .mein-feld { flex-basis: 100%; }
+.mein-annahme .mein-wahl button { padding: 8px 4px; font-size: 13px; }
+/* «Meine Meldungen» (§14.5): drei Schritte, der aktuelle hervorgehoben. */
+.mein-meldung { align-items: flex-start; }
+.mein-schritte { list-style: none; display: flex; gap: 4px; margin: 6px 0 2px; padding: 0; }
+.mein-schritte li {
+  flex: 1;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.mein-schritte .mein-schritt-durch { color: var(--text); }
+.mein-schritte .mein-schritt-jetzt { background: var(--accent-dim); color: var(--text); font-weight: 600; }
+.mein-nachricht { font-size: 13px; padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--surface2); margin-top: 4px; }

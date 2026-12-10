@@ -10,7 +10,7 @@ import './imPersonLink.css'
 
 export function ImPersonLink({ staffId, onOeffnen, hinweis = false }: {
   staffId: string
-  /** Sprung in den Reiter: Rest nach `indirect:` (siehe `parseImSprung`). */
+  /** Sprung nach «Material / Lager» (siehe `parseStammSprung`). */
   onOeffnen: (ziel: string) => void
   hinweis?: boolean
 }) {
@@ -21,12 +21,12 @@ export function ImPersonLink({ staffId, onOeffnen, hinweis = false }: {
   const links = (
     <>
       {data.fahrzeuge.map(f => (
-        <button key={f.id} type="button" className="im-person-link" onClick={() => onOeffnen(`fahrzeug:${f.id}`)}>
+        <button key={f.id} type="button" className="im-person-link" onClick={() => onOeffnen(`fahrzeuge:${f.id}`)}>
           {hinweis ? f.name : `Fahrzeug: ${f.name}`} →
         </button>
       ))}
       {data.werkzeug_positionen > 0 && (
-        <button type="button" className="im-person-link" onClick={() => onOeffnen(`person:${staffId}`)}>
+        <button type="button" className="im-person-link" onClick={() => onOeffnen(`werkzeug:person:${staffId}`)}>
           {hinweis ? werkzeug : `Werkzeug: ${werkzeug}`} →
         </button>
       )}

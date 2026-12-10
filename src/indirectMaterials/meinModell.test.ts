@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { ImMein, MeinFahrzeug, MeinGegenstand, MeinVorgang } from '../api/indirectMaterialsMein'
-import { faellig, kachelText, kachelTitel, menge, nummern, stehtAn, termine } from './meinModell'
+import {
+  aenderbar, artWaehlbar, bueroNachricht, faellig, gemeldetText, hinweisVorgang, kachelText, kachelTitel, menge,
+  merkeSpaeter, nachMeldenText, nummern, schrittIndex, schrittSatz, spaeterGewaehlt, stehtAn, termine,
+} from './meinModell'
 
 // docs/specs/indirect-materials.md §8: «Mein Fahrzeug», ohne Fahrzeug «Mein Werkzeug».
 
@@ -15,13 +18,13 @@ function gegenstand(over: Partial<MeinGegenstand> = {}): MeinGegenstand {
   return {
     indirect_material_id: 'm-1', bezeichnung: 'Bohrhammer', kategorie: null, fuehrung: 'einzeln',
     inventar_nr: '7', seriennummer: null, hersteller: null, typ: null, naechste_pruefung_am: null,
-    zustand: 'ok', menge: 1, image_url: null, gemeldet: null, ...over,
+    zustand: 'ok', menge: 1, image_url: null, gemeldet: null, meldung_id: null, meldung_status: null, ...over,
   }
 }
 
 function vorgang(over: Partial<MeinVorgang> = {}): MeinVorgang {
   return {
-    id: 'h-1', art: 'uebergabe', created_at: null, vehicle_name: null, km_stand: null, bemerkung: null,
+    id: 'h-1', art: 'uebergabe', created_at: null, vehicle_id: null, vehicle_name: null, km_stand: null, bemerkung: null,
     positionen: [], bestaetigung: 'Ich bestätige …', ...over,
   }
 }
@@ -65,5 +68,42 @@ describe('meinModell', () => {
     expect(menge(gegenstand())).toBe('')
     expect(menge(gegenstand({ fuehrung: 'menge', menge: 5 }))).toBe('5 Stk.')
     expect(nummern(gegenstand({ seriennummer: 'SN1' }))).toBe('Nr. 7 · SN SN1')
+  })
+})
+
+describe('Meldungen und Hinweis (§14.3, §14.5)', () => {
+  it('zeigt am Gegenstand den Schritt', () => {
+    expect(gemeldetText(gegenstand({ gemeldet: 'defekt', meldung_status: 'offen' }))).toBe('Defekt gemeldet')
+    expect(gemeldetText(gegenstand({ gemeldet: 'defekt', meldung_status: 'in_arbeit' }))).toBe('Defekt · in Arbeit')
+    expect(gemeldetText(gegenstand({ gemeldet: 'verloren' }))).toBe('Verloren gemeldet')
+    expect(gemeldetText(gegenstand())).toBe('')
+  })
+
+  it('beschreibt jeden Schritt und wann Ändern geht', () => {
+    const m = { status: 'offen' as const, uebernommen_at: null, ergebnis: null, zurueckgezogen_grund: null }
+    expect(schrittSatz(m)).toBe('Das Büro sieht deine Meldung und meldet sich.')
+    expect(schrittSatz({ ...m, status: 'erledigt', ergebnis: 'gefunden' })).toBe('Wiedergefunden')
+    expect(schrittSatz({ ...m, status: 'zurueckgezogen', zurueckgezogen_grund: 'geht wieder' })).toBe('Zurückgezogen: geht wieder')
+    expect(schrittIndex('in_arbeit')).toBe(1)
+    expect(aenderbar({ status: 'offen' })).toBe(true)
+    expect(aenderbar({ status: 'in_arbeit' })).toBe(false)
+    expect(bueroNachricht({ status: 'erledigt', buero_notiz: 'a', erledigt_notiz: 'b' })).toBe('b')
+    expect(bueroNachricht({ status: 'offen', buero_notiz: 'a', erledigt_notiz: null })).toBeNull()
+    expect(artWaehlbar({ art: 'defekt', vehicle_id: null })).toBe(true)
+    expect(artWaehlbar({ art: 'mangel', vehicle_id: null })).toBe(false)
+    expect(artWaehlbar({ art: 'defekt', vehicle_id: 'v-1' })).toBe(false)
+    expect(nachMeldenText('verloren')).not.toContain('defektes Gerät')
+  })
+
+  it('poppt nur online, nicht aus dem Lesepaket und nicht nach «Später» auf', () => {
+    const m = mein({ offene_vorgaenge: [vorgang(), vorgang({ id: 'h-2' })] })
+    expect(hinweisVorgang(m, true, false, new Set())?.id).toBe('h-1')
+    expect(hinweisVorgang(m, true, false, new Set(['h-1']))?.id).toBe('h-2')
+    expect(hinweisVorgang(m, false, false, new Set())).toBeNull()
+    expect(hinweisVorgang(m, true, true, new Set())).toBeNull()
+    const speicher = new Map<string, string>()
+    const s = { getItem: (k: string) => speicher.get(k) ?? null, setItem: (k: string, v: string) => { speicher.set(k, v) } }
+    merkeSpaeter('h-1', s)
+    expect([...spaeterGewaehlt(s)]).toEqual(['h-1'])
   })
 })

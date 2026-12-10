@@ -1,9 +1,7 @@
-// Fahrzeug anlegen und bearbeiten (Spec §6.1). Die Fahrzeugmaske ist der Ort, an dem
-// alles zusammenläuft: Stammdaten, verantwortliche Person, «An Bord», Dokumente,
-// Übergaben, Verlauf. Beim Mitarbeiter steht nur ein Link hierher (E8a).
-//
-// Die Person setzt seit Phase 2 nur «Übergeben…» / «Zurücknehmen…» (§5.1); hier steht
-// sie nur zum Lesen.
+// Fahrzeug anlegen und bearbeiten (Spec §6.1, §14.2): Stammdaten, verantwortliche Person,
+// «An Bord» mit Umbuchen, Dokumente, Verlauf. Beim Mitarbeiter steht nur ein Link hierher
+// (E8a). Übergeben, Zurücknehmen und Inventur sind Vorgänge unter Operativ →
+// «Betriebsmaterial»; hier steht nur der Link dorthin und der Verlauf zum Lesen.
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
@@ -13,24 +11,21 @@ import type {
   ImAnBord, ImFahrzeug, ImFahrzeugArt, ImFahrzeugFelder,
 } from '../../api/admin/indirectMaterials'
 import { getUebergaben } from '../../api/admin/indirectMaterialUebergaben'
-import type { ImUebergabe } from '../../api/admin/indirectMaterialUebergaben'
 import { queryClient } from '../../shared/queryClient'
 import { backdropCloseProps } from '../../shared/backdropClose'
 import { ImageThumb } from '../../shared/FileThumb'
 import { BildFeld } from '../components/BildFeld'
 import { useBildEinfuegen } from '../components/useBildEinfuegen'
 import { DokumenteFeld, Verlauf } from './ImFelder'
-import type { UebergabeStart } from './UebergabeNeuDialog'
 import { FAHRZEUG_ARTEN, IM_KEY, ZUSTAENDE, datumZeit, leerZuNull, menge } from './imModell'
 import { ART_TEXT, abschlussText } from './uebergabeModell'
 
-export function FahrzeugDialog({ fahrzeug, onClose, onUmbuchen, onVorgang, onOeffneVorgang }: {
+export function FahrzeugDialog({ fahrzeug, onClose, onUmbuchen, onVorgaenge }: {
   /** null = neu anlegen. */
   fahrzeug: ImFahrzeug | null
   onClose: () => void
-  /** «Übergeben…» / «Zurücknehmen…» (§7). */
-  onVorgang: (start: UebergabeStart) => void
-  onOeffneVorgang: (v: ImUebergabe) => void
+  /** «Vorgänge zu diesem Fahrzeug →» (Operativ → Betriebsmaterial, Übergaben gefiltert). */
+  onVorgaenge: (vehicleId: string) => void
   /** Ein Stück an Bord umbuchen (ins Magazin, auf ein anderes Fahrzeug). */
   onUmbuchen: (zeile: ImAnBord, vehicleId: string) => void
 }) {
@@ -126,16 +121,12 @@ export function FahrzeugDialog({ fahrzeug, onClose, onUmbuchen, onVorgang, onOef
               <label className="admin-form-label">Verantwortliche Person</label>
               <div className="im-person-fest">
                 <strong>{f.staff_name ?? 'Poolfahrzeug, niemand fest'}</strong>
-                {offenerVorgang ? (
-                  <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
-                    onClick={() => onOeffneVorgang(offenerVorgang)}>{ART_TEXT[offenerVorgang.art]} offen →</button>
-                ) : f.staff_id ? (
-                  <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
-                    onClick={() => onVorgang({ art: 'ruecknahme', vehicleId: f.id, staffId: f.staff_id ?? undefined })}>Zurücknehmen…</button>
-                ) : f.is_active && (
-                  <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm"
-                    onClick={() => onVorgang({ art: 'uebergabe', vehicleId: f.id })}>Übergeben…</button>
+                {offenerVorgang && (
+                  <span className="admin-badge im-badge-warn">{ART_TEXT[offenerVorgang.art]} wartet auf Bestätigung</span>
                 )}
+                <button type="button" className="im-link" onClick={() => { onClose(); onVorgaenge(f.id) }}>
+                  Vorgänge zu diesem Fahrzeug →
+                </button>
               </div>
             </div>
           )}
@@ -197,7 +188,7 @@ export function FahrzeugDialog({ fahrzeug, onClose, onUmbuchen, onVorgang, onOef
                   <table className="admin-table">
                     <tbody>
                       {vorgaenge.data!.map(v => (
-                        <tr key={v.id} className="im-zeile" onClick={() => onOeffneVorgang(v)}>
+                        <tr key={v.id}>
                           <td>{datumZeit(v.created_at)}</td>
                           <td>{ART_TEXT[v.art]}</td>
                           <td>{v.staff_name}</td>
