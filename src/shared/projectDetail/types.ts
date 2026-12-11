@@ -105,6 +105,9 @@ export type ProjectFileCategory =
   // §8.1). Entsteht nur durch das Visum — ein Upload in diese Kategorie lehnt der Server ab.
   // Admin-only: enthält Einkaufspreise.
   | 'rechnung_lieferant'
+  // Ordner der Projektleitung (WW-140): Bestätigungen von Kunden und Architekten,
+  // Verträge, Korrespondenz. Admin-only — nichts mit Einkauf zu tun, nur vertraulich.
+  | 'vertraulich'
 
 export interface ProjectFile {
   id: string
@@ -128,7 +131,7 @@ export interface ProjectFile {
  * schreibt die Sichtbarkeit deshalb an jeden Abschnitt. Gleichlauf mit dem
  * Backend: tests/unit/test_project_file_authz.py liest diese Zeile mit.
  */
-export const MONTEUR_HIDDEN_FILE_CATEGORIES: ReadonlySet<ProjectFileCategory> = new Set<ProjectFileCategory>(['angebot_lieferant', 'bestellungen', 'auftragsbestaetigung', 'rechnung_lieferant'])
+export const MONTEUR_HIDDEN_FILE_CATEGORIES: ReadonlySet<ProjectFileCategory> = new Set<ProjectFileCategory>(['angebot_lieferant', 'bestellungen', 'auftragsbestaetigung', 'rechnung_lieferant', 'vertraulich'])
 
 /** Beschriftung je Kategorie. Die Verwaltung gliedert damit ihre Reiter, die
  *  Monteur-PWA schreibt sie unter den Dateinamen. Ein Eintrag, zwei Sichten. */
@@ -147,6 +150,7 @@ export const CATEGORY_LABELS: Record<ProjectFileCategory, string> = {
   auftragsbestaetigung_kunde: 'Auftragsbestätigung',
   garantie: 'Garantiefall',
   rechnung_lieferant: 'Rechnung Lieferant',
+  vertraulich: 'Vertraulich',
 }
 
 // ─── Kommentare am Projekt ──────────────────────────────────

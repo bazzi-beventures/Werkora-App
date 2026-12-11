@@ -7,7 +7,7 @@ import { FileThumb } from '../../../shared/FileThumb'
 import { selectBaseName } from '../../../shared/selectBaseName'
 import type { ProjectFile, ProjectFileCategory } from './types'
 import { MONTEUR_HIDDEN_FILE_CATEGORIES } from '../../../shared/projectDetail/types'
-import { PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS, REPORT_DOC_SECTIONS, WARRANTY_DOC_SECTIONS, QUOTE_DOC_SECTIONS } from './fileSections'
+import { PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS, REPORT_DOC_SECTIONS, WARRANTY_DOC_SECTIONS, QUOTE_DOC_SECTIONS, CONFIDENTIAL_DOC_SECTIONS } from './fileSections'
 import type { DocSection } from './fileSections'
 
 // Alle bekannten Kategorien über beide Tabs hinweg. Der legacyFallback der
@@ -17,7 +17,7 @@ import type { DocSection } from './fileSections'
 const ALL_CATEGORY_KEYS = new Set<ProjectFileCategory>(
   [
     ...PROJECT_DOC_SECTIONS, ...SUPPLIER_DOC_SECTIONS, ...REPORT_DOC_SECTIONS,
-    ...QUOTE_DOC_SECTIONS, ...WARRANTY_DOC_SECTIONS,
+    ...QUOTE_DOC_SECTIONS, ...WARRANTY_DOC_SECTIONS, ...CONFIDENTIAL_DOC_SECTIONS,
   ].map(s => s.key),
 )
 // Altbestand: wird in der Anhänge-Sektion angezeigt und darf nicht zusätzlich
@@ -56,13 +56,15 @@ interface FileSectionProps {
 
 // Wer sieht diesen Abschnitt? Rechts in der Abschnittsüberschrift, in normaler
 // Schrift statt der Versalien des Titels — es ist eine Auskunft, kein Name.
-function VisibilityBadge({ hidden }: { hidden: boolean }) {
+function VisibilityBadge({ hidden, category }: { hidden: boolean; category: ProjectFileCategory }) {
   return (
     <span
       data-testid="file-section-visibility"
-      title={hidden
-        ? 'Enthält Einkaufspreise und -konditionen — die Monteure sehen diese Dateien nicht.'
-        : 'Die Monteure sehen diese Dateien in der App beim Projekt.'}
+      title={!hidden
+        ? 'Die Monteure sehen diese Dateien in der App beim Projekt.'
+        : category === 'vertraulich'
+          ? 'Nur wer in der Verwaltung arbeitet (auch Projektleiter) sieht diese Dateien — die Monteure nicht.'
+          : 'Enthält Einkaufspreise und -konditionen — die Monteure sehen diese Dateien nicht.'}
       style={{
         marginLeft: 'auto', textTransform: 'none', letterSpacing: 0, fontWeight: 500,
         color: hidden ? 'var(--muted)' : 'var(--success-ink)',
@@ -139,7 +141,7 @@ function FileSection({ section, showVisibility = false, items, uploading, isUplo
       >
         <span>{section.title}</span>
         <span style={{ color: 'var(--muted)', fontWeight: 500 }}>· {items.length}</span>
-        {showVisibility && <VisibilityBadge hidden={MONTEUR_HIDDEN_FILE_CATEGORIES.has(section.key)} />}
+        {showVisibility && <VisibilityBadge hidden={MONTEUR_HIDDEN_FILE_CATEGORIES.has(section.key)} category={section.key} />}
       </div>
 
       {/* Drag-&-Drop-Feld: Datei reinziehen ODER klicken / Button → Datei-Auswahl */}

@@ -1,6 +1,6 @@
 import { BeschaffungStep, daysSince } from '../../constants/beschaffungSteps'
 import { FileSections } from './FileSection'
-import { PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './fileSections'
+import { CONFIDENTIAL_DOC_SECTIONS, PROJECT_DOC_SECTIONS, SUPPLIER_DOC_SECTIONS } from './fileSections'
 import type { ProjectFile, ProjectFileCategory } from './types'
 
 export interface DocumentsTabProps {
@@ -17,11 +17,32 @@ export function DocumentsTab({ files, uploading, uploadingCategory, onUpload, on
     <div className="admin-table-wrap" style={{ padding: 24 }}>
       <div className="admin-section-title" style={{ marginBottom: 6 }}>Dokumente & Fotos</div>
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
-        Alles in diesem Reiter sehen die Monteure in der App beim Projekt unter «Dokumente &amp; Fotos».
+        Alles in diesem Reiter sehen die Monteure in der App beim Projekt unter «Dokumente &amp; Fotos»
+        — ausser den vertraulichen Dokumenten ganz unten.
       </div>
       <FileSections
         files={files}
         sections={PROJECT_DOC_SECTIONS}
+        uploading={uploading}
+        uploadingCategory={uploadingCategory}
+        onUpload={onUpload}
+        onDelete={onDelete}
+        onRename={onRename}
+      />
+
+      {/* WW-140: Ordner der Projektleitung. Eigene Überschrift statt fünfter Abschnitt
+          oben, weil der Satz «Alles in diesem Reiter sehen die Monteure» sonst an
+          genau der Stelle falsch wäre, an der es darauf ankommt. */}
+      <div className="admin-section-title" style={{ marginTop: 28, marginBottom: 6 }}>Nur Verwaltung</div>
+      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
+        Für Bestätigungen von Kunden und Architekten, Verträge und andere vertrauliche
+        Unterlagen. Sehen können sie alle, die in der Admin-App arbeiten (auch Projektleiter)
+        — die Monteure nicht.
+      </div>
+      <FileSections
+        files={files}
+        sections={CONFIDENTIAL_DOC_SECTIONS}
+        showVisibility
         uploading={uploading}
         uploadingCategory={uploadingCategory}
         onUpload={onUpload}

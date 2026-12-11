@@ -34,6 +34,14 @@ export const SUPPLIER_DOC_SECTIONS: DocSection[] = [
   { key: 'rechnung_lieferant', title: 'Rechnungen Lieferant', readOnly: true },
 ]
 
+// Ordner der Projektleitung (WW-140): was im Büro bleibt, ohne Lieferantendokument zu
+// sein — Bestätigungen von Kunden und Architekten, Verträge, Korrespondenz. Steht im
+// Reiter «Dokumente» unter einer eigenen Überschrift, weil die Monteure alles darüber
+// sehen und dieses eine nicht (ADMIN_ONLY_FILE_CATEGORIES in agents/routers/_deps.py).
+export const CONFIDENTIAL_DOC_SECTIONS: DocSection[] = [
+  { key: 'vertraulich', title: 'Vertrauliche Dokumente' },
+]
+
 // Hochgeladene Rapporte, die nicht im System erfasst wurden: das ausgefüllte
 // Papier-Blatt und Rapporte aus Fremdsystemen (z.B. Sorba). Steht im Rapporte-Tab
 // unter der Rapport-Liste, nicht im Dokumente-Tab.
