@@ -48,6 +48,27 @@ export function brennendeKerzen(jetzt: Date): number {
   return Math.min(4, Math.floor(tage / 7) + 1)
 }
 
+/**
+ * Welcher Festtag ist heute? `weihnachten` am 24. und 25. Dezember
+ * (Schlitten), `silvester` am 31. Dezember und 1. Januar (Feuerwerk), sonst
+ * `null`. Lokales Datum, wie die Kerzen.
+ */
+export function festtag(jetzt: Date): 'weihnachten' | 'silvester' | null {
+  const m = jetzt.getMonth(), d = jetzt.getDate()
+  if (m === 11 && (d === 24 || d === 25)) return 'weihnachten'
+  if ((m === 11 && d === 31) || (m === 0 && d === 1)) return 'silvester'
+  return null
+}
+
+/**
+ * Millisekunden bis Mitternacht ins neue Jahr, wenn heute Silvester
+ * (31. Dezember) ist — sonst `null`. Für das grosse Neujahrsfeuerwerk.
+ */
+export function msBisNeujahr(jetzt: Date): number | null {
+  if (jetzt.getMonth() !== 11 || jetzt.getDate() !== 31) return null
+  return new Date(jetzt.getFullYear() + 1, 0, 1).getTime() - jetzt.getTime()
+}
+
 /** Lokales Datum als `JJJJ-MM-TT` — Schlüssel für «einmal am Tag». */
 export function tagesSchluessel(jetzt: Date): string {
   const mm = String(jetzt.getMonth() + 1).padStart(2, '0')

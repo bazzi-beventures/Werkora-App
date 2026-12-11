@@ -74,6 +74,14 @@ describe('Betriebsmaterial unter Operativ', () => {
     expect(await screen.findByText(/Kein Termin erreicht/)).toBeTruthy()
   })
 
+  it('hat einen Seitenkopf wie die übrigen Screens: Titel mit Beta, Reiter ohne Abzeichen', async () => {
+    const { container } = render(<BetriebsmaterialScreen onStammsatz={stammsatz} />)
+    await screen.findByRole('button', { name: /^Übergaben/ })
+    const titel = container.querySelector('.admin-page-header .admin-page-title')
+    expect(titel?.textContent).toMatch(/^Betriebsmaterial\s*Beta$/)
+    expect(container.querySelector('.kpi-admin-tabs')?.textContent).not.toMatch(/Beta/)
+  })
+
   it('ein offener Vorgang wartet auf die App: erinnern, dann ohne Bestätigung mit Grund abschliessen', async () => {
     liste.mockResolvedValue([OFFEN])
     render(<BetriebsmaterialScreen sprung="uebergaben" onStammsatz={stammsatz} />)

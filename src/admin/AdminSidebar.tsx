@@ -65,7 +65,7 @@ function NavItem({ label, target, current, onNav, badge, icon, beta, also }: Nav
     <button
       className={`admin-nav-item${active ? ' active' : ''}`}
       onClick={() => onNav(target)}
-      title={label}
+      title={label.replace(/\u00AD/g, '')}
     >
       {icon}
       <span>{label}{beta && <> <BetaBadge /></>}</span>
@@ -179,7 +179,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
           <NavItem label="After Sales" target="aftersales" current={screen} onNav={onNav} icon={<IconAftersales />} />
         )}
         {badges?.betriebsmaterial !== undefined && (
-          <NavItem label="Betriebsmaterial" target="indirect-materials" current={screen} onNav={onNav} icon={<IconTruck />} badge={badges.betriebsmaterial} beta />
+          <NavItem label={'Betriebs\u00ADmaterial'} target="indirect-materials" current={screen} onNav={onNav} icon={<IconTruck />} badge={badges.betriebsmaterial} beta />
         )}
 
         <div className="admin-nav-group-label">Stammdaten</div>

@@ -1,6 +1,7 @@
 // Das Mandantenlogo oben rechts in der Admin-App — und in der Weihnachtszeit
-// die vier Weihnachts-Eier daran (Feature `eastereggs`, Spec
-// docs/specs/eastereggs.md §8): Mütze, Adventskerzen, Sprechblase, Schnee.
+// die Weihnachts-Eier daran (Feature `eastereggs`, Spec
+// docs/specs/eastereggs.md §8): Mütze, Adventskerzen, Sprechblase, Schnee,
+// am 24./25. Dezember der Rentierschlitten, an Silvester/Neujahr Feuerwerk.
 //
 // Ohne Weihnachten (Flag aus, Parameter aus oder ausserhalb 1. Advent bis
 // 6. Januar) rendert die Komponente genau das alte <img> und sonst nichts.
@@ -17,6 +18,7 @@ import { brennendeKerzen, istWeihnachtszeit, tagesSchluessel } from './advent'
 import type { RunHandle } from './particles'
 import { renderLogoMitDeko, type DekoBild } from './logoDeko'
 import { hinweisGezeigt, merkeHinweis } from './seen'
+import { szeneHeute, useFesttagsSzene } from './useFesttagsSzene'
 import { lassSchneien, mehrSchnee } from './snow'
 import './weihnachten.css'
 
@@ -27,6 +29,8 @@ interface EggConfig {
   adventskerzen?: boolean
   sprechblase?: boolean
   schneeflocken?: boolean
+  schlitten?: boolean
+  feuerwerk?: boolean
 }
 
 /** So lange steht die Sprechblase, wenn niemand klickt. */
@@ -59,13 +63,15 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
 
   const muetze = an('weihnachtsmuetze')
   const kerzen = an('adventskerzen') ? brennendeKerzen(heute) : 0
-  const schnee = an('schneeflocken') && !bewegungReduziert()
+  const ruhig = bewegungReduziert()
+  const schnee = an('schneeflocken') && !ruhig
+  const szene = ruhig ? null : szeneHeute(heute, an('schlitten'), an('feuerwerk'))
   const blaseErlaubt = an('sprechblase') && schnee
   const tag = tagesSchluessel(heute)
   const userId = user.authorized_user_id
 
   const [deko, setDeko] = useState<DekoBild | null>(null)
-  const dekoAn = muetze || kerzen > 0 || schnee
+  const dekoAn = muetze || kerzen > 0 || schnee || szene !== null
 
   // Logo mit CORS-Freigabe nachladen und mit Mütze/Kerzen neu zeichnen. Bis es
   // fertig ist (oder wenn es nicht geht), steht das unveränderte Logo da.
@@ -122,8 +128,14 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
     }
   }, [schneit])
 
+  const festCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const starteSzene = useFesttagsSzene({ art: szene, heute, userId, canvasRef: festCanvasRef, farbeRef })
+
   const schneien = useCallback(() => {
     setBlase(false)
+    starteSzene()
+    // An Silvester ersetzt das Feuerwerk den Schnee, sonst kommt er dazu.
+    if (szene === 'feuerwerk' || !schnee) return
     const canvas = canvasRef.current
     if (!canvas) return
     const laufend = szeneRef.current
@@ -134,7 +146,7 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
     laufend?.handle.stop()
     szeneRef.current = { handle: lassSchneien(canvas, farbeRef.current), seit: Date.now() }
     setSchneit(true)
-  }, [])
+  }, [starteSzene, szene, schnee])
 
   if (!logoUrl || logoFehler) return null
 
@@ -157,13 +169,13 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
 
   return (
     <div className="xmas-logo">
-      {schnee ? (
+      {schnee || szene ? (
         <button
           ref={knopfRef}
           type="button"
           className="xmas-logo-knopf"
           onClick={schneien}
-          aria-label="Schnee fallen lassen"
+          aria-label={szene === 'feuerwerk' ? 'Feuerwerk zünden' : 'Schnee fallen lassen'}
           title="Klick mich"
         >
           {img}
@@ -177,6 +189,7 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
         </button>
       )}
       {schnee && <canvas ref={canvasRef} className="xmas-schnee" aria-hidden="true" />}
+      {szene && <canvas ref={festCanvasRef} className="xmas-schnee" aria-hidden="true" />}
     </div>
   )
 }

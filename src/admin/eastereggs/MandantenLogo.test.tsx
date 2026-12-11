@@ -111,4 +111,22 @@ describe('MandantenLogo', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(stop).toHaveBeenCalledTimes(1)
   })
+
+  it('lässt am 24. Dezember den Schlitten fliegen, mit eigenem Canvas', () => {
+    const { container } = zeige(nutzer(), new Date(2026, 11, 24, 9))
+    expect(container.querySelectorAll('canvas.xmas-schnee')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Schnee fallen lassen' })).toBeTruthy()
+  })
+
+  it('zündet an Silvester Feuerwerk statt Schnee', () => {
+    zeige(nutzer(), new Date(2026, 11, 31, 9))
+    expect(screen.getByRole('button', { name: 'Feuerwerk zünden' })).toBeTruthy()
+  })
+
+  it('lässt Schlitten und Feuerwerk einzeln abschalten', () => {
+    const { container } = zeige(nutzer({ enabled: true, schlitten: false }), new Date(2026, 11, 25, 9))
+    expect(container.querySelectorAll('canvas.xmas-schnee')).toHaveLength(1)
+    zeige(nutzer({ enabled: true, feuerwerk: false }), new Date(2027, 0, 1, 9))
+    expect(screen.queryByRole('button', { name: 'Feuerwerk zünden' })).toBeNull()
+  })
 })

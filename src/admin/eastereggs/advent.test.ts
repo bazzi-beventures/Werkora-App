@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { brennendeKerzen, ersterAdvent, istWeihnachtszeit, tagesSchluessel, vierterAdvent } from './advent'
+import {
+  brennendeKerzen, ersterAdvent, festtag, istWeihnachtszeit, msBisNeujahr, tagesSchluessel, vierterAdvent,
+} from './advent'
 
 const d = (j: number, m: number, t: number, h = 12) => new Date(j, m - 1, t, h)
 
@@ -43,5 +45,21 @@ describe('Adventskalender', () => {
 
   it('bildet den Tages-Schlüssel im lokalen Datum', () => {
     expect(tagesSchluessel(d(2026, 12, 7, 23))).toBe('2026-12-07')
+  })
+
+  it('kennt die Festtage für Schlitten und Feuerwerk', () => {
+    expect(festtag(d(2026, 12, 23, 23))).toBeNull()
+    expect(festtag(d(2026, 12, 24))).toBe('weihnachten')
+    expect(festtag(d(2026, 12, 25, 23))).toBe('weihnachten')
+    expect(festtag(d(2026, 12, 26))).toBeNull()
+    expect(festtag(d(2026, 12, 31))).toBe('silvester')
+    expect(festtag(d(2027, 1, 1, 22))).toBe('silvester')
+    expect(festtag(d(2027, 1, 2))).toBeNull()
+  })
+
+  it('rechnet bis Mitternacht nur an Silvester', () => {
+    expect(msBisNeujahr(new Date(2026, 11, 31, 23, 59, 50))).toBe(10_000)
+    expect(msBisNeujahr(new Date(2026, 11, 30, 23, 59, 50))).toBeNull()
+    expect(msBisNeujahr(new Date(2027, 0, 1, 0, 0, 5))).toBeNull()
   })
 })

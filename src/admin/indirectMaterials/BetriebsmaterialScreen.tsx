@@ -84,50 +84,50 @@ export default function BetriebsmaterialScreen({ sprung, onConsumed, onStammsatz
   const fz = fahrzeugFilter ? data.fahrzeuge.find(f => f.id === fahrzeugFilter) : undefined
   const zu = () => setOffen(null)
 
+  const offenGesamt = zahl.uebergaben + zahl.meldungen + zahl.inventuren + zahl.termine
+  const knoepfe = reiter === 'uebergaben' ? (
+    <div className="im-knoepfe">
+      <button type="button" className="admin-btn admin-btn-secondary"
+        onClick={() => setOffen({ art: 'uebergabe-neu', start: { art: 'ruecknahme', vehicleId: fz?.id } })}>Zurücknehmen…</button>
+      <button type="button" className="admin-btn admin-btn-primary"
+        onClick={() => setOffen({ art: 'uebergabe-neu', start: { art: 'uebergabe', vehicleId: fz && !fz.staff_id ? fz.id : undefined } })}>
+        Übergeben…
+      </button>
+    </div>
+  ) : reiter === 'inventuren' ? (
+    <button type="button" className="admin-btn admin-btn-primary" onClick={() => setOffen({ art: 'inventur-start' })}>Inventur starten…</button>
+  ) : null
+
   return (
-    <div className="admin-page im-panel">
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div>
+          <div className="admin-page-title">Betriebsmaterial <BetaBadge /></div>
+          <div className="admin-page-subtitle">
+            {offenGesamt === 0 ? 'Nichts offen' : `${offenGesamt} offen`} · Werkzeug und Fahrzeuge pflegst du unter Material / Lager
+          </div>
+        </div>
+        {knoepfe}
+      </div>
       <div className="kpi-admin-tabs" ref={tabsRef}>
         {VORGANG_REITER.map(r => (
           <button key={r} className={`kpi-admin-tab${reiter === r ? ' active' : ''}`} onClick={() => setReiter(r)}>
             {REITER_TEXT[r]}<Anzahl n={zahl[r]} />
           </button>
         ))}
-        <BetaBadge />
       </div>
       {fehler && <div className="admin-form-error">{fehler}</div>}
 
       {reiter === 'uebergaben' && (
-        <>
-          <div className="im-kopf">
-            <span />
-            <div className="im-knoepfe">
-              <button type="button" className="admin-btn admin-btn-secondary"
-                onClick={() => setOffen({ art: 'uebergabe-neu', start: { art: 'ruecknahme', vehicleId: fz?.id } })}>Zurücknehmen…</button>
-              <button type="button" className="admin-btn admin-btn-primary"
-                onClick={() => setOffen({ art: 'uebergabe-neu', start: { art: 'uebergabe', vehicleId: fz && !fz.staff_id ? fz.id : undefined } })}>
-                Übergeben…
-              </button>
-            </div>
-          </div>
-          <UebergabenListe key={fahrzeugFilter ?? 'alle'} onOeffnen={v => setOffen({ art: 'uebergabe', v })}
-            fahrzeug={fz ? { id: fz.id, name: fahrzeugName(fz) } : undefined}
-            onFahrzeugWeg={() => setFahrzeugFilter(undefined)} />
-        </>
+        <UebergabenListe key={fahrzeugFilter ?? 'alle'} onOeffnen={v => setOffen({ art: 'uebergabe', v })}
+          fahrzeug={fz ? { id: fz.id, name: fahrzeugName(fz) } : undefined}
+          onFahrzeugWeg={() => setFahrzeugFilter(undefined)} />
       )}
       {reiter === 'meldungen' && (
         <MeldungenListe uebersicht={data} onVorgang={id => void oeffneVorgang(id)}
           onStammsatz={m => onStammsatz(m.vehicle_id ? `fahrzeuge:${m.vehicle_id}` : `werkzeug:${m.indirect_material_id}`)} />
       )}
-      {reiter === 'inventuren' && (
-        <>
-          <div className="im-kopf">
-            <span />
-            <button type="button" className="admin-btn admin-btn-primary"
-              onClick={() => setOffen({ art: 'inventur-start' })}>Inventur starten…</button>
-          </div>
-          <InventurenListe onOeffnen={c => setOffen({ art: 'inventur', c })} />
-        </>
-      )}
+      {reiter === 'inventuren' && <InventurenListe onOeffnen={c => setOffen({ art: 'inventur', c })} />}
       {reiter === 'termine' && (
         <TermineListe termine={data.termine} heute={todayISO()}
           onFahrzeug={id => onStammsatz(`fahrzeuge:${id}`)} onWerkzeug={id => onStammsatz(`werkzeug:${id}`)} />

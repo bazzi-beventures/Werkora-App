@@ -59,23 +59,28 @@ export function markSeen(kind: EggKind, userId: string, milestone: number): void
 // Wert ist der lokale Tag (`JJJJ-MM-TT`), an dem die Blase zuletzt stand.
 // Wieder kein Migrationsfall: ein fehlender Wert heisst «heute noch nicht».
 
-function hinweisKey(userId: string): string {
-  return `easteregg-xmas-hinweis:${userId}${SK_SUFFIX}`
+// Dasselbe Muster für die Festtags-Szenen (Schlitten, Feuerwerk): `art`
+// trennt die Schlüssel, `hinweis` ist die Sprechblase.
+
+export type HinweisArt = 'hinweis' | 'schlitten' | 'feuerwerk'
+
+function hinweisKey(userId: string, art: HinweisArt): string {
+  return `easteregg-xmas-${art}:${userId}${SK_SUFFIX}`
 }
 
-/** Stand die Sprechblase an diesem Tag schon? Unlesbarer Speicher: nein. */
-export function hinweisGezeigt(userId: string, tag: string): boolean {
+/** Stand die Sprechblase (bzw. lief die Szene) an diesem Tag schon? Unlesbarer Speicher: nein. */
+export function hinweisGezeigt(userId: string, tag: string, art: HinweisArt = 'hinweis'): boolean {
   try {
-    return localStorage.getItem(hinweisKey(userId)) === tag
+    return localStorage.getItem(hinweisKey(userId, art)) === tag
   } catch {
     return false
   }
 }
 
-/** Merkt sich, dass die Sprechblase an diesem Tag stand. */
-export function merkeHinweis(userId: string, tag: string): void {
+/** Merkt sich, dass die Sprechblase an diesem Tag stand (bzw. die Szene lief). */
+export function merkeHinweis(userId: string, tag: string, art: HinweisArt = 'hinweis'): void {
   try {
-    localStorage.setItem(hinweisKey(userId), tag)
+    localStorage.setItem(hinweisKey(userId, art), tag)
   } catch {
     /* gesperrt — dann kommt sie beim nächsten Start noch einmal, harmlos */
   }
