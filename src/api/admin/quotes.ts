@@ -198,7 +198,7 @@ export async function createQuote(payload: QuotePayload): Promise<QuoteWriteResu
   })
 }
 
-/** Live-Kalkulation der Maske «Offerte neu» (Beta `offerte_neu`, docs/specs/offerte-neu.md).
+/** Live-Kalkulation der Maske «Offerte neu» (docs/specs/offerte-neu.md).
  *  Derselbe Body wie `createQuote`; rechnet über denselben Weg, speichert nichts. */
 export type QuotePreview = Antwort<'OffertenVorschau'>
 

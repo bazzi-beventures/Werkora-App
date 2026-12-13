@@ -28,7 +28,7 @@ export function BuchenDialog({ stammsatz, fahrzeuge, personen, startVon, onClose
   const orte = stammsatz.orte.map(o => ({ wert: ortWert(o.ort_art, o.ort_id), name: o.ort_name, menge: o.menge }))
   const [art, setArt] = useState<Art>(einzeln && orte.length === 0 ? 'zugang' : 'umbuchung')
   const [von, setVon] = useState(startVon && orte.some(o => o.wert === startVon) ? startVon : (orte[0]?.wert ?? 'magazin'))
-  // Aus dem Magazin geht es meist auf ein Fahrzeug, von dort zurück ins Magazin.
+  // Aus dem Lager geht es meist auf ein Fahrzeug, von dort zurück ins Lager.
   const erstesFahrzeug = fahrzeuge.find(f => f.is_active)
   const [nach, setNach] = useState(von === 'magazin' && erstesFahrzeug ? ortWert('fahrzeug', erstesFahrzeug.id) : 'magazin')
   const [anzahl, setAnzahl] = useState('1')
@@ -164,7 +164,7 @@ export function AusscheidenDialog({ stammsatz, onClose, onFertig }: {
   return (
     <ConfirmDialog
       title={`${stammsatz.bezeichnung} ausscheiden?`}
-      message="Das Stück verschwindet aus jedem Fahrzeug und dem Magazin. Der Verlauf bleibt. Zurückholen geht nicht: ein wiedergefundenes Stück neu erfassen."
+      message="Das Stück verschwindet aus jedem Fahrzeug und dem Lager. Der Verlauf bleibt. Zurückholen geht nicht: ein wiedergefundenes Stück neu erfassen."
       confirmLabel="Ausscheiden"
       variant="danger"
       busy={laeuft}

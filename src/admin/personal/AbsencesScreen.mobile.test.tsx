@@ -63,7 +63,7 @@ describe('AbsencesScreen — Karten auf dem Handy', () => {
     render(<AbsencesScreen />)
     await screen.findByText('Hans Muster')
 
-    expect(screen.getByText('Urlaub')).toBeTruthy()
+    expect(screen.getByText('Ferien')).toBeTruthy()
     // Mo 10.08. bis Fr 14.08.2026 sind fuenf Arbeitstage.
     expect(screen.getByText(/10\.08\.2026 – 14\.08\.2026 · 5 Tage/)).toBeTruthy()
   })

@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect } from 'react'
-import { fetchMyAbsences, createAbsenceRequest, fetchVacationEntitlement, UserAbsence, AbsenceCreatePayload, VacationEntitlement } from '../api/chat'
+import { fetchMyAbsences, createAbsenceRequest, withdrawAbsence, fetchVacationEntitlement, UserAbsence, AbsenceCreatePayload, VacationEntitlement } from '../api/chat'
+import { ABSENZ_ARTEN, OHNE_BEMERKUNG, absenzLabel } from '../shared/absenzArten'
 import { ApiError } from '../api/client'
 import { countWorkdays } from '../admin/utils/calendarHelpers'
 import { absenzDauer, halberTagFuer } from '../shared/halberTag'
@@ -16,13 +17,6 @@ interface Props {
   onNavHome: () => void
   onNavProfile: () => void
   onLoggedOut: () => void
-}
-
-const TYPE_LABELS: Record<string, string> = {
-  vacation: 'Urlaub',
-  sick: 'Krankheit',
-  military: 'Militärdienst',
-  other: 'Sonstiges',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -72,6 +66,26 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
 
   useEffect(() => { load() }, [load])
 
+  // Eigenen offenen Antrag zurückziehen (Paket 2); genehmigte storniert das Büro.
+  const [zurueck, setZurueck] = useState<string | null>(null)
+  async function handleZurueckziehen(id: string) {
+    setZurueck(id)
+    setMsg(null)
+    try {
+      await withdrawAbsence(id)
+      setMsg({ text: 'Antrag zurückgezogen.', isError: false })
+      load()
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) { onLoggedOut(); return }
+      setMsg({ text: err instanceof ApiError && err.status === 409
+        ? 'Schon entschieden — bitte beim Büro melden.'
+        : 'Zurückziehen fehlgeschlagen.', isError: true })
+      load()
+    } finally {
+      setZurueck(null)
+    }
+  }
+
   async function handleSubmit() {
     if (!form.date_start || !form.date_end) return
     if (form.date_end < form.date_start) {
@@ -84,7 +98,7 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
       // Halber Tag nur bei eintägiger Absenz — wer danach «Bis» verschoben hat,
       // schickt einen ganzen Zeitraum (WW-93).
       await createAbsenceRequest({ ...form, half_day: halberTagFuer(form.date_start, form.date_end, form.half_day) })
-      setMsg({ text: `${TYPE_LABELS[form.absence_type]} wurde eingereicht.`, isError: false })
+      setMsg({ text: `${absenzLabel(form.absence_type)} wurde eingereicht.`, isError: false })
       setShowForm(false)
       setForm({ absence_type: 'vacation', date_start: todayISO(), date_end: todayISO(), comment: '' })
       load()
@@ -112,7 +126,7 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
       {/* Banner */}
       <div className="context-banner context-banner-green">
         <div className="banner-tag banner-tag-green">Absenzen</div>
-        <div className="banner-text">Urlaub, Krankheit und andere Abwesenheiten verwalten.</div>
+        <div className="banner-text">Ferien, Krankheit und andere Abwesenheiten verwalten.</div>
       </div>
 
       {/* Ferienanspruch */}
@@ -182,7 +196,7 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
           </div>
           <div className="menu-text">
             <div className="menu-label">Abwesenheit beantragen</div>
-            <div className="menu-sub">Urlaub, Krankheit oder Sonstiges beantragen</div>
+            <div className="menu-sub">Ferien, Krankheit oder Sonstiges melden</div>
           </div>
           <div className="menu-chevron">{showForm ? '∨' : '›'}</div>
         </div>
@@ -200,13 +214,10 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
                   // weg, statt unsichtbar mitzureisen: das Feld verschwindet gleich
                   // darunter, und was man nicht mehr sieht, soll auch nicht abgeschickt
                   // werden.
-                  setForm(f => ({ ...f, absence_type, comment: absence_type === 'sick' ? '' : f.comment }))
+                  setForm(f => ({ ...f, absence_type, comment: OHNE_BEMERKUNG.has(absence_type) ? '' : f.comment }))
                 }}
               >
-                <option value="vacation">Urlaub</option>
-                <option value="sick">Krankheit</option>
-                <option value="military">Militärdienst</option>
-                <option value="other">Sonstiges</option>
+                {ABSENZ_ARTEN.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
               </select>
             </div>
             <div className="corr-row">
@@ -247,11 +258,11 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
               Der Hinweis steht bewusst da, statt das Feld nur stillschweigend
               wegzulassen — die Zusage soll man lesen können.
             */}
-            {form.absence_type === 'sick' ? (
+            {OHNE_BEMERKUNG.has(form.absence_type) ? (
               <div className="corr-row">
                 <label className="corr-label">Grund</label>
                 <div className="corr-input" style={{ border: 'none', color: 'var(--muted)', fontSize: 13, lineHeight: 1.4, padding: '4px 0' }}>
-                  Wir fragen nicht, warum du krank bist — melde nur die Tage.
+                  Wir fragen nicht, warum du krank bist oder was passiert ist — melde nur die Tage.
                 </div>
               </div>
             ) : (
@@ -305,12 +316,13 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
                   <th>Bis</th>
                   <th>Dauer</th>
                   <th>Status</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 {absences.map((a, i) => (
                   <tr key={a.id ?? i}>
-                    <td>{TYPE_LABELS[a.type] ?? a.type}</td>
+                    <td>{absenzLabel(a.type)}</td>
                     <td className="bericht-mono">{fmtTag(a.date_start)}</td>
                     <td className="bericht-mono">{fmtTag(a.date_end)}</td>
                     <td className="bericht-muted">{dayCount(a.date_start, a.date_end, canton, a.half_day)}</td>
@@ -322,6 +334,14 @@ export default function AbsenzenScreen({ logoUrl, canton = 'ZH', ferienplanung =
                       } style={{ fontWeight: 600, fontSize: 13 }}>
                         {STATUS_LABELS[a.status] ?? a.status}
                       </span>
+                    </td>
+                    <td>
+                      {a.status === 'requested' && a.id && (
+                        <button className="corr-btn corr-btn-cancel" disabled={zurueck === a.id}
+                          onClick={() => void handleZurueckziehen(a.id)}>
+                          {zurueck === a.id ? '…' : 'Zurückziehen'}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { mitPlatz, ohnePlatz, posFuer, verschiebe, warenReihenfolge } from './warenReihenfolge'
+import { mitPlatz, posFuer, verschiebe, warenReihenfolge } from './warenReihenfolge'
 import type { WarenEintrag } from './warenReihenfolge'
 
 // Eine Reihenfolge für Katalog-Material und freie Positionen (offerte-neu §9). Dieselbe
@@ -72,9 +72,5 @@ describe('Plätze fürs Speichern', () => {
     const [m, fr] = mitPlatz([{ pos: 7 }], [{ pos: 3 }, {}])
     expect(m).toEqual([{ pos: 1 }])
     expect(fr).toEqual([{ pos: 0 }, { pos: 2 }])
-  })
-
-  it('ohnePlatz entfernt pos (alte Maske)', () => {
-    expect(ohnePlatz([{ a: 1, pos: 2 }, { a: 2 }])).toEqual([{ a: 1 }, { a: 2 }])
   })
 })

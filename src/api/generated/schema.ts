@@ -73,6 +73,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/absences/{absence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/absences/{absence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/pwa/admin/aftersales/{task_id}": {
         parameters: {
             query?: never;
@@ -9460,7 +9584,7 @@ export interface components {
             /** @enum {string} */
             ort_art: "magazin" | "fahrzeug" | "person";
             ort_id: string | null;
-            /** @description «Magazin», Rufname des Fahrzeugs oder Name der Person. */
+            /** @description «Lager», Rufname des Fahrzeugs oder Name der Person. */
             ort_name: string;
             menge: number;
         };
@@ -9493,7 +9617,7 @@ export interface components {
             zustand?: ("ok" | "defekt" | "in_reparatur") | null;
             menge: number;
             /**
-             * @description Woher: vom Fahrzeug, aus dem Magazin oder bei der Person.
+             * @description Woher: vom Fahrzeug, aus dem Lager oder bei der Person.
              * @enum {string}
              */
             quelle: "fahrzeug" | "magazin" | "person";
@@ -9524,7 +9648,7 @@ export interface components {
             notiz: string | null;
             /** @description Signierte URL des Fotos (1 h), sonst null. */
             image_url: string | null;
-            /** @description Wo das Stück liegt: Magazin zuerst, dann Fahrzeuge, dann Personen. */
+            /** @description Wo das Stück liegt: Lager zuerst, dann Fahrzeuge, dann Personen. */
             orte: components["schemas"]["ImOrt"][];
             menge_gesamt: number;
         };

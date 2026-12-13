@@ -16,7 +16,7 @@ import type {
   EditChargeRow, EditExtraRow, EditFreeRow, EditLaborRow, EditTravelRow,
   ExtraChargeRow, ExtraProductRow, InstallationRow, LaborRow, MaterialRow, SpecialMode, SpecialRow,
 } from './quoteTypes'
-import { mitPlatz, ohnePlatz } from './warenReihenfolge'
+import { mitPlatz } from './warenReihenfolge'
 
 export type QuoteItem = Record<string, unknown>
 
@@ -122,20 +122,11 @@ function withProductMeta(item: QuoteItem, r: ExtraProductRow | EditExtraRow): Qu
   return item
 }
 
-// Platz unter den Waren (Maske «Offerte neu», warenReihenfolge.ts). Nur, wenn die Zeile
-// einen hat — die Builder unten geben ihn nur aus der neuen Maske mit.
+// Platz unter den Waren (offerte-neu §9, warenReihenfolge.ts); die Builder unten
+// vergeben ihn lückenlos über `mitPlatz`.
 function withPos(item: QuoteItem, r: { pos?: number }): QuoteItem {
   if (r.pos !== undefined) item.pos = r.pos
   return item
-}
-
-/** Material und freie Positionen fürs Speichern: aus der neuen Maske mit lückenlosem
- *  `pos` in der angezeigten Reihenfolge, aus der alten ohne — die zeigt Material vor
- *  den freien Positionen, und genau so druckt der Server Zeilen ohne `pos`. */
-function waren<M extends { pos?: number }, F extends { pos?: number }>(
-  material: M[], frei: F[], mitReihenfolge: boolean | undefined,
-): [M[], F[]] {
-  return mitReihenfolge ? mitPlatz(material, frei) : [ohnePlatz(material), ohnePlatz(frei)]
 }
 
 // ─── Erstellen ──────────────────────────────────────────────
@@ -203,15 +194,10 @@ export interface CreateQuoteInput {
   notes: string
   productDescription: string
   quoteType: 'offerte' | 'richtofferte'
-  /** Maske «Offerte neu»: Rabattfelder gelten wie eingegeben, auch eine 0 (kein
-   *  stiller Projekt-Rabatt, docs/specs/offerte-neu.md §3.2). */
-  discountsExplicit?: boolean
-  /** Maske «Offerte neu»: Waren mit `pos` speichern (offerte-neu §9). */
-  warenReihenfolge?: boolean
 }
 
 export function buildCreateQuotePayload(f: CreateQuoteInput): Record<string, unknown> {
-  const [materialRows, extraProducts] = waren(f.materialRows, f.extraProducts, f.warenReihenfolge)
+  const [materialRows, extraProducts] = mitPlatz(f.materialRows, f.extraProducts)
   return {
     project_name: f.projectName,
     project_id: f.projectId,
@@ -237,7 +223,9 @@ export function buildCreateQuotePayload(f: CreateQuoteInput): Record<string, unk
     notes: f.notes || null,
     product_description: f.productDescription.trim() || null,
     quote_type: f.quoteType,
-    ...(f.discountsExplicit ? { discounts_explicit: true } : {}),
+    // Rabattfelder gelten wie eingegeben, auch eine 0 — kein stiller Projekt-Rabatt
+    // (docs/specs/offerte-neu.md §3.2).
+    discounts_explicit: true,
   }
 }
 
@@ -318,13 +306,10 @@ export interface EditQuoteInput {
   /** 'offerte' | 'richtofferte'. undefined => Typ nicht anfassen (Feature aus oder
    *  Offerte nicht mehr im Entwurf — dann zeigt die Maske keinen Umschalter). */
   quoteType?: 'offerte' | 'richtofferte'
-  /** Maske «Offerte neu»: Waren mit `pos` speichern (offerte-neu §9). Ohne gehen die
-   *  Plätze verloren, und die Offerte druckt wieder Material vor freien Positionen. */
-  warenReihenfolge?: boolean
 }
 
 export function buildEditQuotePayload(f: EditQuoteInput): Record<string, unknown> {
-  const [materialRows, extraProducts] = waren(f.materialRows, f.extraProducts, f.warenReihenfolge)
+  const [materialRows, extraProducts] = mitPlatz(f.materialRows, f.extraProducts)
   return {
     labor_items: editLaborItems(f.laborRows),
     material_items: editMaterialItems(materialRows),

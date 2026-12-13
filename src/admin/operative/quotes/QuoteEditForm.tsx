@@ -5,9 +5,9 @@
 // änderbar und Fahrtkosten sind eigene Zeilen. Ungespeicherte Änderungen hält ein
 // eigener localStorage-Entwurf je Offerte fest (quoteEditDraft.ts, seit WS-28).
 //
-// Beta «Offerte neu» (docs/specs/offerte-neu.md §7): mit dem Flag zeigt die Maske die
-// Positionen in der neuen Gliederung mit Live-Kalkulation (neu/OfferteNeuBearbeiten).
-// Zustand, Entwurf, Kunde und Speichern bleiben hier — nur die Ansicht wechselt.
+// Die Positionen zeigt die Maske «Offerte neu» mit Live-Kalkulation
+// (neu/OfferteNeuBearbeiten, docs/specs/offerte-neu.md §7); die alte Maske ist seit
+// 2026-12-11 entfernt (§8). Zustand, Entwurf, Kunde und Speichern bleiben hier.
 
 import { useEffect, useRef, useState } from 'react'
 import { updateQuote } from '../../../api/admin/quotes'
@@ -17,16 +17,11 @@ import { fmtCHF } from '../../utils/format'
 import { factorToPct } from '../../utils/quotePricing'
 import { InfoHint } from '../../components/InfoHint'
 import { CustomerCombobox } from '../CustomerCombobox'
-import { MaterialCombobox } from '../MaterialCombobox'
 import { PdfExtractionReviewModal } from '../PdfExtractionReviewModal'
 import type { ConfirmedExtraProduct } from '../pdfExtractionRows'
-import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset } from '../QuoteFormParts'
 import { skontoValidationError } from '../quoteFormPruefung'
-import { AutoGrowTextarea, RowReorder } from '../QuoteRowControls'
-import { useReorder } from '../useReorder'
-import { ZeilenFeld } from '../ZeilenFeld'
-import { BonusBaseHint, ExtraProductsFieldset, InstallationFieldset, LaborFieldset, MaterialFilters, MaterialLegend, OPTIONAL_HINT, QuoteTextFields, SpecialPositionsFieldset } from './QuoteFieldsets'
-import { CHECKBOX_LABEL_STYLE, FIELDSET_STYLE, LEGEND_STYLE } from './quoteFieldsetStyles'
+import { QuoteTextFields } from './QuoteFieldsets'
+import { FIELDSET_STYLE, LEGEND_STYLE } from './quoteFieldsetStyles'
 import { buildEditQuotePayload, specialModeFromUnit } from './quotePayload'
 import type { EditQuoteInput } from './quotePayload'
 import {
@@ -127,8 +122,6 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
   const typeSwitchable = master.richtoffAvailable && !quote.sent_at
 
   const customers = useKundenstamm()
-  const [materialSupplierFilter, setMaterialSupplierFilter] = useState('')
-  const [materialCategoryFilter, setMaterialCategoryFilter] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -146,10 +139,6 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       gruppe: c.gruppe,
     })))
   })
-
-  // Verschieben (Griff + ▲/▼) für Material- und Freie-Positions-Zeilen.
-  const materialReorder = useReorder(material.set)
-  const extraReorder = useReorder(extraProducts.set)
 
   // ── Dirty-Check ──
   // Der Aufrufer (Projekt-Dialog) erfährt darüber, ob ein Klick neben das Fenster
@@ -227,21 +216,6 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
     onCancel()
   }
 
-  // Katalog-Material an die (Freitext-)Materialliste anhängen: art_nr wird beim
-  // Bearbeiten NICHT gespeichert (das PATCH erwartet aufgelöste Zeilen), daher lösen
-  // wir Name + VK (calc_vk, sonst unit_price) client-seitig auf.
-  function addCatalogMaterial(artNr: string) {
-    const m = master.materials.find(x => String(x.art_nr) === String(artNr))
-    if (!m) return
-    material.add({
-      description: m.name,
-      quantity: '1',
-      unit: m.unit || 'Stk',
-      unit_price: String(m.calc_vk ?? m.unit_price ?? 0),
-    })
-  }
-
-  const neu = master.offerteNeu
   // Ein Payload für Speichern und Live-Kalkulation — sonst rechnete die Summenleiste
   // mit etwas anderem, als dann gespeichert wird.
   function payloadInput(): EditQuoteInput {
@@ -256,10 +230,9 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       laborDiscount, materialDiscount, fixedPrice,
       skontoActive, skontoPct, skontoDays, notes, productDescription, customerId,
       quoteType: typeSwitchable ? quoteType : undefined,
-      warenReihenfolge: neu,
     }
   }
-  const vorschau = useOffertenVorschau(neu ? vorschauPayload(buildEditQuotePayload(payloadInput())) : null, quote.id)
+  const vorschau = useOffertenVorschau(vorschauPayload(buildEditQuotePayload(payloadInput())), quote.id)
   const kalkulationRef = useRef<HTMLElement>(null)
 
   async function handleSave() {
@@ -353,174 +326,25 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         </div>
       </fieldset>
 
-      {neu ? (
-        <OfferteNeuBearbeiten
-          vorschau={vorschau}
-          master={master}
-          labor={labor} material={material} extraProducts={extraProducts}
-          extraCharges={extraCharges} travel={travel} installation={installation} special={special}
-          pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
-          pdfFileRef={pdf.fileRef}
-          rabatte={{
-            lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
-            setLohn: setLaborDiscount, setWaren: setMaterialDiscount, setFixpreis: setFixedPrice,
-          }}
-          skonto={{
-            aktiv: skontoActive, pct: skontoPct, tage: skontoDays, fehler: skontoError,
-            setAktiv: v => { setSkontoActive(v); setSkontoError('') },
-            setPct: v => { setSkontoPct(v); setSkontoError('') },
-            setTage: v => { setSkontoDays(v); setSkontoError('') },
-          }}
-          kalkulationRef={kalkulationRef}
-        />
-      ) : (<>
-      <LaborFieldset
-        rows={labor.rows}
-        roles={master.roles}
-        montageEnabled={master.montageEnabled}
-        onRoleChange={(i, name) => {
-          const role = master.roles.find(r => r.name === name)
-          labor.update(i, role
-            ? { description: name, unit_price: String(role.hourly_rate) }
-            : { description: name })
+      <OfferteNeuBearbeiten
+        vorschau={vorschau}
+        master={master}
+        labor={labor} material={material} extraProducts={extraProducts}
+        extraCharges={extraCharges} travel={travel} installation={installation} special={special}
+        pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
+        pdfFileRef={pdf.fileRef}
+        rabatte={{
+          lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
+          setLohn: setLaborDiscount, setWaren: setMaterialDiscount, setFixpreis: setFixedPrice,
         }}
-        onQuantityChange={(i, v) => labor.update(i, { quantity: v })}
-        onHiddenChange={(i, v) => labor.update(i, { hidden: v })}
-        onRemove={labor.remove}
-        onAdd={() => labor.add({ description: '', quantity: '', unit_price: '', hidden: false })}
-        rateField={(row, i) => (
-          <ZeilenFeld titel="CHF/h" kopf={i === 0} style={{ flex: 1 }}>
-            <input className="admin-form-input" placeholder="CHF/h" aria-label="CHF/h" value={row.unit_price}
-              onChange={e => labor.update(i, { unit_price: e.target.value })} />
-          </ZeilenFeld>
-        )}
+        skonto={{
+          aktiv: skontoActive, pct: skontoPct, tage: skontoDays, fehler: skontoError,
+          setAktiv: v => { setSkontoActive(v); setSkontoError('') },
+          setPct: v => { setSkontoPct(v); setSkontoError('') },
+          setTage: v => { setSkontoDays(v); setSkontoError('') },
+        }}
+        kalkulationRef={kalkulationRef}
       />
-
-      {/* Material: aufgelöste Zeilen. Der Katalog hängt unten als Picker dran —
-          er löst Name und VK client-seitig auf, weil das PATCH keine art_nr kennt. */}
-      <fieldset style={FIELDSET_STYLE}>
-        <MaterialLegend />
-        {material.rows.map((row, i) => (
-          <div key={i} className="quote-row" {...materialReorder.rowProps(i)}>
-            <RowReorder index={i} count={material.rows.length} moveRow={materialReorder.moveRow} handleProps={materialReorder.handleProps} />
-            <ZeilenFeld titel="Bezeichnung" kopf={i === 0} className="quote-main" style={{ flex: 3, minWidth: 180 }}>
-              <AutoGrowTextarea className="admin-form-input" placeholder="Bezeichnung" value={row.description}
-                onChange={v => material.update(i, { description: v })} />
-            </ZeilenFeld>
-            <ZeilenFeld titel="Menge" kopf={i === 0} style={{ flex: 1, minWidth: 60 }}>
-              <input className="admin-form-input" placeholder="Menge" aria-label="Menge" value={row.quantity}
-                onChange={e => material.update(i, { quantity: e.target.value })} />
-            </ZeilenFeld>
-            <ZeilenFeld titel="Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 60 }}>
-              <input className="admin-form-input" placeholder="Einheit" aria-label="Einheit" value={row.unit}
-                onChange={e => material.update(i, { unit: e.target.value })} />
-            </ZeilenFeld>
-            <ZeilenFeld titel="Preis/Einheit" kopf={i === 0} style={{ flex: 1, minWidth: 80 }}>
-              <input className="admin-form-input" placeholder="CHF/Stk" aria-label="Preis/Einheit" value={row.unit_price}
-                onChange={e => material.update(i, { unit_price: e.target.value })} />
-            </ZeilenFeld>
-            <BonusBaseHint base={row.bonusBaseUnitPrice} />
-            {master.optionalEnabled && (
-              <label style={CHECKBOX_LABEL_STYLE} title={OPTIONAL_HINT}>
-                <input type="checkbox" checked={!!row.optional} onChange={e => material.update(i, { optional: e.target.checked })} />
-                Option
-              </label>
-            )}
-            <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => material.remove(i)}>✕</button>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
-          <button className="admin-btn admin-btn-secondary admin-btn-sm"
-            onClick={() => material.add({ description: '', quantity: '', unit: 'Stk', unit_price: '' })}>+ Materialposition</button>
-          <div style={{ flex: 1, minWidth: 220, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <MaterialFilters
-              supplierOptions={master.supplierOptions}
-              categories={master.categories}
-              supplierFilter={materialSupplierFilter}
-              categoryFilter={materialCategoryFilter}
-              onSupplierChange={setMaterialSupplierFilter}
-              onCategoryChange={setMaterialCategoryFilter}
-              labelled
-            />
-            <div style={{ flexBasis: '100%', minWidth: 220 }}>
-              <MaterialCombobox
-                materials={master.materials}
-                supplierMap={master.supplierMap}
-                supplierFilter={materialSupplierFilter}
-                categoryFilter={materialCategoryFilter}
-                value=""
-                onChange={artNr => { if (artNr) addCatalogMaterial(artNr) }}
-              />
-            </div>
-          </div>
-        </div>
-      </fieldset>
-
-      <ExtraProductsFieldset
-        rows={extraProducts.rows}
-        optionalEnabled={master.optionalEnabled}
-        reorder={extraReorder}
-        onUpdate={extraProducts.update}
-        onRemove={extraProducts.remove}
-        onAdd={() => extraProducts.add({ description: '', quantity: '1', unit: 'Stk', unit_price: '' })}
-        uploading={pdf.uploading}
-        pdfError={pdf.pdfError}
-        fileRef={pdf.fileRef}
-        onPickPdf={pdf.handlePdfUpload}
-      />
-
-      <DescPriceFieldset
-        title="Sonderaufwände"
-        rows={extraCharges.rows}
-        onChange={extraCharges.reset}
-        addLabel="+ Sonderaufwand"
-      />
-
-      <DescPriceFieldset
-        title="Fahrtkosten"
-        rows={travel.rows}
-        onChange={travel.reset}
-        addLabel="+ Fahrtkosten"
-        defaultDescription="Fahrtpauschale"
-      />
-
-      <InstallationFieldset
-        rows={installation.rows}
-        templates={master.installationTemplates}
-        onChange={installation.reset}
-      />
-
-      {/* Sonderpositionen: rendert wenn Feature aktiv ODER bereits Positionen
-          vorhanden sind — eine alte Offerte darf ihre Zeilen nicht verlieren,
-          nur weil das Flag inzwischen aus ist. */}
-      {(master.specialEnabled || special.rows.length > 0) && (
-        <SpecialPositionsFieldset
-          rows={special.rows}
-          templates={master.specialTemplates}
-          onChange={special.reset}
-        />
-      )}
-
-      <DiscountsFieldset
-        laborDiscount={laborDiscount}
-        materialDiscount={materialDiscount}
-        fixedPrice={fixedPrice}
-        onLaborChange={setLaborDiscount}
-        onMaterialChange={setMaterialDiscount}
-        onFixedPriceChange={setFixedPrice}
-      />
-
-      <SkontoFieldset
-        skontoActive={skontoActive}
-        skontoPct={skontoPct}
-        skontoDays={skontoDays}
-        error={skontoError}
-        onActiveChange={v => { setSkontoActive(v); setSkontoError('') }}
-        onPctChange={v => { setSkontoPct(v); setSkontoError('') }}
-        onDaysChange={v => { setSkontoDays(v); setSkontoError('') }}
-      />
-
-      </>)}
 
       <QuoteTextFields
         productDescription={productDescription}
@@ -537,10 +361,8 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         </button>
         <button className="admin-btn admin-btn-secondary" onClick={cancel} disabled={saving}>Abbrechen</button>
       </div>
-      {neu && (
-        <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
-          onZurKalkulation={() => kalkulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-      )}
+      <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
+        onZurKalkulation={() => kalkulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
 
       {pdf.pdfReview && (
         <PdfExtractionReviewModal

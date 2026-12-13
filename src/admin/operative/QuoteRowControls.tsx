@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { CSSProperties, DragEvent } from 'react'
+import type { CSSProperties } from 'react'
 
 // ── Automatisch mitwachsendes Textfeld ─────────────────────────────
 // Ersatz für ein einzeiliges <input> in den Positionszeilen: statt lange
@@ -43,49 +43,5 @@ export function AutoGrowTextarea({ value, onChange, placeholder, className, styl
       // allein der Inhalt. Lange Wörter/Zeilen brechen um statt zu überlaufen.
       style={{ resize: 'none', overflow: 'hidden', whiteSpace: 'pre-wrap', wordBreak: 'break-word', ...style }}
     />
-  )
-}
-
-interface RowReorderProps {
-  index: number
-  count: number
-  moveRow: (from: number, to: number) => void
-  handleProps: (i: number) => {
-    draggable: boolean
-    onDragStart: (e: DragEvent) => void
-    onDragEnd: () => void
-  }
-}
-
-// Griff + ▲/▼ am Zeilenanfang. Auf Touch-Geräten wird der Griff per CSS
-// ausgeblendet (nativer Drag greift dort nicht) — dort verschiebt man mit den
-// Pfeilen. Als erstes Kind der .quote-row platzieren.
-export function RowReorder({ index, count, moveRow, handleProps }: RowReorderProps) {
-  return (
-    <span className="quote-row-reorder">
-      <span
-        {...handleProps(index)}
-        className="quote-drag-handle"
-        role="button"
-        aria-label="Zeile zum Verschieben ziehen"
-        title="Ziehen zum Verschieben"
-      >⠿</span>
-      <button
-        type="button"
-        className="admin-btn admin-btn-secondary admin-btn-sm quote-move-btn"
-        onClick={() => moveRow(index, index - 1)}
-        disabled={index === 0}
-        aria-label="Position nach oben"
-        title="Nach oben"
-      >▲</button>
-      <button
-        type="button"
-        className="admin-btn admin-btn-secondary admin-btn-sm quote-move-btn"
-        onClick={() => moveRow(index, index + 1)}
-        disabled={index === count - 1}
-        aria-label="Position nach unten"
-        title="Nach unten"
-      >▼</button>
-    </span>
   )
 }

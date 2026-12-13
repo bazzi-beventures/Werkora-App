@@ -1,7 +1,7 @@
 // Eine Inventur im Büro (Spec §9). Offen und dem Büro zugeteilt: hier ausfüllen. Offen bei
 // einer Person: warten, bis sie einreicht (das Büro darf trotzdem ausfüllen, etwa wenn es
 // mit ihr zusammen zählt). Eingereicht: je Abweichung entscheiden — ausbuchen, als defekt
-// führen, ins Magazin, Fund aufnehmen oder «bleibt, wird gesucht» — und abschliessen;
+// führen, ins Lager, Fund aufnehmen oder «bleibt, wird gesucht» — und abschliessen;
 // erst dann wird gebucht (`ref = inventur:<id>`).
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'

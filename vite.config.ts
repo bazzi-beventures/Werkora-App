@@ -84,8 +84,11 @@ const BOOT_SCRIPT_HASH = createHash('sha256').update(BOOT_SCRIPT_BODY).digest('b
 // Spec M1) — die Google-Hosts stehen bewusst NICHT mehr in style-src/font-src,
 // damit ein wieder eingeschleppter fonts.googleapis.com-Import im Prod-Build
 // blockiert wird statt still IPs an Google zu senden.
-// frame-ancestors wird via X-Frame-Options im Backend gesetzt — im <meta>-Tag
-// wird die Direktive vom Browser ignoriert.
+// frame-ancestors fehlt hier mit Absicht: im <meta>-Tag ignoriert der Browser
+// die Direktive. Als echter Header steht sie in public/_headers — wirksam erst
+// auf Railway Websites, GitHub Pages setzt keine eigenen Header
+// (docs/specs/frontend-hosting-railway-websites.md §5.3). Der X-Frame-Options-
+// Header des Backends deckt nur die API-Antworten.
 const CSP_META = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-${BOOT_SCRIPT_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; base-uri 'self'; form-action 'self'; object-src 'none'" />`
 
 // GitHub Pages liefert am Wurzelpfad `index.html` aus. Rollup benennt seinen
@@ -122,7 +125,14 @@ export default defineConfig(({ command }) => ({
   base: BASE_PATH,
   build: {
     outDir: OUT_DIR,
-    rollupOptions: { input: path.resolve(PAKET_WURZEL, ENTRY_HTML) },
+    rollupOptions: {
+      input: path.resolve(PAKET_WURZEL, ENTRY_HTML),
+      // Nur Buchstaben und Ziffern im Datei-Hash. Der Standard (base64) bringt
+      // auch «_» und «-»; Railway erkennt solche Namen nicht als gehasht und
+      // liefert sie mit max-age=0 statt immutable aus (Befund P2,
+      // docs/specs/frontend-hosting-railway-websites.md §7.3).
+      output: { hashCharacters: 'base36' },
+    },
   },
   plugins: [
     renameAdminEntry,

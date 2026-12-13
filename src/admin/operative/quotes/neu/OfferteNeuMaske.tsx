@@ -1,8 +1,6 @@
-// Maske «Offerte neu» (Beta `offerte_neu`, docs/specs/offerte-neu.md): die Positionen
-// in drei Blöcken und die Kalkulation daneben. Zustand, Entwurf und Speichern bleiben
-// in QuoteCreateForm — diese Maske ist nur eine andere Ansicht derselben Zeilen, damit
-// ein Zurückschalten auf die alte Maske nichts verliert. Beim Bearbeiten:
-// OfferteNeuBearbeiten.tsx (§7).
+// Maske «Offerte neu» (docs/specs/offerte-neu.md): die Positionen in drei Blöcken und
+// die Kalkulation daneben. Zustand, Entwurf und Speichern bleiben in QuoteCreateForm.
+// Beim Bearbeiten: OfferteNeuBearbeiten.tsx (§7).
 
 import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'

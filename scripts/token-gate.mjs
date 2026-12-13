@@ -76,7 +76,7 @@ import { join, relative } from 'node:path'
 // und sind damit in beiden Themes richtig statt nur im hellen. 2026-10-02: das
 // «Neue Version verfügbar»-Banner ist weg und mit ihm drei Inline-Hexwerte.
 // Nur senken.
-const HEX_BUDGET = 107
+const HEX_BUDGET = 102
 
 // Bestand am 2026-08-27, nach dem Aufräumen der Phantom-Tokens: nur noch die
 // 11 Stellen mit echtem Laufzeit-Token (siehe 3 oben). Nur senken.

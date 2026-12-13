@@ -26,7 +26,7 @@ export function FahrzeugDialog({ fahrzeug, onClose, onUmbuchen, onVorgaenge }: {
   onClose: () => void
   /** «Vorgänge zu diesem Fahrzeug →» (Operativ → Betriebsmaterial, Übergaben gefiltert). */
   onVorgaenge: (vehicleId: string) => void
-  /** Ein Stück an Bord umbuchen (ins Magazin, auf ein anderes Fahrzeug). */
+  /** Ein Stück an Bord umbuchen (ins Lager, auf ein anderes Fahrzeug). */
   onUmbuchen: (zeile: ImAnBord, vehicleId: string) => void
 }) {
   const neu = fahrzeug === null

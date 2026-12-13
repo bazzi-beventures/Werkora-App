@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getAdminAbsences, approveAbsence, rejectAbsence, Absence, DECIDE_BLOCK_TEXT } from '../../api/admin'
+import { getAdminAbsences, approveAbsence, rejectAbsence, createAbsenceAdmin, updateAbsenceAdmin, deleteAbsenceAdmin, Absence, AbsenzFelder, DECIDE_BLOCK_TEXT } from '../../api/admin'
 import AbsenceCalendar from './AbsenceCalendar'
 import { countWorkdays } from '../utils/calendarHelpers'
 import { absenzDauer } from '../../shared/halberTag'
@@ -10,13 +10,9 @@ import { ToastHost } from '../components/ToastHost'
 import { BefundListe } from '../ferienplanung/BefundListe'
 import { hatHartenBefund } from '../ferienplanung/befundText'
 import { UebersteuernDialog } from '../ferienplanung/UebersteuernDialog'
-
-const TYPE_LABELS: Record<string, string> = {
-  vacation: 'Urlaub',
-  sick: 'Krankheit',
-  military: 'Militärdienst',
-  other: 'Sonstiges',
-}
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { absenzLabel } from '../../shared/absenzArten'
+import { AbsenzDialog } from './AbsenzDialog'
 
 function fmt(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -79,6 +75,22 @@ function AbsenceActions({ a, acting, onApprove, onReject }: {
   )
 }
 
+// Ändern/Stornieren einer genehmigten Absenz (Paket 2) — dieselbe Sperre wie die
+// Freigabe: über die eigene Absenz entscheidet jemand anderes.
+function PflegeActions({ a, onAendern, onStornieren }: {
+  a: Absence
+  onAendern: (a: Absence) => void
+  onStornieren: (a: Absence) => void
+}) {
+  if (a.decide_block) return null
+  return (
+    <>
+      <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => onAendern(a)}>Ändern</button>
+      <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => onStornieren(a)}>Stornieren</button>
+    </>
+  )
+}
+
 type TabType = 'requested' | 'approved' | 'rejected' | 'calendar'
 
 // Datum als Sprung in die Einsatzplanung (WW-58): wer Ferien freigibt, will
@@ -90,6 +102,7 @@ function DateLink({ iso, onOpen }: { iso: string; onOpen?: (iso: string) => void
     <button
       type="button"
       className="admin-link-btn"
+      style={{ padding: 0, background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', font: 'inherit', textAlign: 'left' }}
       title="In der Einsatzplanung zeigen, wer sonst abwesend ist"
       onClick={() => onOpen(iso)}
     >
@@ -111,6 +124,10 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
   // Ferienplanung: Freigabe trotz hartem Befund braucht eine Begründung.
   const [uebersteuern, setUebersteuern] = useState<Absence | null>(null)
   const { toast, showToast } = useToast()
+  // Paket 2: erfassen (true), ändern (Absence), stornieren (Absence).
+  const [dialog, setDialog] = useState<Absence | true | null>(null)
+  const [storno, setStorno] = useState<Absence | null>(null)
+  const [pflegeBusy, setPflegeBusy] = useState(false)
 
   const [calendarAbsences, setCalendarAbsences] = useState<Absence[]>([])
   const [calendarLoading, setCalendarLoading] = useState(false)
@@ -157,6 +174,7 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
       onBadgeChange?.()
     } catch {
       showToast('Fehler beim Genehmigen', 'error')
+      load()
     } finally {
       setActing(null)
     }
@@ -171,8 +189,43 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
       onBadgeChange?.()
     } catch {
       showToast('Fehler beim Ablehnen', 'error')
+      load()
     } finally {
       setActing(null)
+    }
+  }
+
+  async function handleSpeichern(staffId: string | null, felder: AbsenzFelder) {
+    setPflegeBusy(true)
+    try {
+      if (dialog && dialog !== true) await updateAbsenceAdmin(dialog.id, felder)
+      else if (staffId) await createAbsenceAdmin(staffId, felder)
+      showToast(dialog === true ? 'Absenz erfasst' : 'Absenz geändert', 'success')
+      setDialog(null)
+      setCalendarLoaded(false)
+      load()
+      onBadgeChange?.()
+    } catch {
+      showToast('Speichern fehlgeschlagen', 'error')
+    } finally {
+      setPflegeBusy(false)
+    }
+  }
+
+  async function handleStornieren() {
+    if (!storno) return
+    setPflegeBusy(true)
+    try {
+      await deleteAbsenceAdmin(storno.id)
+      showToast('Absenz storniert', 'success')
+      setStorno(null)
+      setCalendarLoaded(false)
+      load()
+      onBadgeChange?.()
+    } catch {
+      showToast('Stornieren fehlgeschlagen', 'error')
+    } finally {
+      setPflegeBusy(false)
     }
   }
 
@@ -192,6 +245,9 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
             {tab === 'calendar' ? 'Kalenderansicht' : `${absences.length} Einträge`}
           </div>
         </div>
+        <button className="admin-btn admin-btn-primary admin-btn-sm" onClick={() => setDialog(true)}>
+          + Abwesenheit erfassen
+        </button>
       </div>
 
       {/* Tabs — flexWrap, weil vier Buttons auf 375px sonst aus dem Viewport
@@ -226,13 +282,18 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
                     <StatusBadge status={a.status} />
                   </div>
                   <BefundListe befunde={a.befunde} />
-                  <div className="admin-card-meta">{TYPE_LABELS[a.absence_type] ?? a.absence_type}</div>
+                  <div className="admin-card-meta">{absenzLabel(a.absence_type)}</div>
                   <div className="admin-card-meta">
                     <DateLink iso={a.start_date} onOpen={onOpenSchedule} /> – <DateLink iso={a.end_date} onOpen={onOpenSchedule} /> · {dayCount(a.start_date, a.end_date, canton, a.half_day)}
                   </div>
                   {tab === 'requested' && (
                     <div className="admin-card-actions">
                       <AbsenceActions a={a} acting={acting} onApprove={handleApprove} onReject={handleReject} />
+                    </div>
+                  )}
+                  {tab === 'approved' && (
+                    <div className="admin-card-actions">
+                      <PflegeActions a={a} onAendern={setDialog} onStornieren={setStorno} />
                     </div>
                   )}
                 </>
@@ -248,7 +309,7 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
                   <th>Bis</th>
                   <th>Dauer</th>
                   <th>Status</th>
-                  {tab === 'requested' && <th>Aktionen</th>}
+                  {tab !== 'rejected' && <th>Aktionen</th>}
                 </tr>
               </thead>
               <tbody>
@@ -257,15 +318,17 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
                 ) : absences.map(a => (
                   <tr key={a.id}>
                     <td><strong>{a.staff_name}</strong><BefundListe befunde={a.befunde} /></td>
-                    <td>{TYPE_LABELS[a.absence_type] ?? a.absence_type}</td>
+                    <td>{absenzLabel(a.absence_type)}{a.anteil_prozent ? ` (${a.anteil_prozent} %)` : ''}{a.beleg_vorhanden ? ' · Beleg ✓' : ''}</td>
                     <td><DateLink iso={a.start_date} onOpen={onOpenSchedule} /></td>
                     <td><DateLink iso={a.end_date} onOpen={onOpenSchedule} /></td>
                     <td style={{ color: 'var(--muted)' }}>{dayCount(a.start_date, a.end_date, canton, a.half_day)}</td>
                     <td><StatusBadge status={a.status} /></td>
-                    {tab === 'requested' && (
+                    {tab !== 'rejected' && (
                       <td>
                         <div style={{ display: 'flex', gap: 6 }}>
-                          <AbsenceActions a={a} acting={acting} onApprove={handleApprove} onReject={handleReject} />
+                          {tab === 'requested'
+                            ? <AbsenceActions a={a} acting={acting} onApprove={handleApprove} onReject={handleReject} />
+                            : <PflegeActions a={a} onAendern={setDialog} onStornieren={setStorno} />}
                         </div>
                       </td>
                     )}
@@ -281,6 +344,16 @@ export default function AbsencesScreen({ onBadgeChange, canton = 'ZH', onOpenSch
         <UebersteuernDialog name={uebersteuern.staff_name} befunde={uebersteuern.befunde ?? []}
           onAbbrechen={() => setUebersteuern(null)}
           onBestaetigen={grund => void handleApprove(uebersteuern.id, grund)} />
+      )}
+      {dialog && (
+        <AbsenzDialog absenz={dialog === true ? undefined : dialog} busy={pflegeBusy}
+          onSpeichern={(id, f) => void handleSpeichern(id, f)} onAbbrechen={() => setDialog(null)} />
+      )}
+      {storno && (
+        <ConfirmDialog title="Absenz stornieren"
+          message={`${storno.staff_name}: ${absenzLabel(storno.absence_type)} ${fmt(storno.start_date)} – ${fmt(storno.end_date)} wird gelöscht.`}
+          confirmLabel="Stornieren" variant="danger" busy={pflegeBusy}
+          onConfirm={() => void handleStornieren()} onCancel={() => setStorno(null)} />
       )}
       <ToastHost toast={toast} />
     </div>

@@ -62,6 +62,6 @@ export function useVerschieben(moveRow: (from: number, to: number) => void) {
   return { moveRow, handleProps, rowProps }
 }
 
-/** Was `useReorder` liefert — als eigener Typ, damit Sektionen es als Prop
- *  durchreichen können (QuoteFieldsets). */
+/** Was `useReorder` liefert — als eigener Typ, damit Karten es als Prop
+ *  durchreichen können (quotes/neu/WarenTeile). */
 export type Reorder = ReturnType<typeof useReorder<never>>

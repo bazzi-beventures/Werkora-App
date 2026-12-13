@@ -228,6 +228,9 @@ const ACTION_LABELS: Record<string, string> = {
   admin_bulk_clock_in: 'Sammel-Einstempelung',
   admin_export_timesheets: 'Stundenrapport exportiert',
   admin_approve_absence: 'Absenz freigegeben',
+  admin_create_absence: 'Absenz für Mitarbeiter erfasst',
+  admin_update_absence: 'Absenz geändert',
+  admin_delete_absence: 'Absenz storniert',
   admin_reject_absence: 'Absenz abgelehnt',
 
   // ── bexio-Anbindung (Reiter «bexio» der Betreiber-Seite) ──
@@ -447,6 +450,7 @@ const ACTION_LABELS: Record<string, string> = {
 
   // ── Zeit (Fortsetzung) ──
   create_absence: 'Absenz erfasst',
+  withdraw_absence: 'Absenz-Antrag zurückgezogen',
   zeit_recorded_at_verworfen: 'Zeitstempel verworfen',
 
   // ── Material (Fortsetzung) ──

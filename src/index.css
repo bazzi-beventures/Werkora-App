@@ -176,7 +176,7 @@ html, body, #root {
   -webkit-font-smoothing: antialiased;
 }
 
-button { cursor: pointer; font-family: var(--font); }
+button { cursor: pointer; font-family: var(--font); border: 1px solid var(--border); }
 input, textarea { font-family: var(--font); color: var(--text); }
 
 /* ── SCREEN WRAPPER ─────────────────────────────── */

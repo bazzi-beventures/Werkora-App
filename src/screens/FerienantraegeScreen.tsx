@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { absenzLabel } from '../shared/absenzArten'
 import { approveAbsence, DECIDE_BLOCK_TEXT, getAdminAbsences, rejectAbsence, type Absence } from '../api/admin/absences'
 import { ApiError } from '../api/client'
 import { countWorkdays } from '../admin/utils/calendarHelpers'
@@ -21,12 +22,6 @@ interface Props {
   onLoggedOut: () => void
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  vacation: 'Ferien',
-  sick: 'Krankheit',
-  military: 'Militärdienst',
-  other: 'Sonstiges',
-}
 
 function dayCount(start: string, end: string, canton: string): string {
   const d = countWorkdays(start, end, canton)
@@ -101,7 +96,7 @@ export default function FerienantraegeScreen({ logoUrl, canton = 'ZH', onBack, o
           <div key={a.id} className="menu-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
             <div style={{ fontWeight: 600 }}>{a.staff_name}</div>
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-              {TYPE_LABELS[a.absence_type] ?? a.absence_type} · {fmtTag(a.start_date, '')} – {fmtTag(a.end_date, '')}
+              {absenzLabel(a.absence_type)} · {fmtTag(a.start_date, '')} – {fmtTag(a.end_date, '')}
               {' · '}{dayCount(a.start_date, a.end_date, canton)}
             </div>
             {a.note && <div style={{ fontSize: 13 }}>{a.note}</div>}

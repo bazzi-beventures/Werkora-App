@@ -9,7 +9,7 @@
 // Dieselbe Regel wie services/waren_reihenfolge.py (Offerte, AB, Rechnung):
 //   * Zeilen mit `pos` nach `pos`;
 //   * Zeilen ohne `pos` danach, wie bisher erst Material, dann freie Positionen.
-// Ohne `pos` (Bestand, alte Maske, frisch eingelesene PDF-Zeilen) ändert sich also nichts.
+// Ohne `pos` (Bestand, frisch eingelesene PDF-Zeilen) ändert sich also nichts.
 //
 // Katalog-Material steht nie innerhalb einer Zeilengruppe (Titel aus der Lieferanten-
 // PDF, z.B. «Griesser Metallic»): sonst wäre unklar, zu welchem Lieferanten der Titel
@@ -95,15 +95,4 @@ export function posFuer<T extends MitPos>(rows: T[], art: WarenArt, order: Waren
 export function mitPlatz<M extends MitPos, F extends MitPos>(material: M[], frei: F[]): [M[], F[]] {
   const order = warenReihenfolge(material, frei)
   return [posFuer(material, 'katalog', order), posFuer(frei, 'frei', order)]
-}
-
-/** Beide Listen ohne `pos` — die alte Maske zeigt Material vor den freien Positionen
- *  und speichert genau das (der Server druckt Zeilen ohne `pos` in dieser Folge). */
-export function ohnePlatz<T extends MitPos>(rows: T[]): T[] {
-  return rows.map(r => {
-    if (r.pos === undefined) return r
-    const rest = { ...r }
-    delete rest.pos
-    return rest
-  })
 }

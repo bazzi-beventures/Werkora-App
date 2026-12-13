@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ABSENZ_ARTEN, absenzLabel } from '../../shared/absenzArten'
 import {
   zeitAction,
   ZeitAction,
@@ -35,12 +36,6 @@ function formatClockIn(isoUtc: string): string {
 
 const today = () => toDateStr(new Date())
 
-const ABSENCE_TYPE_LABELS: Record<AbsenceCreatePayload['absence_type'], string> = {
-  vacation: 'Urlaub',
-  sick: 'Krankheit',
-  military: 'Militärdienst',
-  other: 'Sonstiges',
-}
 
 const STEMPEL_STATE_KEY = 'my-time-stempel-state'
 type StempelState = {
@@ -249,7 +244,7 @@ export default function MyTimeScreen({ user = null, onLoggedOut }: Props) {
     setAbsLoading(true)
     try {
       await createAbsenceRequest({ ...absForm, half_day: halberTagFuer(absForm.date_start, absForm.date_end, absForm.half_day) })
-      showToast(`${ABSENCE_TYPE_LABELS[absForm.absence_type]} wurde eingereicht.`, 'success')
+      showToast(`${absenzLabel(absForm.absence_type)} wurde eingereicht.`, 'success')
       setShowAbsence(false)
       setAbsForm({ absence_type: 'vacation', date_start: today(), date_end: today(), comment: '' })
     } catch (err) {
@@ -394,7 +389,7 @@ export default function MyTimeScreen({ user = null, onLoggedOut }: Props) {
   const moreCards: ActionCard[] = [
     {
       label: 'Absenz beantragen',
-      sub: 'Urlaub, Krankheit oder Sonstiges',
+      sub: 'Ferien, Krankheit oder Sonstiges',
       icon: <IconUsers />,
       iconClass: 'orange',
       onClick: toggleAbsence,
@@ -668,10 +663,7 @@ export default function MyTimeScreen({ user = null, onLoggedOut }: Props) {
                 value={absForm.absence_type}
                 onChange={e => setAbsForm(f => ({ ...f, absence_type: e.target.value as AbsenceCreatePayload['absence_type'] }))}
               >
-                <option value="vacation">Urlaub</option>
-                <option value="sick">Krankheit</option>
-                <option value="military">Militärdienst</option>
-                <option value="other">Sonstiges</option>
+                {ABSENZ_ARTEN.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
               </select>
             </div>
             <div className="admin-form-row">

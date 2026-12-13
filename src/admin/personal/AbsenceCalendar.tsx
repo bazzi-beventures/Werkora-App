@@ -4,22 +4,10 @@ import { Absence } from '../../api/admin'
 import { absenzDauer } from '../../shared/halberTag'
 import { getSwissHolidays, getWeekDays, getMonthDays, toDateStr, isToday } from '../utils/calendarHelpers'
 
-const TYPE_LABELS: Record<string, string> = {
-  vacation: 'Urlaub',
-  sick: 'Krankheit',
-  military: 'Militärdienst',
-  other: 'Sonstiges',
-}
-
-const TYPE_COLORS: Record<string, string> = {
-  vacation: '#3b82f6',
-  sick: '#ef4444',
-  military: '#059669',
-  other: '#6b7280',
-}
+import { ABSENZ_ARTEN, absenzFarbe, absenzLabel } from '../../shared/absenzArten'
 
 function getTypeColor(type: string): string {
-  return TYPE_COLORS[type] ?? '#6b7280'
+  return absenzFarbe(type)
 }
 
 function absenceCoversDay(absence: Absence, day: Date): boolean {
@@ -54,7 +42,7 @@ function AbsenceDetailModal({ absence, onClose }: { absence: Absence; onClose: (
           <div>
             <div className="absence-modal-name">{absence.staff_name}</div>
             <div className="absence-modal-type" style={{ color }}>
-              {TYPE_LABELS[absence.absence_type] ?? absence.absence_type}
+              {absenzLabel(absence.absence_type)}
             </div>
           </div>
           <button className="absence-modal-close" onClick={onClose}>✕</button>
@@ -89,9 +77,9 @@ function AbsenceDetailModal({ absence, onClose }: { absence: Absence; onClose: (
 function CalendarLegend({ canton }: { canton: string }) {
   return (
     <div className="absence-cal-legend">
-      {Object.entries(TYPE_LABELS).map(([type, label]) => (
-        <div key={type} className="absence-cal-legend-item">
-          <span className="absence-cal-legend-dot" style={{ background: TYPE_COLORS[type] }} />
+      {ABSENZ_ARTEN.map(({ value, label, farbe }) => (
+        <div key={value} className="absence-cal-legend-item">
+          <span className="absence-cal-legend-dot" style={{ background: farbe }} />
           {label}
         </div>
       ))}
@@ -155,7 +143,7 @@ function MonthView({
                     <span
                       key={j}
                       className="absence-cal-dot"
-                      title={`${a.staff_name} – ${TYPE_LABELS[a.absence_type] ?? a.absence_type}`}
+                      title={`${a.staff_name} – ${absenzLabel(a.absence_type)}`}
                       style={{
                         background: getTypeColor(a.absence_type),
                         opacity: a.status === 'requested' ? 0.5 : 1,
@@ -169,7 +157,7 @@ function MonthView({
                   <div
                     key={j}
                     className="absence-cal-pill"
-                    title={`${a.staff_name} – ${TYPE_LABELS[a.absence_type] ?? a.absence_type}`}
+                    title={`${a.staff_name} – ${absenzLabel(a.absence_type)}`}
                     style={{
                       background: getTypeColor(a.absence_type),
                       opacity: a.status === 'requested' ? 0.6 : 1,
@@ -250,7 +238,7 @@ function WeekView({
                     {absence && (
                       <div
                         className="absence-cal-week-block"
-                        title={`${TYPE_LABELS[absence.absence_type] ?? absence.absence_type}${absence.status === 'requested' ? ' (pendent)' : ''}`}
+                        title={`${absenzLabel(absence.absence_type)}${absence.status === 'requested' ? ' (pendent)' : ''}`}
                         style={{
                           background: getTypeColor(absence.absence_type),
                           opacity: absence.status === 'requested' ? 0.6 : 1,
@@ -258,7 +246,7 @@ function WeekView({
                         }}
                         onClick={() => onSelect(absence)}
                       >
-                        {TYPE_LABELS[absence.absence_type] ?? absence.absence_type}
+                        {absenzLabel(absence.absence_type)}
                       </div>
                     )}
                   </td>

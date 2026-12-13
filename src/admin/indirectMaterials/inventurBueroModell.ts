@@ -28,7 +28,7 @@ export const ENTSCHEID_TEXT: Record<InventurEntscheid, string> = {
   gestohlen: 'Ausbuchen: gestohlen',
   entsorgt: 'Ausbuchen: entsorgt',
   defekt: 'Als defekt führen',
-  magazin: 'Ins Magazin (defekt)',
+  magazin: 'Ins Lager (defekt)',
   aufnehmen: 'Aufnehmen',
   verwerfen: 'Nicht aufnehmen',
 }

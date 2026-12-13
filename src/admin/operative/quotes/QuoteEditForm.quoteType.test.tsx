@@ -11,6 +11,10 @@ import userEvent from '@testing-library/user-event'
 import { QuoteEditForm } from './QuoteEditForm'
 import type { QuoteDetail } from './quoteTypes'
 
+// Die Live-Kalkulation der Maske ist hier nicht Thema (neu/*.test.tsx prüft sie).
+vi.mock('./neu/useOffertenVorschau', () => ({
+  useOffertenVorschau: () => ({ vorschau: undefined, rechnet: false, fehler: false, vorlaeufig: false }),
+}))
 vi.mock('../../../api/client', () => ({
   apiFetch: vi.fn(async () => []),
   apiFormFetch: vi.fn(async () => ({})),

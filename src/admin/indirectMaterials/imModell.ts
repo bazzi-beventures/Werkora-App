@@ -42,7 +42,7 @@ export const BEWEGUNGS_GRUENDE: Record<string, string> = {
   korrektur: 'Korrektur',
 }
 
-// ─── Orte: Magazin, Fahrzeug oder Person (E4) ───────────────
+// ─── Orte: Lager, Fahrzeug oder Person (E4) ───────────────
 
 /** Ein Ort als Wert eines `<select>`: `magazin`, `fahrzeug:<id>`, `person:<id>`. */
 export function ortWert(art: ImOrtArt, id: string | null): string {
@@ -61,7 +61,7 @@ export interface OrtGruppe {
   optionen: { wert: string; label: string }[]
 }
 
-/** Auswahl für «Standort» und «Nach»: Magazin, aktive Fahrzeuge, aktive Personen.
+/** Auswahl für «Standort» und «Nach»: Lager, aktive Fahrzeuge, aktive Personen.
  *  Ein inaktiver Ort bleibt wählbar, wenn er schon gewählt ist (`behalten`) — sonst
  *  verschwände er beim Bearbeiten still aus dem Feld. */
 export function ortGruppen(fahrzeuge: ImFahrzeug[], personen: ImPerson[], behalten?: string): OrtGruppe[] {
@@ -72,7 +72,7 @@ export function ortGruppen(fahrzeuge: ImFahrzeug[], personen: ImPerson[], behalt
     .filter(p => p.is_active || ortWert('person', p.id) === behalten)
     .map(p => ({ wert: ortWert('person', p.id), label: p.name }))
   return [
-    { label: '', optionen: [{ wert: 'magazin', label: 'Magazin' }] },
+    { label: '', optionen: [{ wert: 'magazin', label: 'Lager' }] },
     ...(fz.length ? [{ label: 'Fahrzeuge', optionen: fz }] : []),
     ...(ps.length ? [{ label: 'Personen', optionen: ps }] : []),
   ]
@@ -87,7 +87,7 @@ export function menge(v: number): string {
 }
 
 /** Spalte «Standort» (§6.2): beim Einzelstück der Ort, beim Mengenartikel die
- *  Verteilung «2 Bus 3 · 1 Magazin». */
+ *  Verteilung «2 Bus 3 · 1 Lager». */
 export function standortText(s: ImStammsatz): string {
   if (!s.is_active) {
     return s.ausscheide_grund ? `Ausgeschieden (${AUSSCHEIDE_GRUENDE[s.ausscheide_grund]})` : 'Ausgeschieden'
@@ -156,7 +156,7 @@ export function datumZeit(iso: string): string {
 
 // ─── Buchen ────────────────────────────────────────────────
 
-/** Ohne eigene Wahl: ins Magazin heisst Rückgabe, sonst Zuteilung. */
+/** Ohne eigene Wahl: ins Lager heisst Rückgabe, sonst Zuteilung. */
 export function grundAutomatisch(art: ImBuchung['art'], nach: string): ImBuchungsGrund {
   if (art === 'zugang') return 'neu'
   if (art === 'abgang') return 'defekt'

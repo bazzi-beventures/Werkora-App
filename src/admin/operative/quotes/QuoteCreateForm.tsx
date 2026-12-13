@@ -1,9 +1,9 @@
 // Neue Offerte erfassen (Charge H2 — aus QuotesScreen.tsx herausgelöst).
 //
-// Der Aufbau: Stammdaten und PDF-Import kommen aus Hooks, die Positions-Sektionen
-// aus QuoteFieldsets (geteilt mit dem Bearbeiten-Formular), der Payload aus
-// quotePayload.ts. Was hier bleibt, ist die Maske selbst: Projektwahl,
-// Materialliste über den Katalog, der localStorage-Entwurf und das Absenden.
+// Der Aufbau: Stammdaten und PDF-Import kommen aus Hooks, die Positionen zeigt die
+// Maske «Offerte neu» mit Live-Kalkulation (neu/OfferteNeuMaske, docs/specs/offerte-neu.md;
+// die alte Maske ist seit 2026-12-11 entfernt), der Payload kommt aus quotePayload.ts.
+// Was hier bleibt: Projektwahl, der localStorage-Entwurf und das Absenden.
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { createQuote } from '../../../api/admin/quotes'
@@ -18,14 +18,8 @@ import type { TravelCostTable } from '../../utils/quotePricing'
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog'
 import { PdfExtractionReviewModal } from '../PdfExtractionReviewModal'
 import type { ConfirmedExtraProduct } from '../pdfExtractionRows'
-import { DescPriceFieldset, DiscountsFieldset, SkontoFieldset } from '../QuoteFormParts'
 import { skontoValidationError } from '../quoteFormPruefung'
-import { useReorder } from '../useReorder'
-import { BetaBadge } from '../../../shared/BetaBadge'
-import {
-  ExtraProductsFieldset, InstallationFieldset, KatalogMaterialFieldset, LaborFieldset,
-  QuoteTextFields, SpecialPositionsFieldset, TravelCostFieldset,
-} from './QuoteFieldsets'
+import { QuoteTextFields } from './QuoteFieldsets'
 import { Summenleiste } from './neu/Kalkulation'
 import { OfferteNeuMaske } from './neu/OfferteNeuMaske'
 import { useOffertenVorschau } from './neu/useOffertenVorschau'
@@ -66,8 +60,6 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
 ) {
   const master = useQuoteMasterData()
   const [projects, setProjects] = useState<ProjectChoice[]>([])
-  const [materialSupplierFilter, setMaterialSupplierFilter] = useState('')
-  const [materialCategoryFilter, setMaterialCategoryFilter] = useState('')
   const [projectName, setProjectName] = useState(lockedProjectName ?? '')
   // Projektnamen dürfen doppelt vorkommen — massgeblich ist die id. Der Name
   // bleibt für Entwurfs-Key und Anzeige. Im gesperrten Modus (aus dem Projekt
@@ -133,10 +125,6 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
     // extraProducts ist je Render ein neues Objekt; append schreibt nur über den stabilen Setter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []))
-
-  // Verschieben (Griff + ▲/▼) für Material- und Freie-Positions-Zeilen.
-  const materialReorder = useReorder(material.set)
-  const extraReorder = useReorder(extraProducts.set)
 
   // localStorage-Slot pro Projekt — im gesperrten Projekt-Modal konstant, im
   // freien Formular wechselt er mit der Projektauswahl.
@@ -265,8 +253,6 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
     draft.drop()
   }
 
-  // Beta «Offerte neu» (docs/specs/offerte-neu.md): dieselben Zeilen, andere Ansicht.
-  const neu = master.offerteNeu
   const selectedProject = projects.find(p => p.id === projectId) ?? projects.find(p => p.name === projectName)
   const distanceKm = selectedProject?.distance_km ?? null
   const hasDistance = distanceKm !== null && distanceKm !== undefined
@@ -285,11 +271,9 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       specialRows: special.rows,
       includeTravelCost, laborDiscount, materialDiscount, fixedPrice,
       skontoActive, skontoPct, skontoDays, notes, productDescription, quoteType,
-      discountsExplicit: neu,
-      warenReihenfolge: neu,
     }
   }
-  const vorschau = useOffertenVorschau(neu && projectName ? buildCreateQuotePayload(payloadInput()) : null)
+  const vorschau = useOffertenVorschau(projectName ? buildCreateQuotePayload(payloadInput()) : null)
   const kalkulationRef = useRef<HTMLElement>(null)
 
   async function handleSubmit() {
@@ -333,7 +317,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
 
   return (
     // `on-formular`: ohne `overflow: hidden` der Karte, sonst läuft die Summenleiste nicht mit.
-    <div className={`admin-table-wrap${neu ? ' on-formular' : ''}`} style={{ padding: 24, position: 'relative' }}>
+    <div className="admin-table-wrap on-formular" style={{ padding: 24, position: 'relative' }}>
       <button
         type="button"
         onClick={requestClose}
@@ -347,7 +331,6 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '0 0 20px' }}>
         <h3 style={{ margin: 0 }}>{quoteType === 'richtofferte' ? 'Neue Richtofferte erstellen' : 'Neue Offerte erstellen'}</h3>
-        {neu && <BetaBadge title="Neue Offert-Maske, die du vor allen anderen testest" />}
         {master.richtoffAvailable && (
           <div role="group" aria-label="Offerten-Typ" style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
             {(['offerte', 'richtofferte'] as const).map(t => (
@@ -430,133 +413,33 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
         </div>
       )}
 
-      {neu ? (
-        <OfferteNeuMaske
-          projektKey={projectId || projectName}
-          vorschau={vorschau}
-          master={master}
-          labor={labor} material={material} extraProducts={extraProducts}
-          extraCharges={extraCharges} installation={installation} special={special}
-          pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
-          pdfFileRef={pdf.fileRef}
-          travel={{
-            distanceKm,
-            amount: vorschau.vorschau?.pauschalen.fahrspesen
-              ?? (hasDistance ? computeTravelCost(Number(distanceKm), travelCostTable) : 0),
-            checked: includeTravelCost,
-            onChange: setIncludeTravelCost,
-          }}
-          rabatte={{
-            lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
-            setLohn: setLaborDiscount, setWaren: setMaterialDiscount, setFixpreis: setFixedPrice,
-          }}
-          skonto={{
-            aktiv: skontoActive, pct: skontoPct, tage: skontoDays, fehler: skontoError,
-            setAktiv: v => { setSkontoActive(v); setSkontoError('') },
-            setPct: v => { setSkontoPct(v); setSkontoError('') },
-            setTage: v => { setSkontoDays(v); setSkontoError('') },
-          }}
-          kalkulationRef={kalkulationRef}
-        />
-      ) : (<>
-      <LaborFieldset
-        rows={labor.rows}
-        roles={master.roles}
-        montageEnabled={master.montageEnabled}
-        keepLastRow
-        onRoleChange={(i, name) => labor.update(i, {
-          description: name,
-          unit_price: master.roles.find(r => r.name === name)?.hourly_rate ?? null,
-        })}
-        onQuantityChange={(i, v) => labor.update(i, { quantity: v })}
-        onHiddenChange={(i, v) => labor.update(i, { hidden: v })}
-        onRemove={labor.remove}
-        onAdd={() => labor.add({ ...EMPTY_LABOR })}
-      />
-
-      <KatalogMaterialFieldset
-        rows={material.rows}
+      <OfferteNeuMaske
+        projektKey={projectId || projectName}
+        vorschau={vorschau}
         master={master}
-        reorder={materialReorder}
-        supplierFilter={materialSupplierFilter}
-        categoryFilter={materialCategoryFilter}
-        onSupplierChange={setMaterialSupplierFilter}
-        onCategoryChange={setMaterialCategoryFilter}
-        onUpdate={material.update}
-        onRemove={material.remove}
-        onAdd={() => material.add({ ...EMPTY_MATERIAL })}
+        labor={labor} material={material} extraProducts={extraProducts}
+        extraCharges={extraCharges} installation={installation} special={special}
+        pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
+        pdfFileRef={pdf.fileRef}
+        travel={{
+          distanceKm,
+          amount: vorschau.vorschau?.pauschalen.fahrspesen
+            ?? (hasDistance ? computeTravelCost(Number(distanceKm), travelCostTable) : 0),
+          checked: includeTravelCost,
+          onChange: setIncludeTravelCost,
+        }}
+        rabatte={{
+          lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
+          setLohn: setLaborDiscount, setWaren: setMaterialDiscount, setFixpreis: setFixedPrice,
+        }}
+        skonto={{
+          aktiv: skontoActive, pct: skontoPct, tage: skontoDays, fehler: skontoError,
+          setAktiv: v => { setSkontoActive(v); setSkontoError('') },
+          setPct: v => { setSkontoPct(v); setSkontoError('') },
+          setTage: v => { setSkontoDays(v); setSkontoError('') },
+        }}
+        kalkulationRef={kalkulationRef}
       />
-
-      <ExtraProductsFieldset
-        rows={extraProducts.rows}
-        optionalEnabled={master.optionalEnabled}
-        reorder={extraReorder}
-        onUpdate={extraProducts.update}
-        onRemove={extraProducts.remove}
-        onAdd={() => extraProducts.add({ description: '', quantity: '1', unit: 'Stk', unit_price: '' })}
-        uploading={pdf.uploading}
-        pdfError={pdf.pdfError}
-        fileRef={pdf.fileRef}
-        onPickPdf={pdf.handlePdfUpload}
-        extraActions={(
-          <button
-            className="admin-btn admin-btn-secondary admin-btn-sm"
-            onClick={pdf.openManualEntry}
-            title="Produkt mit Einkaufspreis, Aufschlag und Unter-Positionen erfassen — wie beim PDF, nur von Hand"
-          >
-            + Manuell erfassen
-          </button>
-        )}
-      />
-
-      <DescPriceFieldset
-        title="Sonderaufwände"
-        rows={extraCharges.rows}
-        onChange={extraCharges.reset}
-        addLabel="+ Sonderaufwand"
-      />
-
-      <TravelCostFieldset
-        distanceKm={distanceKm}
-        amount={hasDistance ? computeTravelCost(Number(distanceKm), travelCostTable) : 0}
-        checked={includeTravelCost}
-        onChange={setIncludeTravelCost}
-      />
-
-      <InstallationFieldset
-        rows={installation.rows}
-        templates={master.installationTemplates}
-        onChange={installation.reset}
-      />
-
-      {master.specialEnabled && (
-        <SpecialPositionsFieldset
-          rows={special.rows}
-          templates={master.specialTemplates}
-          onChange={special.reset}
-        />
-      )}
-
-      <DiscountsFieldset
-        laborDiscount={laborDiscount}
-        materialDiscount={materialDiscount}
-        fixedPrice={fixedPrice}
-        onLaborChange={setLaborDiscount}
-        onMaterialChange={setMaterialDiscount}
-        onFixedPriceChange={setFixedPrice}
-      />
-
-      <SkontoFieldset
-        skontoActive={skontoActive}
-        skontoPct={skontoPct}
-        skontoDays={skontoDays}
-        error={skontoError}
-        onActiveChange={v => { setSkontoActive(v); setSkontoError('') }}
-        onPctChange={v => { setSkontoPct(v); setSkontoError('') }}
-        onDaysChange={v => { setSkontoDays(v); setSkontoError('') }}
-      />
-
-      </>)}
 
       <QuoteTextFields
         productDescription={productDescription}
@@ -577,10 +460,8 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
         </button>
         <button className="admin-btn admin-btn-secondary" onClick={requestClose} disabled={saving}>Abbrechen</button>
       </div>
-      {neu && (
-        <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
-          onZurKalkulation={() => kalkulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-      )}
+      <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
+        onZurKalkulation={() => kalkulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
     </div>
   )
 })

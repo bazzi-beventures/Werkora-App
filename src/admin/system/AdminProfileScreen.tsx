@@ -5,8 +5,9 @@ import type { Theme } from '../../theme'
 
 /**
  * «Mein Profil» im Admin — Gegenstück zum Profil der Mitarbeiter-App
- * (screens/ProfileScreen.tsx). Erreichbar über einen Klick auf den eigenen
- * Namen unten in der Leiste bzw. im «Mehr»-Drawer am Handy.
+ * (screens/ProfileScreen.tsx). Erreichbar über den Avatar oben rechts
+ * (TopbarAktionen.tsx) und über den eigenen Namen unten in der Leiste bzw.
+ * im «Mehr»-Drawer am Handy.
  *
  * Der Grund, warum es die Maske gibt: der Schalter für Push-Benachrichtigungen.
  * Bisher liess er sich nur in der Mitarbeiter-App setzen — wer nur im Admin
@@ -22,6 +23,8 @@ interface Props {
   theme: Theme
   onToggleTheme: () => void
   onLoggedOut: () => void
+  /** Nur mit Modul «feature_requests» gesetzt — sonst fehlt die Zeile. */
+  onOpenRoadmap?: () => void
 }
 
 // Dieselben Anzeigenamen wie im Profil der Mitarbeiter-App.
@@ -56,7 +59,7 @@ function pushHint(state: PushState | 'loading'): string | null {
   return null
 }
 
-export default function AdminProfileScreen({ user, tenantName, theme, onToggleTheme, onLoggedOut }: Props) {
+export default function AdminProfileScreen({ user, tenantName, theme, onToggleTheme, onLoggedOut, onOpenRoadmap }: Props) {
   const [pushState, setPushState] = useState<PushState | 'loading'>('loading')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushError, setPushError] = useState<string | null>(null)
@@ -99,7 +102,7 @@ export default function AdminProfileScreen({ user, tenantName, theme, onToggleTh
       <div className="admin-page-header">
         <div>
           <div className="admin-page-title">Mein Profil</div>
-          <div className="admin-page-subtitle">Konto und Benachrichtigungen auf diesem Gerät</div>
+          <div className="admin-page-subtitle">Konto, Darstellung und Benachrichtigungen auf diesem Gerät</div>
         </div>
       </div>
 
@@ -124,6 +127,18 @@ export default function AdminProfileScreen({ user, tenantName, theme, onToggleTh
           <div className="admin-profile-label">Rolle</div>
           <div className="admin-profile-value">{ROLE_LABELS[user.role] ?? user.role}</div>
         </div>
+
+        {onOpenRoadmap && (
+          <div className="admin-profile-row">
+            <div>
+              <div className="admin-profile-label">Was ist geplant, was wünscht ihr?</div>
+              <div className="admin-profile-value">Wünsche &amp; Roadmap</div>
+            </div>
+            <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={onOpenRoadmap}>
+              Öffnen
+            </button>
+          </div>
+        )}
 
         <div className="admin-profile-row">
           <div>

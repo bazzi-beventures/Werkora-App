@@ -22,8 +22,8 @@ const VORGANG: ImUebergabe = {
 }
 
 describe('uebergabeModell', () => {
-  it('bietet aus dem Magazin nur Aktives mit Bestand an, das noch nicht in der Liste steht', () => {
-    const magazin = [{ ort_art: 'magazin' as const, ort_id: null, ort_name: 'Magazin', menge: 3 }]
+  it('bietet aus dem Lager nur Aktives mit Bestand an, das noch nicht in der Liste steht', () => {
+    const magazin = [{ ort_art: 'magazin' as const, ort_id: null, ort_name: 'Lager', menge: 3 }]
     const liste = [
       stueck('Akku', { orte: magazin }), stueck('Bohrer', { orte: magazin }),
       stueck('Alt', { orte: magazin, is_active: false }),

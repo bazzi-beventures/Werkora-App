@@ -6,7 +6,7 @@ import { apiFetch } from '../../../../api/client'
 import type { QuotePreview } from '../../../../api/admin/quotes'
 import { fixpreisText } from './kalkulationText'
 
-// Maske «Offerte neu» (Beta offerte_neu, docs/specs/offerte-neu.md): dieselben Zeilen
+// Maske «Offerte neu» (docs/specs/offerte-neu.md): dieselben Zeilen
 // wie die alte Maske, aber beschriftet, mit Live-Kalkulation aus dem Server und den
 // Rabatten des Projekts sichtbar im Feld statt still beim Speichern.
 vi.mock('../../../../api/client', () => ({
@@ -16,7 +16,7 @@ vi.mock('../../../../api/client', () => ({
   ApiError: class ApiError extends Error {},
 }))
 vi.mock('../../../../api/auth', () => ({ getMe: vi.fn(async () => ({ feature_flags: {} })) }))
-vi.mock('../../../../api/modules', () => ({ isFeatureEnabled: (_u: unknown, key: string) => key === 'offerte_neu' }))
+vi.mock('../../../../api/modules', () => ({ isFeatureEnabled: () => false }))
 
 const mockFetch = vi.mocked(apiFetch)
 

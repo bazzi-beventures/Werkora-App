@@ -1,4 +1,5 @@
 import { apiFetch, apiBlobFetch, apiFormFetch, apiStreamFetch } from './client'
+import type { AbsenzArt } from '../shared/absenzArten'
 import type { Antwort } from './generated'
 
 export interface DisambiguationOption {
@@ -464,7 +465,7 @@ export interface UserAbsence {
 }
 
 export interface AbsenceCreatePayload {
-  absence_type: 'vacation' | 'sick' | 'military' | 'other'
+  absence_type: AbsenzArt
   date_start: string
   date_end: string
   comment?: string
@@ -474,6 +475,11 @@ export interface AbsenceCreatePayload {
 
 export async function fetchMyAbsences(): Promise<UserAbsence[]> {
   return apiFetch<UserAbsence[]>('/pwa/absences', { method: 'GET' })
+}
+
+/** Eigenen, noch offenen Antrag zurückziehen (409 `absence_not_withdrawable`, wenn schon entschieden). */
+export async function withdrawAbsence(id: string): Promise<void> {
+  await apiFetch(`/pwa/absences/${id}`, { method: 'DELETE' })
 }
 
 export async function createAbsenceRequest(payload: AbsenceCreatePayload): Promise<UserAbsence> {

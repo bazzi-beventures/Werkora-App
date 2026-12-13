@@ -658,15 +658,6 @@
     grid-column: 1 / -1;
   }
 
-  /* Verschieben auf Touch: Griff (nativer Drag) weg, nur die ▲/▼-Pfeile bleiben. */
-  .quote-drag-handle {
-    display: none;
-  }
-  .quote-row-reorder {
-    justify-content: flex-start;
-    gap: 8px;
-  }
-
   /* ─── Wochenplan: Tabelle wird zur Karten-Liste ──────── */
   /* Vier Spalten (KW / Soll-Stunden / Notiz / Zuruecksetzen) quetschen sich auf
      360px zu unbenutzbaren Streifen — das Notizfeld war praktisch nicht mehr

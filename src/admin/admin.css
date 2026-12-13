@@ -2747,41 +2747,6 @@ button.admin-list-item {
   flex-wrap: wrap;
 }
 
-/* ── Positionen verschieben (Griff + ▲/▼) ─────────────────────────── */
-.quote-row-reorder {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex: 0 0 auto;
-}
-
-.quote-drag-handle {
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  padding: 0 4px;
-  color: var(--text-muted);
-  font-size: 18px;
-  line-height: 1;
-}
-.quote-drag-handle:active {
-  cursor: grabbing;
-}
-
-/* Kompakte Pfeil-Buttons — sollen die volle Zeile nicht dominieren. */
-.quote-move-btn {
-  padding: 4px 6px;
-  min-width: 0;
-  line-height: 1;
-}
-
-/* Ziel-Zeile beim Ziehen hervorheben. */
-.quote-row[data-drop-target='true'] {
-  outline: 2px dashed var(--primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
-}
-
 /* ⓘ-Erklärungs-Button (InfoHint) */
 .admin-info-hint-btn {
   background: none;

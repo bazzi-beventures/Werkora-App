@@ -81,7 +81,7 @@ export function MeldungSchrittDialog({ meldung: m, schritt, stammsatz, fahrzeug,
           <div className="admin-form-group im-block">
             <label className="admin-form-label" htmlFor="im-nachricht">Nachricht an {name}</label>
             <textarea id="im-nachricht" className="admin-form-input" rows={3} maxLength={2000} value={notiz}
-              placeholder={erledigen ? 'z.B. Ersatzgerät liegt im Magazin bereit.' : 'z.B. Wir schauen es uns morgen an.'}
+              placeholder={erledigen ? 'z.B. Ersatzgerät liegt im Lager bereit.' : 'z.B. Wir schauen es uns morgen an.'}
               onChange={e => setNotiz(e.target.value)} />
             <div className="im-leise">Freiwillig. {name} liest sie in der App unter «Meine Meldungen».</div>
           </div>

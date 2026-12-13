@@ -20,6 +20,7 @@ vi.mock('../../api/auth', () => ({ logout: () => logout() }))
 
 import AdminProfileScreen from './AdminProfileScreen'
 import AdminSidebar from '../AdminSidebar'
+import TopbarAktionen from '../TopbarAktionen'
 import type { UserInfo } from '../../api/auth'
 
 const USER = {
@@ -96,6 +97,22 @@ describe('AdminProfileScreen', () => {
     expect(screen.queryByRole('note')).toBeNull()
   })
 
+  it('Wünsche & Roadmap: Zeile nur mit Modul, Klick springt hin', async () => {
+    const onOpenRoadmap = vi.fn()
+    render(<AdminProfileScreen user={USER} tenantName="Gehlhaar GmbH" theme="light"
+                               onToggleTheme={vi.fn()} onLoggedOut={vi.fn()} onOpenRoadmap={onOpenRoadmap} />)
+    expect(screen.getByText('Wünsche & Roadmap')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Öffnen' }))
+    expect(onOpenRoadmap).toHaveBeenCalled()
+    await screen.findByText('Aus')
+  })
+
+  it('ohne Modul keine Roadmap-Zeile', async () => {
+    renderProfile()
+    await screen.findByText('Aus')
+    expect(screen.queryByText('Wünsche & Roadmap')).toBeNull()
+  })
+
   it('Abmelden', async () => {
     const { onLoggedOut } = renderProfile()
     fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }))
@@ -111,5 +128,17 @@ describe('AdminSidebar — Name führt ins Profil', () => {
                          enabledModules={[]} />)
     fireEvent.click(screen.getByRole('button', { name: /Luca Bazzi/ }))
     expect(onNav).toHaveBeenCalledWith('profile')
+  })
+})
+
+describe('TopbarAktionen — Avatar oben rechts führt ins Profil', () => {
+  it('zeigt die Initialen und öffnet das Profil', () => {
+    const onOpenProfil = vi.fn()
+    render(<TopbarAktionen theme="light" onToggleTheme={vi.fn()} displayName="Luca Bazzi"
+                           profilAktiv={false} onOpenProfil={onOpenProfil} />)
+    const knopf = screen.getByRole('button', { name: 'Mein Profil' })
+    expect(knopf.textContent).toBe('LB')
+    fireEvent.click(knopf)
+    expect(onOpenProfil).toHaveBeenCalled()
   })
 })

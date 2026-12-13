@@ -1,0 +1,8 @@
+# Railpack (Builder von Railway) schaltet für Vite von sich aus SPA-Routing ein:
+# jeder unbekannte Pfad bekäme index.html. Wir wollen das Verhalten von GitHub
+# Pages behalten — unbekannter Pfad = 404, auf der Betreiber-Seite die
+# 404.html, die auf / umleitet und den Hash behält (vite.config.ts).
+# docs/specs/frontend-hosting-railway-websites.md §5.3, F11.
+# Gegenprobe P1 (admin-staging, 12.12.2026): unbekannter Pfad → 404 mit 404.html,
+# Fallback-Feld im Dashboard leer — Railway hält sich an diese Datei.
+index_fallback: false

@@ -8,6 +8,10 @@ import { richTextValue, setRichText } from '../../../test/richText'
 // Support WS-28: ein Admin flog mitten in der Bearbeitung einer Offerte aufs
 // Login (Sitzung «abgelaufen») — die App baut dabei die Maske ab, ohne dass
 // «Abbrechen» gedrückt wird. Die Änderungen müssen das überleben.
+// Die Live-Kalkulation der Maske ist hier nicht Thema (neu/*.test.tsx prüft sie).
+vi.mock('./neu/useOffertenVorschau', () => ({
+  useOffertenVorschau: () => ({ vorschau: undefined, rechnet: false, fehler: false, vorlaeufig: false }),
+}))
 vi.mock('../../../api/client', () => ({
   apiFetch: vi.fn(async () => []),
   apiFormFetch: vi.fn(async () => ({})),

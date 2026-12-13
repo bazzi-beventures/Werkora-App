@@ -1,6 +1,6 @@
 // Übergabe oder Rücknahme anlegen (Spec §7 Schritt 1): Person und Fahrzeug wählen, die
 // vorgeschlagene Liste durchgehen, bei der Übergabe persönliches Werkzeug aus dem
-// Magazin dazunehmen, bei der Rücknahme je Zeile «zurück», «fehlt» oder «defekt».
+// Lager dazunehmen, bei der Rücknahme je Zeile «zurück», «fehlt» oder «defekt».
 // Angelegt ist der Vorgang offen; gebucht wird erst, wenn die Person in der App bestätigt
 // (§14.3). Kann sie das nicht (kein Konto, Rolle, Beta-Häkchen), warnt der Dialog schon hier.
 import { useQuery } from '@tanstack/react-query'
@@ -172,9 +172,9 @@ export function UebergabeNeuDialog({ start, uebersicht, onClose, onAngelegt }: {
             )}
             {art === 'uebergabe' && staffId && magazin.length > 0 && (
               <div className="im-magazin-wahl">
-                <select className="admin-form-select" aria-label="Aus dem Magazin" value={magazinWahl}
+                <select className="admin-form-select" aria-label="Aus dem Lager" value={magazinWahl}
                   onChange={e => setMagazinWahl(e.target.value)}>
-                  <option value="">Persönliches Werkzeug aus dem Magazin…</option>
+                  <option value="">Persönliches Werkzeug aus dem Lager…</option>
                   {magazin.map(({ s, verfuegbar }) => (
                     <option key={s.id} value={s.id}>
                       {s.bezeichnung}{s.inventar_nr ? ` (${s.inventar_nr})` : ''}{s.fuehrung === 'menge' ? ` · ${menge(verfuegbar)} da` : ''}

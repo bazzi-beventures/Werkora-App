@@ -8,6 +8,10 @@ import { setRichText } from '../../../test/richText'
 // neben das Fenster die Maske schliesst. (Den localStorage-Entwurf prüft
 // QuoteEditForm.draft.test.tsx; hier wird er vor jedem Fall geleert, sonst
 // übernähme ein Fall die Eingaben des vorigen.)
+// Die Live-Kalkulation der Maske ist hier nicht Thema (neu/*.test.tsx prüft sie).
+vi.mock('./neu/useOffertenVorschau', () => ({
+  useOffertenVorschau: () => ({ vorschau: undefined, rechnet: false, fehler: false, vorlaeufig: false }),
+}))
 vi.mock('../../../api/client', () => ({
   apiFetch: vi.fn(async () => []),
   apiFormFetch: vi.fn(async () => ({})),

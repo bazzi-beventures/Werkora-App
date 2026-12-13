@@ -34,7 +34,6 @@ export interface QuoteMasterData {
   optionalEnabled: boolean   // optionale_positionen: Eventualpositionen
   specialEnabled: boolean    // sonderpositionen: eigene Sektion, sobald Vorlagen da sind
   richtoffAvailable: boolean // richtofferte: Typ-Umschalter (Erstellen; Bearbeiten nur im Entwurf)
-  offerteNeu: boolean        // offerte_neu (Beta): neue Maske mit Live-Kalkulation (Erstellen + Bearbeiten)
   griesserPruefmaske: boolean // griesser_pruefmaske (Beta): Prüfmaske mit Produkt-/Raumtiteln
   // Abgeleitet für die Material-Filter
   supplierMap: Record<string, string>
@@ -53,7 +52,6 @@ export function useQuoteMasterData(): QuoteMasterData {
   const [optionalEnabled, setOptionalEnabled] = useState(false)
   const [specialEnabled, setSpecialEnabled] = useState(false)
   const [richtoffAvailable, setRichtoffAvailable] = useState(false)
-  const [offerteNeu, setOfferteNeu] = useState(false)
   const [griesserPruefmaske, setGriesserPruefmaske] = useState(false)
 
   useEffect(() => {
@@ -68,7 +66,6 @@ export function useQuoteMasterData(): QuoteMasterData {
       setMontageEnabled(isFeatureEnabled(me, 'montage_in_produktpreis'))
       setOptionalEnabled(isFeatureEnabled(me, 'optionale_positionen'))
       setRichtoffAvailable(isFeatureEnabled(me, 'richtofferte'))
-      setOfferteNeu(isFeatureEnabled(me, 'offerte_neu'))
       setGriesserPruefmaske(isFeatureEnabled(me, 'griesser_pruefmaske'))
       // Sonderpositionen sind fest im Produkt (docs/specs/workflow-bereinigung.md §5.4):
       // die Sektion erscheint, sobald der Betrieb Vorlagen hat — ohne Vorlagen
@@ -92,7 +89,7 @@ export function useQuoteMasterData(): QuoteMasterData {
 
   return {
     roles, materials, suppliers, pricingRules, installationTemplates, specialTemplates,
-    montageEnabled, optionalEnabled, specialEnabled, richtoffAvailable, offerteNeu,
+    montageEnabled, optionalEnabled, specialEnabled, richtoffAvailable,
     griesserPruefmaske, supplierMap, supplierOptions, categories,
   }
 }

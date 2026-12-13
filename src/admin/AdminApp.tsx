@@ -51,6 +51,7 @@ import { getKreditorenZaehler, type KreditorZaehler } from '../api/kreditoren'
 import { appointmentJumpState, readScheduleView, writeScheduleView } from './operative/scheduleViewState'
 import { hasKpiAccess, isManagementRole, isPersonalScreen, mayManagePersonal } from '../shared/roles'
 import { Theme, loadTheme, applyTheme, toggleTheme as flipTheme } from '../theme'
+import TopbarAktionen from './TopbarAktionen'
 import './tokens.css'
 import './admin.css'
 import './mobile.css'
@@ -443,7 +444,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'roadmap':      return guard('feature_requests', (
         <RoadmapSeite userId={user.authorized_user_id} role={user.role} compact={isMobile} />
       ))
-      case 'news':         return guard('newsletter', <NewsSeite onNav={s => sprung('link')(s)} />)
+      case 'news':         return guard('newsletter', <NewsSeite compact={isMobile} onNav={s => sprung('link')(s)} />)
       case 'materials':    return <MaterialsScreen user={user} detailId={detailId ?? undefined} onConsumed={clearDetail} onNav={guardedNav} />
       case 'indirect-materials': return indirectMaterialsAn(user)
         ? <BetriebsmaterialScreen sprung={detailId ?? undefined} onConsumed={clearDetail} onStammsatz={z => guardedNav('materials', z)} />
@@ -486,32 +487,12 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
       case 'datenuebergabe': return guard('datenuebergabe', <DatenuebergabeScreen />)
       case 'profile':      return (
         <AdminProfileScreen user={user} tenantName={tenantName} theme={theme}
-                            onToggleTheme={toggleTheme} onLoggedOut={onLoggedOut} />
+                            onToggleTheme={toggleTheme} onLoggedOut={onLoggedOut}
+                            onOpenRoadmap={showWishes ? () => guardedNav('roadmap') : undefined} />
       )
       default:             return <ComingSoon title={SCREEN_TITLES[screen]} />
     }
   }
-
-  const themeToggle = (
-    <button
-      type="button"
-      className="admin-btn-icon admin-theme-toggle"
-      onClick={toggleTheme}
-      title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-      aria-label="Theme wechseln"
-    >
-      {theme === 'dark' ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-        </svg>
-      ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-        </svg>
-      )}
-    </button>
-  )
 
   // Mobile und Desktop teilen bewusst EINEN Baum: <main> und der Screen-Inhalt
   // behalten beim Breakpoint-Wechsel (useIsMobile) ihre React-Identität, sonst
@@ -539,7 +520,8 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
         <div className="admin-content-inner">
           <div className={isMobile ? 'admin-content-topbar admin-content-topbar--mobile' : 'admin-content-topbar'}>
             {isMobile && <div className="admin-mobile-topbar-title">{screenTitel(screen, user.enabled_modules)}</div>}
-            {themeToggle}
+            <TopbarAktionen theme={theme} onToggleTheme={toggleTheme} displayName={user.display_name}
+                            profilAktiv={screen === 'profile'} onOpenProfil={() => menuNav('profile')} />
             <MandantenLogo user={user} logoUrl={logoUrl} tenantName={tenantName} />
           </div>
           <Fragment key={`${screen}:${resetTick}`}>

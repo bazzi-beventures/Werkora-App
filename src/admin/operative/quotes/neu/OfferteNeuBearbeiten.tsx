@@ -1,8 +1,6 @@
-// Maske «Offerte neu» beim Bearbeiten einer bestehenden Offerte (Beta `offerte_neu`,
-// docs/specs/offerte-neu.md §7): dieselbe Gliederung in drei Blöcken mit Kalkulation
-// wie beim Erstellen. Zustand, Entwurf, Kunde und Speichern bleiben in QuoteEditForm —
-// wie OfferteNeuMaske ist das nur eine andere Ansicht derselben Zeilen; wer das
-// Feature ausschaltet, landet mit denselben Daten in der alten Maske.
+// Maske «Offerte neu» beim Bearbeiten einer bestehenden Offerte (docs/specs/offerte-neu.md
+// §7): dieselbe Gliederung in drei Blöcken mit Kalkulation wie beim Erstellen. Zustand,
+// Entwurf, Kunde und Speichern bleiben in QuoteEditForm.
 //
 // Unterschiede zum Erstellen: aufgelöste Materialzeilen statt Artikelnummern, der
 // Lohnansatz ist ein Feld, Fahrspesen sind die gespeicherten Zeilen, und der

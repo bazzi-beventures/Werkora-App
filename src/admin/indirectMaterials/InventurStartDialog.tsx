@@ -1,4 +1,4 @@
-// Inventur starten (Spec §9): Ort wählen (Fahrzeug, Person oder Magazin) und wer zählt —
+// Inventur starten (Spec §9): Ort wählen (Fahrzeug, Person oder Lager) und wer zählt —
 // die verantwortliche Person (sie bekommt eine Push und füllt in der App aus) oder das
 // Büro selbst. Die Soll-Liste ist der Bestand am Ort in diesem Augenblick.
 import { useState } from 'react'
@@ -62,7 +62,7 @@ export function InventurStartDialog({ uebersicht, startOrt, onClose, onGestartet
               <optgroup label="Personen">
                 {personen.map(p => <option key={p.id} value={ortWert('person', p.id)}>{p.name}</option>)}
               </optgroup>
-              <option value={ortWert('magazin', null)}>Magazin</option>
+              <option value={ortWert('magazin', null)}>Lager</option>
             </select>
           </div>
           <div className="admin-form-group">

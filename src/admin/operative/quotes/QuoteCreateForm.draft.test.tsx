@@ -10,6 +10,10 @@ import { richTextValue, setRichText } from '../../../test/richText'
 // vorhandener Entwurf ohne Rückfrage übernommen, die Entscheidung
 // (behalten/verwerfen) fällt erst beim Verlassen.
 
+// Die Live-Kalkulation der Maske ist hier nicht Thema (neu/*.test.tsx prüft sie).
+vi.mock('./neu/useOffertenVorschau', () => ({
+  useOffertenVorschau: () => ({ vorschau: undefined, rechnet: false, fehler: false, vorlaeufig: false }),
+}))
 vi.mock('../../../api/client', () => ({
   apiFetch: vi.fn(),
   apiFormFetch: vi.fn(),

@@ -40,7 +40,7 @@ describe('Orte', () => {
     expect(ortAusWert('quatsch')).toEqual({ art: 'magazin', id: null })
   })
 
-  it('bietet Magazin, aktive Fahrzeuge und aktive Personen an, den gewählten Ort immer', () => {
+  it('bietet Lager, aktive Fahrzeuge und aktive Personen an, den gewählten Ort immer', () => {
     const fz = [fahrzeug(), fahrzeug({ id: 'v-2', name: 'Alt-Bus', kennzeichen: null, is_active: false })]
     const g = ortGruppen(fz, PERSONEN)
     expect(g.map(x => x.label)).toEqual(['', 'Fahrzeuge', 'Personen'])
@@ -57,10 +57,10 @@ describe('Standort-Spalte', () => {
     expect(standortText(stueck({
       fuehrung: 'menge',
       orte: [
-        { ort_art: 'magazin', ort_id: null, ort_name: 'Magazin', menge: 1 },
+        { ort_art: 'magazin', ort_id: null, ort_name: 'Lager', menge: 1 },
         { ort_art: 'fahrzeug', ort_id: 'v-1', ort_name: 'Bus 3', menge: 2.5 },
       ],
-    }))).toBe('1 Magazin · 2.5 Bus 3')
+    }))).toBe('1 Lager · 2.5 Bus 3')
     expect(standortText(stueck({ orte: [] }))).toBe('—')
     expect(standortText(stueck({ is_active: false, ausscheide_grund: 'gestohlen', orte: [] }))).toBe('Ausgeschieden (Gestohlen)')
   })
@@ -76,7 +76,7 @@ describe('Filter', () => {
   const liste = [
     stueck(),
     stueck({ id: 'm-2', bezeichnung: 'Leiter', kategorie: 'Leiter/Gerüst', seriennummer: null, inventar_nr: null,
-      fuehrung: 'menge', zustand: null, orte: [{ ort_art: 'magazin', ort_id: null, ort_name: 'Magazin', menge: 4 }] }),
+      fuehrung: 'menge', zustand: null, orte: [{ ort_art: 'magazin', ort_id: null, ort_name: 'Lager', menge: 4 }] }),
     stueck({ id: 'm-3', bezeichnung: 'Laser', zustand: 'defekt', is_active: false, orte: [] }),
   ]
 

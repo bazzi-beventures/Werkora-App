@@ -1,5 +1,5 @@
 // Reine Hilfen zu Übergabe und Rücknahme (docs/specs/indirect-materials.md §7): Wörter,
-// Auswahl aus dem Magazin, Zeilen für die Anfrage. Ohne React, damit die Tests sie
+// Auswahl aus dem Lager, Zeilen für die Anfrage. Ohne React, damit die Tests sie
 // direkt prüfen.
 import type { ImStammsatz } from '../../api/admin/indirectMaterials'
 import type {
@@ -17,7 +17,7 @@ export const STATUS_TEXT: Record<ImUebergabeStatus, string> = {
 }
 
 export const QUELLE_TEXT: Record<ImQuelle, string> = {
-  fahrzeug: 'Fahrzeug', magazin: 'Magazin', person: 'bei der Person',
+  fahrzeug: 'Fahrzeug', magazin: 'Lager', person: 'bei der Person',
 }
 
 export const ERGEBNIS_TEXT: Record<ImErgebnis, string> = { zurueck: 'Zurück', fehlt: 'Fehlt', defekt: 'Defekt' }
@@ -36,8 +36,8 @@ export function zeilenSchluessel(p: Pick<ImPosition, 'indirect_material_id' | 'q
   return `${p.indirect_material_id}:${p.quelle}`
 }
 
-/** Persönliches Werkzeug aus dem Magazin (nur Übergabe): aktive Stücke mit Bestand im
- *  Magazin, die noch nicht in der Liste stehen. `verfuegbar` ist die Menge dort. */
+/** Persönliches Werkzeug aus dem Lager (nur Übergabe): aktive Stücke mit Bestand im
+ *  Lager, die noch nicht in der Liste stehen. `verfuegbar` ist die Menge dort. */
 export function magazinAuswahl(
   materialien: ImStammsatz[], liste: Pick<ImPosition, 'indirect_material_id' | 'quelle'>[],
 ): { s: ImStammsatz; verfuegbar: number }[] {
@@ -49,7 +49,7 @@ export function magazinAuswahl(
     .sort((a, b) => a.s.bezeichnung.localeCompare(b.s.bezeichnung, 'de'))
 }
 
-/** Eine Position aus dem Magazin, wie der Vorschlag sie liefern würde. */
+/** Eine Position aus dem Lager, wie der Vorschlag sie liefern würde. */
 export function magazinPosition(s: ImStammsatz, menge: number): ImPosition {
   return {
     indirect_material_id: s.id, bezeichnung: s.bezeichnung, kategorie: s.kategorie,

@@ -6,7 +6,7 @@ import { apiFetch } from '../../../../api/client'
 import type { QuotePreview } from '../../../../api/admin/quotes'
 import type { QuoteDetail } from '../quoteTypes'
 
-// Bearbeiten in der Maske «Offerte neu» (Beta offerte_neu, docs/specs/offerte-neu.md §7).
+// Bearbeiten in der Maske «Offerte neu» (docs/specs/offerte-neu.md §7).
 // Vorher fiel ein Beta-Tester beim Öffnen einer bestehenden Offerte in die alte Maske
 // zurück. Jetzt: dieselbe Gliederung, gerechnet über die Bearbeiten-Vorschau, und
 // gespeichert wird dasselbe PATCH wie mit der alten Maske.
@@ -17,10 +17,7 @@ vi.mock('../../../../api/client', () => ({
   ApiError: class ApiError extends Error {},
 }))
 vi.mock('../../../../api/auth', () => ({ getMe: vi.fn(async () => ({ feature_flags: {} })) }))
-const flags = vi.hoisted(() => ({ neu: true }))
-vi.mock('../../../../api/modules', () => ({
-  isFeatureEnabled: (_u: unknown, key: string) => key === 'offerte_neu' && flags.neu,
-}))
+vi.mock('../../../../api/modules', () => ({ isFeatureEnabled: () => false }))
 
 const mockFetch = vi.mocked(apiFetch)
 
@@ -71,7 +68,6 @@ function vorschauAufrufe() {
 describe('Offerte neu — Bearbeiten', () => {
   beforeEach(() => {
     localStorage.clear()
-    flags.neu = true
     mockFetch.mockReset()
     mockFetch.mockImplementation(async (path: string) => {
       if (path === '/pwa/admin/quotes/7/preview') return VORSCHAU
@@ -201,15 +197,5 @@ describe('Offerte neu — Bearbeiten', () => {
     const body = JSON.parse(String((patch![1] as RequestInit).body))
     expect(body.extra_product_items.map((p: { pos: number }) => p.pos)).toEqual([0, 1])
     expect(body.material_items).toEqual([expect.objectContaining({ description: 'Kurbelgetriebe', pos: 2 })])
-  })
-
-  it('ohne Beta-Häkchen bleibt die alte Maske, und es wird nichts vorgerechnet', async () => {
-    flags.neu = false
-    render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)
-
-    expect(await screen.findByText('Offerte bearbeiten')).toBeTruthy()
-    expect(screen.queryByRole('region', { name: 'Kalkulation' })).toBeNull()
-    await new Promise(r => setTimeout(r, 600))
-    expect(vorschauAufrufe()).toHaveLength(0)
   })
 })

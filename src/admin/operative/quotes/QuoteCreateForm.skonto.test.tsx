@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QuoteCreateForm } from './QuoteCreateForm'
 import { apiFetch } from '../../../api/client'
@@ -7,6 +7,10 @@ import { richTextValue } from '../../../test/richText'
 
 // Skonto-Satz und -Frist sind pro Firma praktisch immer gleich. Die Vorgabe aus den
 // Offert-Vorlagen belegt die beiden Felder vor, statt sie jedes Mal eintippen zu lassen.
+// Die Live-Kalkulation der Maske ist hier nicht Thema (neu/*.test.tsx prüft sie).
+vi.mock('./neu/useOffertenVorschau', () => ({
+  useOffertenVorschau: () => ({ vorschau: undefined, rechnet: false, fehler: false, vorlaeufig: false }),
+}))
 vi.mock('../../../api/client', () => ({
   apiFetch: vi.fn(),
   apiFormFetch: vi.fn(async () => ({})),
@@ -27,12 +31,23 @@ function routeApi(skonto: { pct: number | null; days: number | null }) {
   })
 }
 
-/** Die beiden Felder des Skonto-Fieldsets (Satz, Frist) — Labels sind dort nicht
- *  per htmlFor verknüpft, darum über die Legende eingegrenzt. */
+/** Das Skonto-Häkchen der Kalkulation. */
+function skontoHaken() {
+  return screen.getByRole('checkbox', { name: /Skonto auf der Offerte ausweisen/ }) as HTMLInputElement
+}
+
+/** Satz und Frist — die Maske zeigt sie erst, wenn das Häkchen gesetzt ist. */
 function skontoFelder() {
-  const fieldset = screen.getByText('Skonto', { selector: 'legend' }).closest('fieldset') as HTMLElement
-  const [pct, days] = within(fieldset).getAllByRole('textbox') as HTMLInputElement[]
-  return { pct, days }
+  return {
+    pct: screen.getByLabelText('Skonto %') as HTMLInputElement,
+    days: screen.getByLabelText('Frist (Tage)') as HTMLInputElement,
+  }
+}
+
+/** Die Vorgabe ist angekommen (oder ihr Fehlen bestätigt). */
+async function vorgabeGeladen() {
+  await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/pwa/admin/quote-skonto-defaults'))
+  await new Promise(r => setTimeout(r, 20))
 }
 
 describe('QuoteCreateForm — Skonto-Vorgabe', () => {
@@ -43,17 +58,22 @@ describe('QuoteCreateForm — Skonto-Vorgabe', () => {
 
   it('belegt Satz und Frist mit der Vorgabe des Mandanten vor', async () => {
     routeApi({ pct: 2, days: 10 })
+    const user = userEvent.setup()
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} />)
 
-    await waitFor(() => expect(skontoFelder().pct.value).toBe('2'))
+    await vorgabeGeladen()
+    await user.click(skontoHaken())
+    expect(skontoFelder().pct.value).toBe('2')
     expect(skontoFelder().days.value).toBe('10')
   })
 
   it('lässt die Felder leer, wenn keine Vorgabe gepflegt ist', async () => {
     routeApi({ pct: null, days: null })
+    const user = userEvent.setup()
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} />)
 
-    await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/pwa/admin/quote-skonto-defaults'))
+    await vorgabeGeladen()
+    await user.click(skontoHaken())
     expect(skontoFelder().pct.value).toBe('')
     expect(skontoFelder().days.value).toBe('')
   })
@@ -64,7 +84,7 @@ describe('QuoteCreateForm — Skonto-Vorgabe', () => {
     routeApi({ pct: 2, days: 10 })
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} lockedProjectName="Projekt A" lockedProjectId="p-1" />)
 
-    await waitFor(() => expect(skontoFelder().pct.value).toBe('2'))
+    await vorgabeGeladen()
     expect(localStorage.getItem('quote-draft:Projekt A')).toBeNull()
   })
 
@@ -74,6 +94,7 @@ describe('QuoteCreateForm — Skonto-Vorgabe', () => {
       savedAt: 1, data: { projectName: 'Projekt A', laborRows: [], materialRows: [], extraProducts: [], extraCharges: [], installationRows: [], specialRows: [], laborDiscount: '', materialDiscount: '', fixedPrice: '', skontoPct: '', skontoDays: '', notes: 'Eigener Text', productDescription: 'Etwas', useStandardNotes: false },
     }))
     routeApi({ pct: 2, days: 10 })
+    const user = userEvent.setup()
     render(
       <QuoteCreateForm
         onDone={() => {}}
@@ -89,6 +110,7 @@ describe('QuoteCreateForm — Skonto-Vorgabe', () => {
     await waitFor(() => expect(
       richTextValue(screen.getByPlaceholderText('Beschreibung der angebotenen Produkte…')),
     ).toBe('Etwas'))
+    await user.click(skontoHaken())
     expect(skontoFelder().pct.value).toBe('')
     expect(skontoFelder().days.value).toBe('')
   })
@@ -103,11 +125,6 @@ describe('QuoteCreateForm — Skonto-Häkchen', () => {
     mockFetch.mockReset()
   })
 
-  function skontoHaken() {
-    const fieldset = screen.getByText('Skonto', { selector: 'legend' }).closest('fieldset') as HTMLElement
-    return within(fieldset).getByRole('checkbox') as HTMLInputElement
-  }
-
   it('lässt das Häkchen auch mit gepflegter Vorgabe aus', async () => {
     // Skonto ist eine Entscheidung pro Offerte: die Vorgabe füllt nur die Felder,
     // angehakt wird von Hand. Vorher stand es angehakt da und ging mit, wenn
@@ -115,9 +132,9 @@ describe('QuoteCreateForm — Skonto-Häkchen', () => {
     routeApi({ pct: 2, days: 10 })
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} />)
 
-    await waitFor(() => expect(skontoFelder().pct.value).toBe('2'))
+    await vorgabeGeladen()
     expect(skontoHaken()).not.toBeChecked()
-    expect(skontoFelder().pct).toBeDisabled()
+    expect(screen.queryByLabelText('Skonto %')).toBeNull()
   })
 
   it('gibt die vorbelegten Felder frei, sobald von Hand angehakt wird', async () => {
@@ -125,7 +142,7 @@ describe('QuoteCreateForm — Skonto-Häkchen', () => {
     const user = userEvent.setup()
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} />)
 
-    await waitFor(() => expect(skontoFelder().pct.value).toBe('2'))
+    await vorgabeGeladen()
     await user.click(skontoHaken())
 
     expect(skontoHaken()).toBeChecked()
@@ -134,14 +151,14 @@ describe('QuoteCreateForm — Skonto-Häkchen', () => {
     expect(skontoFelder().days.value).toBe('10')
   })
 
-  it('lässt das Häkchen ohne Vorgabe aus und sperrt die Felder', async () => {
+  it('lässt das Häkchen ohne Vorgabe aus und zeigt keine Felder', async () => {
     routeApi({ pct: null, days: null })
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} />)
 
-    await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/pwa/admin/quote-skonto-defaults'))
+    await vorgabeGeladen()
     expect(skontoHaken()).not.toBeChecked()
-    expect(skontoFelder().pct).toBeDisabled()
-    expect(skontoFelder().days).toBeDisabled()
+    expect(screen.queryByLabelText('Skonto %')).toBeNull()
+    expect(screen.queryByLabelText('Frist (Tage)')).toBeNull()
   })
 
   it('meldet einen Fehler und speichert nicht, wenn das Häkchen gesetzt und das Feld leer ist', async () => {
@@ -150,13 +167,13 @@ describe('QuoteCreateForm — Skonto-Häkchen', () => {
     const user = userEvent.setup()
     render(<QuoteCreateForm onDone={() => {}} onCancel={() => {}} lockedProjectName="Projekt A" lockedProjectId="p-1" />)
 
-    await waitFor(() => expect(skontoFelder().pct.value).toBe('2'))
+    await vorgabeGeladen()
     await user.click(skontoHaken())
     await user.clear(skontoFelder().pct)
 
     // Eine Position, damit nicht schon «Mindestens eine Position erforderlich» greift.
     await user.click(screen.getByRole('button', { name: '+ Freie Position' }))
-    await user.type(screen.getByPlaceholderText('Beschreibung'), 'Montage')
+    await user.type(screen.getByPlaceholderText('Bezeichnung'), 'Montage')
 
     mockFetch.mockClear()
     await user.click(screen.getByRole('button', { name: /Offerte erstellen/i }))

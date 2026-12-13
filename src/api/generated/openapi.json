@@ -37,6 +37,68 @@
         }
       }
     },
+    "/pwa/absences/{absence_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/absences": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/absences/{absence_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/aftersales/{task_id}": {
       "patch": {
         "responses": {
@@ -9845,7 +9907,7 @@
           },
           "ort_name": {
             "type": "string",
-            "description": "«Magazin», Rufname des Fahrzeugs oder Name der Person."
+            "description": "«Lager», Rufname des Fahrzeugs oder Name der Person."
           },
           "menge": {
             "anyOf": [
@@ -10005,7 +10067,7 @@
               "magazin",
               "person"
             ],
-            "description": "Woher: vom Fahrzeug, aus dem Magazin oder bei der Person."
+            "description": "Woher: vom Fahrzeug, aus dem Lager oder bei der Person."
           },
           "ergebnis": {
             "anyOf": [
@@ -10233,7 +10295,7 @@
               "$ref": "#/components/schemas/ImOrt"
             },
             "type": "array",
-            "description": "Wo das Stück liegt: Magazin zuerst, dann Fahrzeuge, dann Personen."
+            "description": "Wo das Stück liegt: Lager zuerst, dann Fahrzeuge, dann Personen."
           },
           "menge_gesamt": {
             "anyOf": [

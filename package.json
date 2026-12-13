@@ -8,6 +8,8 @@
     "dev:admin": "VITE_APP_TARGET=admin vite",
     "build": "tsc && vite build",
     "build:admin": "tsc && VITE_APP_TARGET=admin vite build",
+    "build:website": "vite build",
+    "build:website:admin": "VITE_APP_TARGET=admin vite build && node scripts/pruefe-admin-build.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
