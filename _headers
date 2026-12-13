@@ -1,0 +1,21 @@
+# Antwort-Header für Railway Websites (docs/specs/frontend-hosting-railway-websites.md §5.3).
+# Liegt in public/, damit Vite sie in BEIDE Builds kopiert (dist/, dist-admin/);
+# Railway kompiliert sie beim Deploy ins Release. GitHub Pages liest die Datei
+# nicht und liefert sie nur als /_headers aus — harmlos, sie enthält nichts Geheimes.
+#
+# Bewusst NICHT hier:
+# - Cache-Control. Railways Standard passt schon: alles ohne Inhalts-Hash
+#   (index.html, sw.js, Push-Handler, Manifeste) bekommt max-age=0,
+#   must-revalidate, alles unter assets/ immutable. Eine eigene Regel könnte
+#   sw.js nur länger cachen als heute — genau das darf nie passieren.
+# - Strict-Transport-Security. Der eine Header, den man nicht zurücknehmen kann.
+#
+# Die eingebetteten Vorschauen (srcdoc, Blob-URL) betrifft frame-ancestors nicht:
+# es regelt, wer UNS einbetten darf, nicht was wir einbetten.
+#
+# Auf admin-staging am 12.12.2026 bestätigt: alle drei Header kommen an,
+# Railways Cache-Standard greift wie oben beschrieben (Spec §7.1 Punkt 1).
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
