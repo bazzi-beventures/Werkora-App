@@ -6,6 +6,8 @@ import './shared/iosZoom.css'
 import { runStorageMigrations } from './api/storageMigrations'
 import { registerPwaUpdates } from './api/registerSW'
 import { trackViewportHeight } from './shared/viewportHeight'
+import AppFehlerGrenze from './shared/AppFehlerGrenze'
+import { installiereChunkFehlerNeuladen } from './shared/chunkFehler'
 
 // Vor dem ersten Render: Client-State auf aktuelles Schema migrieren,
 // damit User nach Breaking-Changes nicht manuell den Cache löschen müssen.
@@ -20,8 +22,14 @@ trackViewportHeight()
 // neues sw.js prüfen (behebt die "Deploy erst nach Cache-Reset sichtbar"-Falle).
 registerPwaUpdates()
 
+// Fehlt nach einem Release eine Programmdatei (alter Tab, neuer Service Worker),
+// einmal neu laden statt weisser Seite (shared/chunkFehler.ts).
+installiereChunkFehlerNeuladen()
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <AppFehlerGrenze bereich="app" app="pwa">
+      <App />
+    </AppFehlerGrenze>
   </React.StrictMode>
 )

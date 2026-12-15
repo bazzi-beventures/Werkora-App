@@ -674,6 +674,14 @@ export default function ChatScreen({ displayName, user, logoUrl, activeNav, init
     }
   }
 
+  // WS-63: aus jedem Zwischenschritt zurück ins Gespräch. Der erfasste Rapport
+  // bleibt beim Server; die Korrektur geht als normale Nachricht an den Bot, der
+  // eine neue Zusammenfassung liefert (die Zwischenschritte beginnen dann neu).
+  function handleKorrigieren() {
+    setPendingConfirm(false)
+    addMessage({ role: 'bot', text: 'Was soll ich ändern? Zum Beispiel: «Ich war von 7 bis 16 Uhr dort.»', timestamp: now() })
+  }
+
   async function handleDisambiguate(art_nr: string, displayName: string) {
     setPendingDisambiguation(false)
     addMessage({ role: 'user', text: displayName, timestamp: now() })
@@ -1050,6 +1058,12 @@ export default function ChatScreen({ displayName, user, logoUrl, activeNav, init
               </button>
             </div>
           </>
+        )}
+
+        {pendingConfirm && !loading && (
+          <div className="confirm-buttons">
+            <button className="confirm-btn confirm-btn-no" onClick={handleKorrigieren}>✏️ Rapport korrigieren</button>
+          </div>
         )}
 
         {/* Inline signature pad — shown after report is saved */}

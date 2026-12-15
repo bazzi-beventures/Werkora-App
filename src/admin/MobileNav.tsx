@@ -11,6 +11,7 @@ import {
   IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload, IconTruck,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
+import './mobileDrawer.css'
 
 interface Props {
   screen: AdminScreen

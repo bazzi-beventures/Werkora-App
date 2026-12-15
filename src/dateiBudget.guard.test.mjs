@@ -53,7 +53,6 @@ const BESTAND = {
   'admin/operative/ProjectDetailScreen.tsx': 1000, // 942
   'adminSite/screens/SupportTicketsScreen.tsx': 900, // 863
   'admin/tasks/TaskBoardScreen.tsx': 900, // 850
-  'admin/mobile.css': 850, // 814
   'admin/personal/MyTimeScreen.tsx': 800, // 755
   'admin/operative/projectDetail/DetailsForm.tsx': 750, // 725
   'admin/operative/projectDetail/InvoicesTab.tsx': 750, // 698

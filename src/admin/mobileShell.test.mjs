@@ -14,7 +14,11 @@ import { describe, it, expect } from 'vitest'
  * unter Vitest den leeren String (`css: false` in vite.config.ts), und fuer
  * `node:fs` fehlen im Frontend die Node-Typen — tsc deckt .mjs nicht ab.
  */
-const css = readFileSync(resolve(process.cwd(), 'src/admin/mobile.css'), 'utf8')
+// Das Mehr-Sheet steht seit KW 51 in mobileDrawer.css (von MobileNav.tsx geladen) —
+// geprüft wird die Shell samt Sheet.
+const css = ['mobile.css', 'mobileDrawer.css']
+  .map((datei) => readFileSync(resolve(process.cwd(), 'src/admin', datei), 'utf8'))
+  .join('\n')
 
 /** Inhalt eines Regelblocks `selector { … }` (erste Fundstelle), ohne Kommentare. */
 function block(selector) {

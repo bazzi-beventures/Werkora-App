@@ -25,6 +25,7 @@ import { registerPwaUpdates } from '../api/registerSW'
 import { trackViewportHeight } from '../shared/viewportHeight'
 import { applyTheme, loadTheme } from '../theme'
 import { applyWerkoraBranding } from './werkoraBranding'
+import AppFehlerGrenze from '../shared/AppFehlerGrenze'
 
 // Sichtbare Fensterhöhe als --app-vh: die Shell misst sich daran, statt 100dvh
 // gegen ein 100%-Dokument zu stellen (CLAUDE.md, «Volle Fensterhöhe»).
@@ -60,6 +61,8 @@ if ('serviceWorker' in navigator) {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <AdminSite />
+    <AppFehlerGrenze bereich="app" app="betreiber">
+      <AdminSite />
+    </AppFehlerGrenze>
   </React.StrictMode>,
 )

@@ -52,6 +52,7 @@ import { appointmentJumpState, readScheduleView, writeScheduleView } from './ope
 import { hasKpiAccess, isManagementRole, isPersonalScreen, mayManagePersonal } from '../shared/roles'
 import { Theme, loadTheme, applyTheme, toggleTheme as flipTheme } from '../theme'
 import TopbarAktionen from './TopbarAktionen'
+import AppFehlerGrenze from '../shared/AppFehlerGrenze'
 import './tokens.css'
 import './admin.css'
 import './mobile.css'
@@ -525,9 +526,11 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
             <MandantenLogo user={user} logoUrl={logoUrl} tenantName={tenantName} />
           </div>
           <Fragment key={`${screen}:${resetTick}`}>
-            <Suspense fallback={<div className="admin-loading"><div className="admin-spinner" /> Laden…</div>}>
-              {renderScreen()}
-            </Suspense>
+            <AppFehlerGrenze bereich="screen" app="admin" screen={screen}>
+              <Suspense fallback={<div className="admin-loading"><div className="admin-spinner" /> Laden…</div>}>
+                {renderScreen()}
+              </Suspense>
+            </AppFehlerGrenze>
           </Fragment>
         </div>
       </main>

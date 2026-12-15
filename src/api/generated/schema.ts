@@ -267,6 +267,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/aftersales/{task_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NachbetreuungReaktiviert"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/aftersales/{task_id}/send": {
         parameters: {
             query?: never;
@@ -2010,6 +2045,41 @@ export interface paths {
         };
         trace?: never;
     };
+    "/pwa/admin/hagelschaden/dispo/vormerkungen/{vm_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/indirect-materials": {
         parameters: {
             query?: never;
@@ -3231,6 +3301,41 @@ export interface paths {
         };
         trace?: never;
     };
+    "/pwa/admin/inventory/anomalies/{anomaly_id}/ignore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LagerBefundIgnoriert"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/inventory/count-plans/{plan_id}": {
         parameters: {
             query?: never;
@@ -4080,7 +4185,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaterialBildGespeichert"];
+                    };
+                };
+            };
+        };
         delete: {
             parameters: {
                 query?: never;
@@ -6170,6 +6294,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/skills/{skill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/special-position-templates": {
         parameters: {
             query?: never;
@@ -6542,6 +6701,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AufgabeGespeichert"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/tasks/{task_id}": {
         parameters: {
             query?: never;
@@ -6574,7 +6768,26 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AufgabeGespeichert"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/pwa/admin/tenant/firmensitz": {
@@ -6717,6 +6930,200 @@ export interface paths {
         };
         trace?: never;
     };
+    "/pwa/admin/users/{user_id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RechteGespeichert"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/wiki/handbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiHandbuchGespeichert"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/wiki/handbooks/{handbook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiHandbuchAktion"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiHandbuchGespeichert"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/pwa/admin/wiki/handbooks/{handbook_id}/reindex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiHandbuchAktion"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/wiki/reindex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiNeuindex"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/auth/mfa/aktivieren": {
         parameters: {
             query?: never;
@@ -6822,6 +7229,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/auth/mfa/wiederherstellung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MfaCodeEingeloest"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/chat/sign/{report_id}": {
         parameters: {
             query?: never;
@@ -6887,6 +7329,111 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/client-fehler": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClientFehlerQuittung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/requests/mine/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -7137,6 +7684,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/lieferscheine/{entry_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LieferscheinZugeordnet"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/news": {
         parameters: {
             query?: never;
@@ -7236,6 +7818,111 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/projects/{project_id}/aggregate-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SammelrapportAngelegt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/projects/{project_id}/aggregate-report/{report_id}/dissolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SammelrapportAufgeloest"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/projects/{project_id}/customer-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KundenEmailGespeichert"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -7859,6 +8546,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/superadmin/health/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BetreiberMfaLage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/superadmin/health/rapport-bot": {
         parameters: {
             query?: never;
@@ -8387,6 +9109,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/support/my-tickets/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/wiki/handbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiHandbuecher"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/wiki/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WikiErkennung"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/zeit/tag": {
         parameters: {
             query?: never;
@@ -8604,6 +9431,14 @@ export interface components {
             /** @description Schlüssel aus dem Katalog (services/eingang_zustaendigkeit.AUFGABEN). */
             aufgabe: string;
         };
+        /** @description ``POST``/``PATCH /admin/tasks`` (Aufgaben-Board). */
+        AufgabeGespeichert: {
+            status: string;
+            /** @description Die gespeicherte Aufgabe in der Form der Board-Liste. */
+            task: {
+                [key: string]: unknown;
+            } | null;
+        };
         AufgabeImKatalog: {
             key: string;
             label: string;
@@ -8787,6 +9622,16 @@ export interface components {
             description: string;
             total_price: number;
         };
+        /** @description ``GET /superadmin/health/mfa`` — Betreiber-Konten ohne MFA-Pflicht. */
+        BetreiberMfaLage: {
+            /** @description «ok» oder «nicht_lesbar». */
+            status: string;
+            konten: number;
+            /** @description Je Konto ``name`` und ``mandant``. */
+            ohne_mfa: {
+                [key: string]: string;
+            }[];
+        };
         BexioAlleErneut: {
             status: string;
             /** @description Aufträge im gewählten Zustand (höchstens 500). */
@@ -8884,6 +9729,10 @@ export interface components {
             reply: string;
             action_taken: string | null;
             staff_choice?: components["schemas"]["PersonenWahl"][] | null;
+        };
+        ClientFehlerQuittung: {
+            /** @description Immer true — auch wenn die Bremse den Eintrag verworfen hat. */
+            ok: boolean;
         };
         DatenleicheFall: {
             code: string;
@@ -9769,6 +10618,11 @@ export interface components {
             clock_out: string;
             break_minutes: number;
         };
+        /** @description ``POST /projects/{id}/customer-email`` — Monteur trägt die Kunden-E-Mail nach. */
+        KundenEmailGespeichert: {
+            status: string;
+            email: string;
+        };
         Kundenlink: {
             url: string;
         };
@@ -9801,6 +10655,21 @@ export interface components {
             owner_contact_name: string | null;
             owner_contact_phone: string | null;
         };
+        /** @description ``POST /admin/inventory/anomalies/{id}/ignore``. */
+        LagerBefundIgnoriert: {
+            status: string;
+            resolved: number;
+        };
+        /** @description ``POST /lieferscheine/{entry_id}/assign``. */
+        LieferscheinZugeordnet: {
+            status: string;
+            /** @description Das Projekt in der schmalen Form der Lieferschein-Auswahl. */
+            project: {
+                [key: string]: unknown;
+            };
+            /** @description Neuer Beschaffungsstatus, falls er vorrückte. */
+            beschaffung_status: string | null;
+        };
         LohnZeile: {
             description: string;
             quantity: number;
@@ -9808,6 +10677,12 @@ export interface components {
             unit_price: number;
             total_price: number;
             hidden?: boolean;
+        };
+        /** @description ``POST /admin/materials/{art_nr}/image``. */
+        MaterialBildGespeichert: {
+            status: string;
+            /** @description Signierte URL; null, wenn das Signieren scheiterte. */
+            image_url: string | null;
         };
         MaterialZeile: {
             description: string;
@@ -9983,6 +10858,11 @@ export interface components {
             unit_price: number;
             total_price: number;
         };
+        /** @description ``POST /auth/mfa/wiederherstellung``. */
+        MfaCodeEingeloest: {
+            status: string;
+            codes_uebrig: number;
+        };
         /** @description Montage-Vorlage (``installation_templates``). */
         MontageVorlage: {
             id: string;
@@ -10057,6 +10937,12 @@ export interface components {
             mail_eingang?: boolean | null;
             /** @description Nur Betreiber-Seite: aus welchem Postfach «Link per Mail senden» geht. */
             link_absender?: string | null;
+        };
+        /** @description ``POST /admin/aftersales/{task_id}/reactivate``. */
+        NachbetreuungReaktiviert: {
+            status: string;
+            /** @description «review» mit vorbereitetem Mailtext, sonst «scheduled». */
+            new_status: string;
         };
         NachfassFaelle: {
             faelle: components["schemas"]["NachfassFall"][];
@@ -10264,6 +11150,13 @@ export interface components {
             kommentare: {
                 [key: string]: components["schemas"]["OfflineKommentar"][];
             } | null;
+        };
+        /**
+         * @description Aktionen, die nur ``ok`` melden (Löschen, «gelesen»). ``false`` heisst: nichts
+         *     geändert, kein Fehler — die Route sagt im Docstring, wann das vorkommt.
+         */
+        Ok: {
+            ok: boolean;
         };
         /** @description Antwort von ``POST /admin/quotes/extract-pdf``. */
         PdfAuszug: {
@@ -10571,6 +11464,13 @@ export interface components {
             /** @description Vom Mahnwesen ausgenommen (WW-86): fehlt in Mahn-Kachel und Board, Erinnerung/Mahnung gesperrt. null = Liste ohne die Spalte (Betreiber-Seite). */
             mahnstopp?: boolean | null;
         };
+        /** @description ``PUT /admin/users/{user_id}/permissions``. */
+        RechteGespeichert: {
+            status: string;
+            user_id: string;
+            /** @description Die Rechte-Liste nach dem Speichern. */
+            permissions: string[];
+        };
         Rechtschreibung: {
             corrected: string;
             /** @description false = das Modell hat nichts geändert. */
@@ -10607,6 +11507,17 @@ export interface components {
             name: string;
             grund: string;
             grund_text: string;
+        };
+        /** @description ``POST /projects/{id}/aggregate-report``. */
+        SammelrapportAngelegt: {
+            status: string;
+            report_id: number;
+        };
+        /** @description ``POST /projects/{id}/aggregate-report/{report_id}/dissolve``. */
+        SammelrapportAufgeloest: {
+            status: string;
+            /** @description Wie viele Einzelrapporte wieder frei sind. */
+            released: number;
         };
         /** @description Gespeicherte Regel einer Serie: `until` = Startdatum des letzten Termins. */
         Serienregel: {
@@ -10922,6 +11833,48 @@ export interface components {
             name: string;
             /** @description «Skill Wärmepumpe fehlt», «Ferien 18.11.–20.11.2026», «im Horizont keine passende Lücke». */
             grund: string;
+        };
+        /** @description ``POST /wiki/identify`` — Typenschild-Foto → Auswahl passender Handbücher. */
+        WikiErkennung: {
+            status: string;
+            recognized: boolean;
+            /** @description Auswahl (``wiki_scope.choices``), beste zuerst. */
+            handbooks: {
+                [key: string]: unknown;
+            }[];
+        };
+        WikiHandbuch: {
+            id: string;
+            supplier_id: string | null;
+            supplier_name: string;
+            title: string;
+            file_name: string | null;
+            content_type: string | null;
+            size_bytes: number | null;
+            index_status: string | null;
+            chunk_count: number;
+            index_error: string | null;
+            indexed_at: string | null;
+            created_at: string | null;
+            updated_at: string | null;
+            /** @description Signierte URL (1 h); null in den Admin-Antworten. */
+            url: string | null;
+        };
+        /** @description Löschen und Neu-Indexieren eines Handbuchs. */
+        WikiHandbuchAktion: {
+            status: string;
+            id: string;
+        };
+        WikiHandbuchGespeichert: {
+            status: string;
+            handbook: components["schemas"]["WikiHandbuch"];
+        };
+        WikiHandbuecher: {
+            handbooks: components["schemas"]["WikiHandbuch"][];
+        };
+        WikiNeuindex: {
+            status: string;
+            tenant_id: string;
         };
         WissenEintrag: {
             id: string;

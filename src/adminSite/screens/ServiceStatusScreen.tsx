@@ -6,26 +6,31 @@ import {
   ServiceHealth, ServiceName, ServiceStatus,
 } from '../../api/serviceHealth'
 import RouteMetricsPanel from './RouteMetricsPanel'
+import OverallBanner from './ServiceStatusBanner'
+import { ohneMessung, SERVICE_LABELS } from './serviceStatusMessung'
 import JobsPanel from './JobsPanel'
 import AnmeldungenPanel from './AnmeldungenPanel'
 import RapportBotPanel from './RapportBotPanel'
 
-const SERVICE_LABELS: Record<ServiceName, string> = {
-  railway: 'Railway',
-  supabase: 'Supabase',
-  mistral: 'Mistral',
-}
 
 const SERVICE_SUB: Record<ServiceName, string> = {
   railway: 'Backend · FastAPI',
   supabase: 'Datenbank · PostgreSQL',
   mistral: 'KI · Chat/KPI/Material',
+  web_app: 'Website · Mitarbeiter-App',
+  web_admin: 'Website · Betreiber-Seite',
 }
+
+// Websites erscheinen erst, wenn die Probe sie prüft (WEB_*_URL gesetzt) —
+// ohne Daten wäre eine leere Karte nur Rauschen.
+const WEBSITES = ['web_app', 'web_admin'] as const
 
 const SERVICE_ACCENT: Record<ServiceName, string> = {
   railway: '#8b5cf6',
   supabase: '#10b981',
   mistral: '#3b82f6',
+  web_app: 'var(--chart-4)',
+  web_admin: 'var(--chart-5)',
 }
 
 const HISTORY_RANGES = [30, 90, 180, 365] as const
@@ -110,8 +115,9 @@ function StatusCard({ name, data }: { name: ServiceName; data: ServiceHealth }) 
   const badge = stale
     ? { text: 'Probe stale', bg: 'var(--surface2)', fg: 'var(--text-muted)' }
     : statusBadge(status)
-  // Bei stale: grauer Punkt — wir können dem letzten Status nicht mehr trauen.
-  const dot = stale ? 'var(--text-muted)' : dotColor(status, data.uptime_24h.uptime_pct)
+  // Bei stale oder ohne jeden Check: grauer Punkt — ohne Messwert ist 0 % keine
+  // Störung, sondern «nichts gemessen» (Staging misst bewusst nicht).
+  const dot = stale || ohneMessung(data) ? 'var(--text-muted)' : dotColor(status, data.uptime_24h.uptime_pct)
   const pct = data.uptime_24h.checks > 0 ? data.uptime_24h.uptime_pct : null
 
   return (
@@ -233,11 +239,14 @@ export function MigrationCard({ data }: { data: MigrationStatus }) {
 
       <div>
         <div className="svc-card-value">
-          {data.angewandt ?? '—'}
+          {data.angewandt != null ? data.erwartet - data.fehlend.length : '—'}
           <span className="svc-card-value-unit"> / {data.erwartet}</span>
         </div>
         <div className="svc-card-caption">
-          eingespielt / im Code{data.baseline != null ? ` · davon ${data.baseline} per Baseline erfasst` : ''}
+          Dateien im Code eingespielt
+          {data.angewandt != null && data.baseline != null
+            ? ` · in der Datenbank ${data.angewandt} Einträge, davon ${data.baseline} Altbestand (Baseline)`
+            : ''}
         </div>
       </div>
 
@@ -350,6 +359,9 @@ function Heatmap({ days }: { days: HistoryDay[] }) {
       <HeatmapRow name="railway" days={ordered} pick={d => d.railway} />
       <HeatmapRow name="supabase" days={ordered} pick={d => d.supabase} />
       <HeatmapRow name="mistral" days={ordered} pick={d => d.mistral} />
+      {WEBSITES.filter(w => ordered.some(d => d[w])).map(w => (
+        <HeatmapRow key={w} name={w} days={ordered} pick={d => d[w] ?? null} />
+      ))}
       {sameDay ? (
         <div style={{ textAlign: 'center', fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 10 }}>
           {formatDay(newest)}
@@ -365,58 +377,6 @@ function Heatmap({ days }: { days: HistoryDay[] }) {
         <span><span className="svc-legend-swatch" style={{ background: COLOR_WARN }} />Degraded (95–99%)</span>
         <span><span className="svc-legend-swatch" style={{ background: COLOR_BAD }} />Outage (&lt; 95%)</span>
         <span><span className="svc-legend-swatch" style={{ background: COLOR_NONE }} />Keine Daten</span>
-      </div>
-    </div>
-  )
-}
-
-function OverallBanner({ data }: { data: HealthStatusResponse }) {
-  const services = Object.values(data.services)
-  const staleCount = services.filter(s => s.latest?.is_stale === true).length
-  const downCount = services.filter(s => s.latest?.status === 'down' && !s.latest?.is_stale).length
-  const slowCount = services.filter(s => s.latest?.status === 'slow' && !s.latest?.is_stale).length
-
-  // Stale geht vor down/slow: wenn der Probe nicht läuft, sind die Status-Werte
-  // veraltet und nicht verlässlich — kein Sinn "down" zu melden.
-  if (staleCount > 0) {
-    return (
-      <div className="svc-banner svc-banner-warn">
-        <div className="svc-banner-icon">!</div>
-        <div>
-          <div className="svc-banner-title">Probe-Cron ausgefallen</div>
-          <div className="svc-banner-sub">Letzter Check vor &gt;10 Min — Service-Status nicht aktuell. Railway-Cron prüfen.</div>
-        </div>
-      </div>
-    )
-  }
-  if (downCount > 0) {
-    return (
-      <div className="svc-banner svc-banner-bad">
-        <div className="svc-banner-icon">!</div>
-        <div>
-          <div className="svc-banner-title">Störung erkannt</div>
-          <div className="svc-banner-sub">{downCount} Service{downCount > 1 ? 's' : ''} offline</div>
-        </div>
-      </div>
-    )
-  }
-  if (slowCount > 0) {
-    return (
-      <div className="svc-banner svc-banner-warn">
-        <div className="svc-banner-icon">!</div>
-        <div>
-          <div className="svc-banner-title">Eingeschränkte Leistung</div>
-          <div className="svc-banner-sub">{slowCount} Service{slowCount > 1 ? 's' : ''} reagiert verzögert</div>
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="svc-banner svc-banner-ok">
-      <div className="svc-banner-icon">✓</div>
-      <div>
-        <div className="svc-banner-title">Alle Systeme betriebsbereit</div>
-        <div className="svc-banner-sub">Letzter Check vor wenigen Minuten · automatisches Refresh alle 60 Sek</div>
       </div>
     </div>
   )
@@ -504,6 +464,10 @@ export default function ServiceStatusScreen() {
           <StatusCard name="railway" data={data.services.railway} />
           <StatusCard name="supabase" data={data.services.supabase} />
           <StatusCard name="mistral" data={data.services.mistral} />
+          {WEBSITES.flatMap(w => {
+            const svc = data.services[w]
+            return svc?.latest ? [<StatusCard key={w} name={w} data={svc} />] : []
+          })}
           {migrations && <MigrationCard data={migrations} />}
           {mfaStand && <MfaCard data={mfaStand} />}
         </div>

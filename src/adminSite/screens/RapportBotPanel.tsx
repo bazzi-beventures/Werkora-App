@@ -7,8 +7,8 @@ import { abgewiesen } from './rapportBotSummen'
 /**
  * Rapport-Bot im Service-Status (docs/specs/rapport-bot-guardrails.md §6).
  *
- * Eine Ampel je Betrieb: rot bei einer Erfolgsmeldung ohne gespeicherten Rapport
- * oder wenn die Mehrheit der Zusammenfassungen verworfen wird und das mehr als
+ * Eine Ampel je Betrieb: gelb bei einer abgefangenen falschen Erfolgsmeldung, rot ab
+ * drei in 7 Tagen oder wenn die Mehrheit der Zusammenfassungen verworfen wird und das mehr als
  * doppelt so oft wie in den drei Wochen davor; gelb ab 35 % verworfen. Unter zehn
  * Zusammenfassungen färbt die Quote nicht. Die Regel steht in
  * services/rapport_bot_zaehler.py::ampel, hier wird nur angezeigt.

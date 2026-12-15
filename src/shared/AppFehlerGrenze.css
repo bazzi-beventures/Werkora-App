@@ -1,0 +1,32 @@
+/* Hinweis der Fehlergrenze (shared/AppFehlerGrenze.tsx) statt weisser Seite. */
+.app-fehler {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text);
+}
+
+/* Um die ganze App: volle Fensterhöhe (CLAUDE.md «Volle Fensterhöhe»). */
+.app-fehler--voll {
+  height: 100dvh;
+  height: var(--app-vh, 100dvh);
+  background: var(--bg);
+}
+
+.app-fehler-titel { font-size: 18px; font-weight: 600; }
+.app-fehler-text { margin: 0; max-width: 420px; font-size: 14px; color: var(--muted); }
+
+.app-fehler-knopf {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}

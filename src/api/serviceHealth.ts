@@ -1,7 +1,9 @@
 import { apiFetch } from './client'
 import type { Antwort } from './generated'
 
-export type ServiceName = 'railway' | 'supabase' | 'mistral'
+// web_*: die beiden Websites, nur wo die Probe deren URL kennt (tools/health_probe.py).
+export type WebsiteName = 'web_app' | 'web_admin'
+export type ServiceName = 'railway' | 'supabase' | 'mistral' | WebsiteName
 export type ServiceStatus = 'ok' | 'down' | 'slow'
 
 export interface LatestCheck {
@@ -27,7 +29,8 @@ export interface ServiceHealth {
 }
 
 export interface HealthStatusResponse {
-  services: Record<ServiceName, ServiceHealth>
+  // web_* fehlen bei einem Backend vor 20261213 — darum optional.
+  services: Record<Exclude<ServiceName, WebsiteName>, ServiceHealth> & Partial<Record<WebsiteName, ServiceHealth>>
 }
 
 export async function getHealthStatus(): Promise<HealthStatusResponse> {
@@ -45,6 +48,8 @@ export interface HistoryDay {
   railway: DayUptime | null
   supabase: DayUptime | null
   mistral: DayUptime | null
+  web_app?: DayUptime | null
+  web_admin?: DayUptime | null
 }
 
 export interface HealthHistoryResponse {

@@ -131,6 +131,22 @@
         }
       }
     },
+    "/pwa/admin/aftersales/{task_id}/reactivate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NachbetreuungReaktiviert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/aftersales/{task_id}/send": {
       "post": {
         "responses": {
@@ -971,6 +987,22 @@
         }
       }
     },
+    "/pwa/admin/hagelschaden/dispo/vormerkungen/{vm_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/indirect-materials": {
       "get": {
         "responses": {
@@ -1580,6 +1612,22 @@
         }
       }
     },
+    "/pwa/admin/inventory/anomalies/{anomaly_id}/ignore": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LagerBefundIgnoriert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/inventory/count-plans/{plan_id}": {
       "delete": {
         "responses": {
@@ -1979,6 +2027,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialBildGespeichert"
                 }
               }
             }
@@ -3003,6 +3065,22 @@
         }
       }
     },
+    "/pwa/admin/skills/{skill_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/special-position-templates": {
       "get": {
         "responses": {
@@ -3192,6 +3270,22 @@
         }
       }
     },
+    "/pwa/admin/tasks": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AufgabeGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/tasks/{task_id}": {
       "delete": {
         "responses": {
@@ -3201,6 +3295,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AufgabeGespeichert"
                 }
               }
             }
@@ -3272,6 +3380,100 @@
         }
       }
     },
+    "/pwa/admin/users/{user_id}/permissions": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RechteGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/wiki/handbooks": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiHandbuchGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/wiki/handbooks/{handbook_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiHandbuchAktion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiHandbuchGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/wiki/handbooks/{handbook_id}/reindex": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiHandbuchAktion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/wiki/reindex": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiNeuindex"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/auth/mfa/aktivieren": {
       "post": {
         "responses": {
@@ -3320,6 +3522,22 @@
         }
       }
     },
+    "/pwa/auth/mfa/wiederherstellung": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaCodeEingeloest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/chat/sign/{report_id}": {
       "post": {
         "responses": {
@@ -3345,6 +3563,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/client-fehler": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientFehlerQuittung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/requests/mine/read": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/requests/{request_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
                 }
               }
             }
@@ -3464,6 +3730,22 @@
         }
       }
     },
+    "/pwa/lieferscheine/{entry_id}/assign": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LieferscheinZugeordnet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/news": {
       "get": {
         "responses": {
@@ -3505,6 +3787,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OfflinePaket"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/projects/{project_id}/aggregate-report": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SammelrapportAngelegt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/projects/{project_id}/aggregate-report/{report_id}/dissolve": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SammelrapportAufgeloest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/projects/{project_id}/customer-email": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KundenEmailGespeichert"
                 }
               }
             }
@@ -3813,6 +4143,22 @@
         }
       }
     },
+    "/pwa/superadmin/health/mfa": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetreiberMfaLage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/superadmin/health/rapport-bot": {
       "get": {
         "responses": {
@@ -4058,6 +4404,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RapportBotFachgebiet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/support/my-tickets/read": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/wiki/handbooks": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiHandbuecher"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/wiki/identify": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiErkennung"
                 }
               }
             }
@@ -4847,6 +5241,31 @@
           "aufgabe"
         ],
         "description": "``PATCH /admin/eingang/{item_id}``: die Aufgabe der Mail ist umgestellt."
+      },
+      "AufgabeGespeichert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Die gespeicherte Aufgabe in der Form der Board-Liste."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "task"
+        ],
+        "description": "``POST``/``PATCH /admin/tasks`` (Aufgaben-Board)."
       },
       "AufgabeImKatalog": {
         "properties": {
@@ -5855,6 +6274,34 @@
           "total_price"
         ]
       },
+      "BetreiberMfaLage": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "«ok» oder «nicht_lesbar»."
+          },
+          "konten": {
+            "type": "integer"
+          },
+          "ohne_mfa": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "description": "Je Konto ``name`` und ``mandant``."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "konten",
+          "ohne_mfa"
+        ],
+        "description": "``GET /superadmin/health/mfa`` — Betreiber-Konten ohne MFA-Pflicht."
+      },
       "BexioAlleErneut": {
         "properties": {
           "status": {
@@ -6230,6 +6677,18 @@
           "action_taken"
         ],
         "description": "Antwort eines Chat-Schritts. Die übrigen Felder (Zusammenfassung,\nProjekt-Auswahl, Material-Rückfrage) kommen je nach Schritt dazu."
+      },
+      "ClientFehlerQuittung": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "Immer true — auch wenn die Bremse den Eintrag verworfen hat."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ]
       },
       "DatenleicheFall": {
         "properties": {
@@ -10921,6 +11380,22 @@
           "break_minutes"
         ]
       },
+      "KundenEmailGespeichert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email"
+        ],
+        "description": "``POST /projects/{id}/customer-email`` — Monteur trägt die Kunden-E-Mail nach."
+      },
       "Kundenlink": {
         "properties": {
           "url": {
@@ -11128,6 +11603,52 @@
         ],
         "description": "Ein Kunde, wie ihn die Auswahlfelder brauchen (Kundenwahl und Kontakt-\nVorschläge der Projektmaske, Kundenwahl der Offerte und der freien Rechnung).\nOhne Notizen, Druck-/Versandvorgaben und Zeitstempel — die Bearbeitung holt den\nKunden einzeln (``GET /admin/customers/{id}``)."
       },
+      "LagerBefundIgnoriert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "resolved"
+        ],
+        "description": "``POST /admin/inventory/anomalies/{id}/ignore``."
+      },
+      "LieferscheinZugeordnet": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "project": {
+            "additionalProperties": true,
+            "type": "object",
+            "description": "Das Projekt in der schmalen Form der Lieferschein-Auswahl."
+          },
+          "beschaffung_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Neuer Beschaffungsstatus, falls er vorrückte."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "project",
+          "beschaffung_status"
+        ],
+        "description": "``POST /lieferscheine/{entry_id}/assign``."
+      },
       "LohnZeile": {
         "properties": {
           "description": {
@@ -11178,6 +11699,30 @@
           "unit_price",
           "total_price"
         ]
+      },
+      "MaterialBildGespeichert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signierte URL; null, wenn das Signieren scheiterte."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "image_url"
+        ],
+        "description": "``POST /admin/materials/{art_nr}/image``."
       },
       "MaterialZeile": {
         "properties": {
@@ -12299,6 +12844,22 @@
           "total_price"
         ]
       },
+      "MfaCodeEingeloest": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "codes_uebrig": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "codes_uebrig"
+        ],
+        "description": "``POST /auth/mfa/wiederherstellung``."
+      },
       "MontageVorlage": {
         "properties": {
           "id": {
@@ -12703,6 +13264,23 @@
           "verbindungen"
         ],
         "description": "``GET /admin/microsoft`` bzw. ``…/superadmin/tenants/{id}/microsoft``."
+      },
+      "NachbetreuungReaktiviert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "new_status": {
+            "type": "string",
+            "description": "«review» mit vorbereitetem Mailtext, sonst «scheduled»."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "new_status"
+        ],
+        "description": "``POST /admin/aftersales/{task_id}/reactivate``."
       },
       "NachfassFaelle": {
         "properties": {
@@ -13724,6 +14302,18 @@
           "aufgaben",
           "kommentare"
         ]
+      },
+      "Ok": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "description": "Aktionen, die nur ``ok`` melden (Löschen, «gelesen»). ``false`` heisst: nichts\ngeändert, kein Fehler — die Route sagt im Docstring, wann das vorkommt."
       },
       "PdfAuszug": {
         "properties": {
@@ -15161,6 +15751,30 @@
         ],
         "description": "Eine Zeile der Rechnungsliste (``db.invoices.list_admin_invoices`` und\n``…_page``: Kopfdaten plus flach gezogener Projekt-Embed)."
       },
+      "RechteGespeichert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Die Rechte-Liste nach dem Speichern."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "user_id",
+          "permissions"
+        ],
+        "description": "``PUT /admin/users/{user_id}/permissions``."
+      },
       "Rechtschreibung": {
         "properties": {
           "corrected": {
@@ -15302,6 +15916,39 @@
           "grund_text"
         ],
         "description": "Ein gespeicherter Eintrag, dessen Konto keinen Zugriff mehr hat — zählt nicht (§5)."
+      },
+      "SammelrapportAngelegt": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "report_id": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "report_id"
+        ],
+        "description": "``POST /projects/{id}/aggregate-report``."
+      },
+      "SammelrapportAufgeloest": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "released": {
+            "type": "integer",
+            "description": "Wie viele Einzelrapporte wieder frei sind."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "released"
+        ],
+        "description": "``POST /projects/{id}/aggregate-report/{report_id}/dissolve``."
       },
       "Serienregel": {
         "properties": {
@@ -16856,6 +17503,228 @@
           "staff_id",
           "name",
           "grund"
+        ]
+      },
+      "WikiErkennung": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "recognized": {
+            "type": "boolean"
+          },
+          "handbooks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "description": "Auswahl (``wiki_scope.choices``), beste zuerst."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "recognized",
+          "handbooks"
+        ],
+        "description": "``POST /wiki/identify`` — Typenschild-Foto → Auswahl passender Handbücher."
+      },
+      "WikiHandbuch": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplier_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "index_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chunk_count": {
+            "type": "integer"
+          },
+          "index_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indexed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signierte URL (1 h); null in den Admin-Antworten."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "supplier_id",
+          "supplier_name",
+          "title",
+          "file_name",
+          "content_type",
+          "size_bytes",
+          "index_status",
+          "chunk_count",
+          "index_error",
+          "indexed_at",
+          "created_at",
+          "updated_at",
+          "url"
+        ]
+      },
+      "WikiHandbuchAktion": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "id"
+        ],
+        "description": "Löschen und Neu-Indexieren eines Handbuchs."
+      },
+      "WikiHandbuchGespeichert": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "handbook": {
+            "$ref": "#/components/schemas/WikiHandbuch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "handbook"
+        ]
+      },
+      "WikiHandbuecher": {
+        "properties": {
+          "handbooks": {
+            "items": {
+              "$ref": "#/components/schemas/WikiHandbuch"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "handbooks"
+        ]
+      },
+      "WikiNeuindex": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "tenant_id"
         ]
       },
       "WissenEintrag": {
