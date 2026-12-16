@@ -196,7 +196,7 @@ describe('CustomersScreen — Anrede', () => {
   it('bietet «Frau und Herr» ohne Flag nicht an', async () => {
     routeFetch([])
     await openNewCustomerForm()
-    expect(salutationOptions()).toEqual(['—', 'Herr', 'Frau'])
+    expect(salutationOptions()).toEqual(['—', 'Herr', 'Frau', 'Familie'])
   })
 
   it('bietet «Frau und Herr» mit Flag an und schickt den Schlüssel', async () => {

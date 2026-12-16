@@ -16,13 +16,13 @@ function user(flags: Record<string, boolean>): UserInfo {
 }
 
 describe('availableSalutations', () => {
-  it('zeigt ohne Flag nur Herr und Frau', () => {
-    expect(availableSalutations(user({})).map(s => s.value)).toEqual(['herr', 'frau'])
+  it('zeigt ohne Flag Herr, Frau und Familie', () => {
+    expect(availableSalutations(user({})).map(s => s.value)).toEqual(['herr', 'frau', 'familie'])
   })
 
   it('zeigt «Frau und Herr», wenn das Flag gesetzt ist', () => {
     const values = availableSalutations(user({ anrede_frau_und_herr: true })).map(s => s.value)
-    expect(values).toEqual(['herr', 'frau', 'frau_und_herr'])
+    expect(values).toEqual(['herr', 'frau', 'frau_und_herr', 'familie'])
   })
 
   it('behält die gespeicherte Anrede, wenn ihr Flag ausgeht', () => {
@@ -39,7 +39,7 @@ describe('availableSalutations', () => {
   })
 
   it('kommt ohne eingeloggten Nutzer klar', () => {
-    expect(availableSalutations(null).map(s => s.value)).toEqual(['herr', 'frau'])
+    expect(availableSalutations(null).map(s => s.value)).toEqual(['herr', 'frau', 'familie'])
   })
 })
 
@@ -48,6 +48,10 @@ describe('salutationLabel', () => {
     // Die Druckform kennt kein Flag: eine gespeicherte Paar-Anrede steht weiter
     // im Empfängerblock, auch wenn das Flag inzwischen aus ist.
     expect(salutationLabel('frau_und_herr')).toBe('Frau und Herr')
+  })
+
+  it('druckt «Familie» (WW-142)', () => {
+    expect(salutationLabel('familie')).toBe('Familie')
   })
 
   it('ergibt für unbekannt/leer nichts', () => {

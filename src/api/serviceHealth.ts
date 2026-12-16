@@ -194,3 +194,12 @@ export type RapportBotMandant = Antwort<'RapportBotMandant'>
 export async function getRapportBotLage(days = 30): Promise<RapportBotLage> {
   return apiFetch<RapportBotLage>(`/pwa/superadmin/health/rapport-bot?days=${days}`)
 }
+
+// Kunden-Datensicherung (docs/specs/datensicherung-v3.md §5.11): Ampel je Betrieb,
+// letzter Lauf, letztes abgeholtes Vollbackup, Warteschlange — ohne Namen und Pfade.
+export type DatensicherungLage = Antwort<'DatensicherungLage'>
+export type DatensicherungBetrieb = Antwort<'DatensicherungBetrieb'>
+
+export async function getDatensicherungLage(): Promise<DatensicherungLage> {
+  return apiFetch<DatensicherungLage>('/pwa/superadmin/health/datensicherung')
+}

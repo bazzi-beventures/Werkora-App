@@ -16,6 +16,7 @@ import {
 import { ApiError } from '../../api/client'
 import {
   CONTENT_ORDER,
+  RESTORE_HINWEIS,
   defaultContents,
   defaultRange,
   describeContents,
@@ -27,19 +28,16 @@ import {
   supportsBulkDownload,
   toggleContent,
 } from './documentBackupSelection'
+import { BackupBerichtHinweis, BackupLaeuft } from './BackupLaufStatus'
+import { BackupHistorie } from './BackupHistorie'
+import { alsAbgeholt, useFrischeLinks } from './backupAbholung'
+import { formatBytes } from './backupBericht'
 
 const POLL_MS = 3000
 
 // Abstand zwischen zwei ausgelösten Downloads beim „Alle Teile"-Knopf. Ohne Pause
 // verschluckt Chrome die Folge-Klicks, weil sie wie ein Popup-Sturm aussehen.
 const DOWNLOAD_GAP_MS = 1000
-
-function formatBytes(n: number): string {
-  if (!n) return '0 B'
-  const mb = n / (1024 * 1024)
-  if (mb >= 1) return `${mb.toFixed(1)} MB`
-  return `${Math.max(1, Math.round(n / 1024))} KB`
-}
 
 function formatRemaining(expiresAt: string | null): string {
   if (!expiresAt) return ''
@@ -48,8 +46,8 @@ function formatRemaining(expiresAt: string | null): string {
   const totalMin = Math.floor(ms / 60000)
   const h = Math.floor(totalMin / 60)
   const m = totalMin % 60
-  if (h > 0) return `noch ${h} h ${m} min gültig`
-  return `noch ${m} min gültig`
+  if (h > 0) return `noch ${h} h ${m} min abrufbar`
+  return `noch ${m} min abrufbar`
 }
 
 const isActive = (j: DocumentBackupJob | null): boolean =>
@@ -101,6 +99,8 @@ export default function DocumentBackupScreen() {
   // Für die Restlaufzeit-Anzeige jede Minute neu rendern.
   const [, setTick] = useState(0)
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useFrischeLinks(job, setJob)
 
   const clearPoll = () => {
     if (pollRef.current) { clearTimeout(pollRef.current); pollRef.current = null }
@@ -214,6 +214,7 @@ export default function DocumentBackupScreen() {
   // herunterladen?" — danach läuft es durch.
   async function handleDownloadAll(parts: DocumentBackupPart[]) {
     setDownloadingAll(true)
+    if (job) alsAbgeholt(job)
     try {
       for (let i = 0; i < parts.length; i++) {
         const link = document.createElement('a')
@@ -257,7 +258,7 @@ export default function DocumentBackupScreen() {
           <div className="admin-page-subtitle">
             Dokumente, Rapport-Fotos, Projekt-Dateien und Stammdaten als ZIP herunterladen.
             Der Export läuft im Hintergrund; wenn er fertig ist, kommt eine Push-Meldung
-            und der Download-Link erscheint hier (12 Stunden gültig).
+            und der Download-Link erscheint hier (72 Stunden abrufbar).
           </div>
         </div>
         <button
@@ -348,8 +349,8 @@ export default function DocumentBackupScreen() {
         )}
 
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12 }}>
-          Stammdaten sind immer der Gesamtbestand — ein Zeitraum gilt für Dokumente,
-          Fotos und Projekt-Dateien.
+          Stammdaten und die Bilder des Betriebsmaterials sind immer der Gesamtbestand —
+          ein Zeitraum gilt für alles andere.
         </div>
       </div>
 
@@ -371,31 +372,7 @@ export default function DocumentBackupScreen() {
           </div>
 
           {running && (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text)' }}>
-                <div className="kpi-admin-spinner" />
-                <div>
-                  <div style={{ fontWeight: 600 }}>
-                    {job.cancel_requested ? 'Wird abgebrochen…' : 'Export läuft…'}
-                  </div>
-                  <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    {job.cancel_requested
-                      ? 'Der Abbruch wurde angefordert und greift nach dem aktuellen Teil.'
-                      : 'Die Dateien werden gepackt. Das kann je nach Menge einige Minuten dauern — du bekommst eine Push-Nachricht, sobald es fertig ist.'}
-                  </div>
-                </div>
-              </div>
-              {!job.cancel_requested && (
-                <button
-                  className="admin-btn admin-btn-secondary"
-                  onClick={handleCancel}
-                  disabled={cancelling}
-                  style={{ marginTop: 16 }}
-                >
-                  {cancelling ? 'Abbrechen…' : 'Export abbrechen'}
-                </button>
-              )}
-            </div>
+            <BackupLaeuft job={job} cancelling={cancelling} onCancel={handleCancel} />
           )}
 
           {ready && job && (
@@ -407,6 +384,7 @@ export default function DocumentBackupScreen() {
                 {job.document_count} Datei(en) · {formatBytes(job.total_bytes)} · {formatRemaining(job.expires_at)}
                 {downloads.length > 1 && ` · ${downloads.length} Teile`}
               </div>
+              <BackupBerichtHinweis job={job} />
 
               {downloads.length > 1 && supportsBulkDownload() && (
                 <button
@@ -428,6 +406,7 @@ export default function DocumentBackupScreen() {
                     className={`admin-btn ${downloads.length > 1 ? 'admin-btn-secondary' : 'admin-btn-primary'}`}
                     href={p.download_url}
                     download={p.filename ?? `backup_teil_${i + 1}.zip`}
+                    onClick={() => alsAbgeholt(job)}
                     style={{ textDecoration: 'none' }}
                   >
                     {downloads.length > 1
@@ -440,7 +419,7 @@ export default function DocumentBackupScreen() {
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>
                   Die Sicherung ist auf mehrere ZIP-Dateien aufgeteilt (Upload-Limit).
                   Bitte alle Teile herunterladen — das Inhaltsverzeichnis
-                  (Manifest.csv) liegt im ersten Teil.
+                  (Manifest.csv) mit dem Stand jeder Datei liegt im letzten Teil.
                   {supportsBulkDownload()
                     ? ' Beim Sammel-Download fragt der Browser einmalig, ob mehrere Dateien geladen werden dürfen — bitte zulassen.'
                     : ' Auf iPhone/iPad lädt der Browser nur eine Datei pro Klick, deshalb einzeln.'}
@@ -455,7 +434,7 @@ export default function DocumentBackupScreen() {
                 Link abgelaufen
               </div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                Der Download-Link war 12 Stunden gültig und ist abgelaufen. Bitte ein neues
+                Das Backup war 72 Stunden abrufbar und ist abgelaufen. Bitte ein neues
                 Backup erstellen.
               </div>
             </div>
@@ -485,6 +464,8 @@ export default function DocumentBackupScreen() {
         </div>
       )}
 
+      {!loading && <BackupHistorie stand={`${job?.id ?? ''}:${job?.status ?? ''}`} />}
+
       {preview && (
         <ConfirmDialog
           preview={preview}
@@ -503,7 +484,7 @@ function ConfirmDialog({
   onConfirm: () => void
   onClose: () => void
 }) {
-  const hasMasterData = preview.contents.includes('master_data')
+  const hasExcel = preview.contents.includes('master_data') || preview.contents.includes('time_data')
   const nothing = isEmptySelection(preview)
   const blocked = preview.limit_reached || preview.active || nothing
   const limitLine =
@@ -546,7 +527,7 @@ function ConfirmDialog({
           <>
             <div style={{ fontSize: 14, color: 'var(--text)', marginBottom: 6 }}>
               Es werden <strong>{preview.document_count} Datei(en)</strong> gesichert
-              {hasMasterData && ' (plus die Stammdaten-Arbeitsmappen)'}.
+              {hasExcel && ' (plus die Excel-Arbeitsmappen)'}.
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
               {previewLines(preview).map(line => <div key={line}>{line}</div>)}
@@ -563,6 +544,10 @@ function ConfirmDialog({
             Google Drive liegen und nicht im Werkora-Speicher.
           </div>
         )}
+
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14 }}>
+          {RESTORE_HINWEIS}
+        </div>
 
         <div style={{
           fontSize: 12, color: 'var(--text-muted)', padding: '10px 12px',

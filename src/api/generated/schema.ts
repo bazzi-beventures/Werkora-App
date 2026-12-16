@@ -1463,6 +1463,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/document-backup/erinnerung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupErinnerung"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/document-backup/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupHistorie"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/document-backup/{job_id}/downloaded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BackupAbgeholt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/eingang/vorlagen/{art}": {
         parameters: {
             query?: never;
@@ -8441,6 +8546,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/superadmin/feed/health/datensicherung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatensicherungLage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/superadmin/feed/health/rapport-bot": {
         parameters: {
             query?: never;
@@ -8534,6 +8674,41 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AnmeldeLage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/health/datensicherung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DatensicherungLage"];
                     };
                 };
             };
@@ -9477,6 +9652,46 @@ export interface components {
             suggested_margin_factor: number | null;
             suggested_vk_price: number | null;
         };
+        BackupAbgeholt: {
+            ok: boolean;
+            /** @description Zeitpunkt des ersten Abholens; null, solange der Lauf nicht bereit ist. */
+            first_download_at: string | null;
+        };
+        BackupErinnerung: {
+            /** @description Vom Betrieb gewählter Rhythmus; 0 = keine Erinnerung. */
+            erinnerung_monate: number;
+            /** @description Erstes Abholen des jüngsten geholten Vollbackups; null = nie. */
+            letztes_vollbackup: string | null;
+            /** @description Rhythmus gesetzt und seit dem letzten Vollbackup erreicht. */
+            faellig: boolean;
+        };
+        BackupHistorie: {
+            /** @description Die letzten 10 Läufe, neuester zuerst. */
+            laeufe: components["schemas"]["BackupLauf"][];
+            erinnerung: components["schemas"]["BackupErinnerung"];
+        };
+        BackupLauf: {
+            id: number;
+            /** @description pending, running, ready, failed oder cancelled. */
+            status: string;
+            /** @description full oder partial. */
+            scope: string;
+            range_from: string | null;
+            range_to: string | null;
+            contents: string[];
+            created_at: string;
+            ready_at: string | null;
+            expires_at: string | null;
+            /** @description Erster Klick auf einen Download-Knopf. */
+            first_download_at: string | null;
+            document_count: number;
+            total_bytes: number;
+            missing_count: number;
+            skipped_count: number;
+            /** @description Arbeitszeit in Sekunden, ohne Wartezeit. */
+            duration_s: number | null;
+            error: string | null;
+        };
         Befund: {
             /** @description 'regel', 'sperrfrist' oder 'pflicht' (Gesetz). */
             quelle: string;
@@ -9783,6 +9998,39 @@ export interface components {
         DatenpflegeKurz: {
             id: string;
             titel: string;
+        };
+        DatensicherungBetrieb: {
+            slug: string;
+            /** @description Modul document_backup eingeschaltet. */
+            modul: boolean;
+            /** @description Letzter abgeschlossene Lauf (90 Tage). */
+            letzter_lauf: components["schemas"]["DatensicherungLetzterLauf"] | null;
+            /** @description Erstes Abholen des jüngsten geholten Vollbackups. */
+            letztes_vollbackup_abgeholt: string | null;
+            /** @description Aufträge in der Schlange oder in Arbeit. */
+            wartend: number;
+            /** @description Meldungen des Pfad-Schutzes in 7 Tagen. */
+            fremde_pfade: number;
+            /** @description gruen, gelb oder rot. */
+            ampel: string;
+        };
+        /** @description Karte im Service-Status und Lese-Feed (§5.11). Nicht lesbar: nur ``status``. */
+        DatensicherungLage: {
+            /** @description ok oder nicht_lesbar. */
+            status: string;
+            /** @description Schlechteste Ampel über alle Betriebe. */
+            ampel?: string | null;
+            mandanten?: components["schemas"]["DatensicherungBetrieb"][] | null;
+        };
+        DatensicherungLetzterLauf: {
+            status: string;
+            scope: string | null;
+            created_at: string | null;
+            ready_at: string | null;
+            duration_s: number | null;
+            total_bytes: number | null;
+            missing_count: number | null;
+            skipped_count: number | null;
         };
         DatenuebergabeAbgelehnt: {
             dateiname: string;

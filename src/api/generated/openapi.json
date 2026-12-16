@@ -705,6 +705,54 @@
         }
       }
     },
+    "/pwa/admin/document-backup/erinnerung": {
+      "put": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupErinnerung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/document-backup/history": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupHistorie"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/document-backup/{job_id}/downloaded": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupAbgeholt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/eingang/vorlagen/{art}": {
       "delete": {
         "responses": {
@@ -4095,6 +4143,22 @@
         }
       }
     },
+    "/pwa/superadmin/feed/health/datensicherung": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatensicherungLage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/superadmin/feed/health/rapport-bot": {
       "get": {
         "responses": {
@@ -4136,6 +4200,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnmeldeLage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/health/datensicherung": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatensicherungLage"
                 }
               }
             }
@@ -5470,6 +5550,204 @@
           "suggested_vk_price"
         ],
         "description": "Ein Produkt aus dem Lieferanten-PDF, mit Vorschlag für Kategorie und VK."
+      },
+      "BackupAbgeholt": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "first_download_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zeitpunkt des ersten Abholens; null, solange der Lauf nicht bereit ist."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "first_download_at"
+        ]
+      },
+      "BackupErinnerung": {
+        "properties": {
+          "erinnerung_monate": {
+            "type": "integer",
+            "description": "Vom Betrieb gewählter Rhythmus; 0 = keine Erinnerung."
+          },
+          "letztes_vollbackup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Erstes Abholen des jüngsten geholten Vollbackups; null = nie."
+          },
+          "faellig": {
+            "type": "boolean",
+            "description": "Rhythmus gesetzt und seit dem letzten Vollbackup erreicht."
+          }
+        },
+        "type": "object",
+        "required": [
+          "erinnerung_monate",
+          "letztes_vollbackup",
+          "faellig"
+        ]
+      },
+      "BackupHistorie": {
+        "properties": {
+          "laeufe": {
+            "items": {
+              "$ref": "#/components/schemas/BackupLauf"
+            },
+            "type": "array",
+            "description": "Die letzten 10 Läufe, neuester zuerst."
+          },
+          "erinnerung": {
+            "$ref": "#/components/schemas/BackupErinnerung"
+          }
+        },
+        "type": "object",
+        "required": [
+          "laeufe",
+          "erinnerung"
+        ]
+      },
+      "BackupLauf": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "description": "pending, running, ready, failed oder cancelled."
+          },
+          "scope": {
+            "type": "string",
+            "description": "full oder partial."
+          },
+          "range_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "range_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_download_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Erster Klick auf einen Download-Knopf."
+          },
+          "document_count": {
+            "type": "integer"
+          },
+          "total_bytes": {
+            "type": "integer"
+          },
+          "missing_count": {
+            "type": "integer"
+          },
+          "skipped_count": {
+            "type": "integer"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Arbeitszeit in Sekunden, ohne Wartezeit."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "scope",
+          "range_from",
+          "range_to",
+          "contents",
+          "created_at",
+          "ready_at",
+          "expires_at",
+          "first_download_at",
+          "document_count",
+          "total_bytes",
+          "missing_count",
+          "skipped_count",
+          "duration_s",
+          "error"
+        ]
       },
       "Befund": {
         "properties": {
@@ -6908,6 +7186,186 @@
         "required": [
           "id",
           "titel"
+        ]
+      },
+      "DatensicherungBetrieb": {
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "modul": {
+            "type": "boolean",
+            "description": "Modul document_backup eingeschaltet."
+          },
+          "letzter_lauf": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatensicherungLetzterLauf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Letzter abgeschlossene Lauf (90 Tage)."
+          },
+          "letztes_vollbackup_abgeholt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Erstes Abholen des jüngsten geholten Vollbackups."
+          },
+          "wartend": {
+            "type": "integer",
+            "description": "Aufträge in der Schlange oder in Arbeit."
+          },
+          "fremde_pfade": {
+            "type": "integer",
+            "description": "Meldungen des Pfad-Schutzes in 7 Tagen."
+          },
+          "ampel": {
+            "type": "string",
+            "description": "gruen, gelb oder rot."
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "modul",
+          "letzter_lauf",
+          "letztes_vollbackup_abgeholt",
+          "wartend",
+          "fremde_pfade",
+          "ampel"
+        ]
+      },
+      "DatensicherungLage": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "ok oder nicht_lesbar."
+          },
+          "ampel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Schlechteste Ampel über alle Betriebe."
+          },
+          "mandanten": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DatensicherungBetrieb"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "description": "Karte im Service-Status und Lese-Feed (§5.11). Nicht lesbar: nur ``status``."
+      },
+      "DatensicherungLetzterLauf": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skipped_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "scope",
+          "created_at",
+          "ready_at",
+          "duration_s",
+          "total_bytes",
+          "missing_count",
+          "skipped_count"
         ]
       },
       "DatenuebergabeAbgelehnt": {

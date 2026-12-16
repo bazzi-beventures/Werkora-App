@@ -8,9 +8,13 @@
 //
 // Bewusst KEINE eigene Kalender-Ansicht: er zeigt nur, an welchen Tagen etwas
 // steht (Punkt unter der Zahl), nicht was. Das bleibt Sache der Ansichten.
+//
+// Links vor jeder Woche steht die Kalenderwoche (WW-143): am Telefon mit dem
+// Kunden fällt «KW 3» schneller als «der Montag nach dem 12.».
 
 import { useEffect, useRef, useState } from 'react'
-import { getMonthDays, isToday, toDateStr } from '../utils/calendarHelpers'
+import { getMonthDays, isoWeek, isToday, toDateStr } from '../utils/calendarHelpers'
+import './miniMonthPickerKw.css'
 
 const DOW = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
@@ -66,6 +70,9 @@ export default function MiniMonthPicker({ label, value, onPick, eventDays, holid
 
   const selectedISO = toDateStr(value)
   const days = getMonthDays(viewMonth)
+  // Zeilen à 7 Tage (Mo–So); getMonthDays füllt bis zum Wochenende auf.
+  const weeks: (Date | null)[][] = []
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
 
   return (
     <div className="project-cal-datepicker" ref={wrapRef}>
@@ -82,7 +89,7 @@ export default function MiniMonthPicker({ label, value, onPick, eventDays, holid
       </button>
 
       {open && (
-        <div className="project-cal-datepicker-pop" role="dialog" aria-label="Datum wählen">
+        <div className="project-cal-datepicker-pop mit-kw" role="dialog" aria-label="Datum wählen">
           <div className="project-cal-datepicker-head">
             <button
               type="button"
@@ -101,34 +108,45 @@ export default function MiniMonthPicker({ label, value, onPick, eventDays, holid
             >›</button>
           </div>
 
-          <div className="project-cal-datepicker-grid">
+          <div className="project-cal-datepicker-grid mit-kw">
+            <div className="project-cal-datepicker-dow project-cal-datepicker-kw-head" title="Kalenderwoche">KW</div>
             {DOW.map(d => (
               <div key={d} className="project-cal-datepicker-dow">{d}</div>
             ))}
-            {days.map((day, i) => {
-              if (!day) return <div key={i} className="project-cal-datepicker-blank" />
-              const iso = toDateStr(day)
-              const holiday = holidays?.get(iso)
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className={
-                    'project-cal-datepicker-day' +
-                    (iso === selectedISO ? ' selected' : '') +
-                    (isToday(day) ? ' today' : '') +
-                    (holiday ? ' holiday' : '')
-                  }
-                  onClick={() => pick(day)}
-                  title={holiday || undefined}
-                  aria-current={iso === selectedISO ? 'date' : undefined}
-                >
-                  {day.getDate()}
-                  {eventDays?.has(iso) && (
-                    <span className="project-cal-datepicker-dot" aria-hidden="true" />
-                  )}
-                </button>
-              )
+            {weeks.flatMap((week, w) => {
+              // Jeder Tag der Zeile liegt in derselben ISO-Woche.
+              const first = week.find((d): d is Date => d !== null)
+              return [
+                <div key={`kw-${w}`} className="project-cal-datepicker-kw" aria-label={first ? `KW ${isoWeek(first)}` : undefined}>
+                  {first ? isoWeek(first) : ''}
+                </div>,
+                ...week.map((day, i) => {
+                  const key = w * 7 + i
+                  if (!day) return <div key={key} className="project-cal-datepicker-blank" />
+                  const iso = toDateStr(day)
+                  const holiday = holidays?.get(iso)
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={
+                        'project-cal-datepicker-day' +
+                        (iso === selectedISO ? ' selected' : '') +
+                        (isToday(day) ? ' today' : '') +
+                        (holiday ? ' holiday' : '')
+                      }
+                      onClick={() => pick(day)}
+                      title={holiday || undefined}
+                      aria-current={iso === selectedISO ? 'date' : undefined}
+                    >
+                      {day.getDate()}
+                      {eventDays?.has(iso) && (
+                        <span className="project-cal-datepicker-dot" aria-hidden="true" />
+                      )}
+                    </button>
+                  )
+                }),
+              ]
             })}
           </div>
 

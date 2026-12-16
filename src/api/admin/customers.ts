@@ -36,6 +36,8 @@ export const SALUTATIONS: readonly SalutationOption[] = [
   { value: 'herr', label: 'Herr' },
   { value: 'frau', label: 'Frau' },
   { value: 'frau_und_herr', label: 'Frau und Herr', feature: 'anrede_frau_und_herr' },
+  // Familie als Bauherrschaft (WW-142, Migration 20261216b) — ohne Flag.
+  { value: 'familie', label: 'Familie' },
 ]
 
 /** Druckform einer gespeicherten Anrede; unbekannt/leer ergibt '' (Zeile fällt weg). */

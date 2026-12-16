@@ -262,7 +262,7 @@ export function CustomerForm({
   const unsplit = !!unsplitName && !firstName.trim() && lastName.trim() === unsplitName
   const splits = unsplit ? suggestNameSplits(unsplitName) : []
   // Anrede: '' = keine (Firmen, Verwaltungen). Gehalten wird der Schlüssel
-  // ('herr'/'frau'/'frau_und_herr'), nicht die Druckform — die baut das PDF selbst.
+  // ('herr'/'frau'/'frau_und_herr'/'familie'), nicht die Druckform — die baut das PDF selbst.
   const [salutation, setSalutation] = useState(initial?.salutation ?? '')
   const [company, setCompany] = useState(initial?.company ?? '')
   const [email, setEmail] = useState(seed?.email ?? ergaenzt?.werte.email ?? initial?.email ?? '')

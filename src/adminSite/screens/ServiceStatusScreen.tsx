@@ -11,6 +11,7 @@ import { ohneMessung, SERVICE_LABELS } from './serviceStatusMessung'
 import JobsPanel from './JobsPanel'
 import AnmeldungenPanel from './AnmeldungenPanel'
 import RapportBotPanel from './RapportBotPanel'
+import DatensicherungPanel from './DatensicherungPanel'
 
 
 const SERVICE_SUB: Record<ServiceName, string> = {
@@ -480,6 +481,8 @@ export default function ServiceStatusScreen() {
       <AnmeldungenPanel />
 
       <RapportBotPanel />
+
+      <DatensicherungPanel />
 
       {history && (
         <div style={{ marginTop: 28 }}>

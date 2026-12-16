@@ -44,7 +44,8 @@ describe('defaultRange', () => {
 describe('defaultContents', () => {
   it('Vollbackup nimmt alles', () => {
     expect(defaultContents('full')).toEqual([
-      'documents', 'photos', 'project_files', 'master_data',
+      'documents', 'photos', 'project_files', 'supplier_docs', 'approvals',
+      'indirect_materials', 'time_data', 'master_data',
     ])
   })
 
@@ -114,6 +115,7 @@ function makePreview(over: Partial<DocumentBackupPreview> = {}): DocumentBackupP
     scope: 'full', range_from: null, range_to: null,
     contents: ['documents'],
     document_count: 0, invoices: 0, quotes: 0, reports: 0, photos: 0, project_files: 0,
+    supplier_docs: 0, approvals: 0, indirect_materials: 0,
     photos_drive_only: 0, project_files_drive_only: 0,
     max_per_month: 1, max_full_per_month: 1, max_partial_per_month: 3,
     used_this_month: 0, remaining_this_month: 1, limit_reached: false, active: false,
@@ -127,6 +129,19 @@ describe('previewLines', () => {
       contents: ['photos'], photos: 12, invoices: 99,
     }))
     expect(lines).toEqual(['12 Rapport-Foto(s)'])
+  })
+
+  it('zaehlt die neuen Inhalte aus K3', () => {
+    const lines = previewLines(makePreview({
+      contents: ['supplier_docs', 'approvals', 'indirect_materials', 'time_data'],
+      supplier_docs: 4, approvals: 2, indirect_materials: 7,
+    }))
+    expect(lines).toEqual([
+      '4 Lieferanten-Beleg(e) ohne Projekt-Ablage',
+      '2 Freigabe(n)',
+      '7 Datei(en) zum Betriebsmaterial',
+      'Zeiterfassung als Excel, eine Datei je Jahr (ohne Lohn)',
+    ])
   })
 
   it('nennt die Stammdaten-Mappen, obwohl sie nicht mitgezaehlt werden', () => {

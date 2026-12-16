@@ -3,6 +3,11 @@
 // index.ts — bestehende `from '../api/admin'`-Importe bleiben damit gültig.
 
 import { apiFetch } from '../client'
+import type { Antwort } from '../generated'
+
+export type BackupLauf = Antwort<'BackupLauf'>
+export type BackupHistorie = Antwort<'BackupHistorie'>
+export type BackupErinnerung = Antwort<'BackupErinnerung'>
 
 export type DocumentBackupStatus = 'pending' | 'running' | 'ready' | 'failed' | 'cancelled'
 
@@ -10,12 +15,19 @@ export type DocumentBackupStatus = 'pending' | 'running' | 'ready' | 'failed' | 
 // Monatskontingent (Feature `document_backup_limit`).
 export type DocumentBackupScope = 'full' | 'partial'
 
-export type DocumentBackupContent = 'documents' | 'photos' | 'project_files' | 'master_data'
+// Reihenfolge und Schlüssel wie `services/backup_inhalte.INHALTE` im Backend.
+export type DocumentBackupContent =
+  | 'documents' | 'photos' | 'project_files' | 'supplier_docs' | 'approvals'
+  | 'indirect_materials' | 'time_data' | 'master_data'
 
 export const BACKUP_CONTENT_LABELS: Record<DocumentBackupContent, string> = {
   documents: 'Dokumente (Rechnungen, Offerten, Rapporte)',
   photos: 'Rapport-Fotos',
   project_files: 'Projekt-Dateien (Lieferscheine, ABs, Uploads)',
+  supplier_docs: 'Lieferanten-Belege (Rechnungen und Lieferscheine ohne Projekt)',
+  approvals: 'Freigaben',
+  indirect_materials: 'Betriebsmaterial (Fahrzeuge, Werkzeug, Übergaben)',
+  time_data: 'Zeiterfassung als Excel (Stempelungen und Absenzen je Jahr)',
   master_data: 'Stammdaten als Excel (Projekte, Kunden, Journale)',
 }
 
@@ -43,6 +55,7 @@ export interface DocumentBackupJob {
   created_at: string
   ready_at: string | null
   expires_at: string | null
+  first_download_at?: string | null
   expired: boolean
   cancel_requested: boolean
   // Ein Backup kann auf mehrere Teil-ZIPs aufgeteilt sein (Storage-Upload-Limit).
@@ -55,6 +68,14 @@ export interface DocumentBackupJob {
   range_from: string | null
   range_to: string | null
   contents: DocumentBackupContent[]
+  // Abschlussbericht (datensicherung-v3 §5.3): was fehlte oder übersprungen wurde.
+  // `bericht` hält höchstens 200 Einträge, die volle Liste steht im Manifest.csv.
+  missing_count: number
+  skipped_count: number
+  duration_s: number | null
+  bericht: { art: string; bezeichnung: string; stand: 'fehlt' | 'übersprungen'; grund: string }[]
+  // Nur bei 'pending': wie viele Sicherungen (aller Betriebe) vor diesem dran sind.
+  queue_position: number | null
 }
 
 // Vorab-Übersicht für den Bestätigungs-Dialog (startet noch nichts).
@@ -69,6 +90,9 @@ export interface DocumentBackupPreview {
   reports: number
   photos: number
   project_files: number
+  supplier_docs: number
+  approvals: number
+  indirect_materials: number
   // Alt-Zeilen, die nur auf Google Drive liegen — die gehen bewusst NICHT mit
   // (kein Drive-Zugriff im Backup-Pfad), werden aber ausgewiesen.
   photos_drive_only: number
@@ -127,4 +151,22 @@ export async function getDocumentBackup(id: number): Promise<DocumentBackupJob> 
 
 export async function cancelDocumentBackup(id: number): Promise<DocumentBackupJob> {
   return apiFetch<DocumentBackupJob>(`/pwa/admin/document-backup/${id}/cancel`, { method: 'POST' })
+}
+
+/** Die letzten 10 Läufe (ohne Pfade) und die Erinnerung, für die Karte unter der Statuskarte. */
+export async function getDocumentBackupHistory(): Promise<BackupHistorie> {
+  return apiFetch<BackupHistorie>('/pwa/admin/document-backup/history')
+}
+
+/** Rhythmus der Erinnerung «Datensicherung fällig» in Monaten; 0 = aus (§5.8). */
+export async function setDocumentBackupErinnerung(monate: number): Promise<BackupErinnerung> {
+  return apiFetch<BackupErinnerung>('/pwa/admin/document-backup/erinnerung', {
+    method: 'PUT', body: JSON.stringify({ monate }),
+  })
+}
+
+/** Erster Klick auf einen Download-Knopf: der Lauf gilt als abgeholt und zählt
+ *  fürs Kontingent, auch wenn er später verfällt (datensicherung-v3 §5.6). */
+export async function markDocumentBackupDownloaded(id: number): Promise<void> {
+  await apiFetch(`/pwa/admin/document-backup/${id}/downloaded`, { method: 'POST' })
 }

@@ -1,0 +1,24 @@
+/* Kalenderwoche vor jeder Zeile des Mini-Monatskalenders (WW-143).
+   Grundraster und Tageszellen stehen in admin.css (.project-cal-datepicker-*). */
+.project-cal-datepicker-pop.mit-kw {
+  width: 272px;
+}
+
+.project-cal-datepicker-grid.mit-kw {
+  grid-template-columns: 24px repeat(7, 1fr);
+}
+
+.project-cal-datepicker-kw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.project-cal-datepicker-kw-head {
+  border-right: 1px solid var(--border-subtle);
+}

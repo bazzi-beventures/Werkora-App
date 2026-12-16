@@ -58,6 +58,31 @@ function openPicker() {
   return userEvent.click(screen.getByTitle('Monatsübersicht öffnen und Tag wählen'))
 }
 
+describe('Kalenderwoche im Mini-Monatskalender (WW-143)', () => {
+  it('nennt vor jeder Woche des Monats die KW', async () => {
+    renderCal()
+    await openPicker()
+    const dialog = screen.getByRole('dialog', { name: 'Datum wählen' })
+    const today = new Date()
+    const first = new Date(today.getFullYear(), today.getMonth(), 1)
+    const last = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+    expect(within(dialog).getByText('KW')).toBeTruthy()
+    expect(within(dialog).getByLabelText(`KW ${isoWeek(first)}`)).toBeTruthy()
+    expect(within(dialog).getByLabelText(`KW ${isoWeek(last)}`)).toBeTruthy()
+    expect(within(dialog).getByLabelText(`KW ${isoWeek(today)}`)).toBeTruthy()
+  })
+
+  it('springt beim Blättern auf die Wochen des neuen Monats', async () => {
+    renderCal()
+    await openPicker()
+    await userEvent.click(screen.getByRole('button', { name: 'Nächster Monat' }))
+    const dialog = screen.getByRole('dialog', { name: 'Datum wählen' })
+    const t = new Date()
+    const mid = new Date(t.getFullYear(), t.getMonth() + 1, 15)
+    expect(within(dialog).getByLabelText(`KW ${isoWeek(mid)}`)).toBeTruthy()
+  })
+})
+
 describe('Kalenderwoche im Titel (WW-65)', () => {
   it('nennt die KW vor dem Zeitraum', () => {
     renderCal()

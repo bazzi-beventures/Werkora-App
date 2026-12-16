@@ -462,6 +462,7 @@ const ACTION_LABELS: Record<string, string> = {
   // ── Datensicherung ──
   admin_document_backup_start: 'Datensicherung gestartet',
   admin_document_backup_cancel: 'Datensicherung abgebrochen',
+  admin_document_backup_erinnerung: 'Datensicherung: Erinnerung eingestellt',
 
   // ── Kalibrierung durch den Betreiber (admin.werkora.ch) ──
   admin_update_tenant_modules: 'Module geändert',

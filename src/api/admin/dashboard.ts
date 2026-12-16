@@ -42,6 +42,9 @@ export interface AdminDashboard {
   indirect_materials_offen?: number | null
   /** Wohin die Kachel springt: die Übergaben, solange welche offen sind, sonst die Meldungen. */
   indirect_materials_ziel?: 'uebergaben' | 'meldungen' | 'inventuren' | 'termine' | null
+  /** Datensicherung fällig (datensicherung-v3 §5.8): 1 fällig, 0 nicht. `null` ohne Modul,
+   *  ohne Geschäftsleitung oder ohne Rhythmus, den der Betrieb gewählt hat. */
+  datensicherung_faellig?: number | null
 }
 
 export interface OverdueProject {

@@ -11,8 +11,15 @@ import {
 } from '../../api/admin'
 
 export const CONTENT_ORDER: DocumentBackupContent[] = [
-  'documents', 'photos', 'project_files', 'master_data',
+  'documents', 'photos', 'project_files', 'supplier_docs', 'approvals',
+  'indirect_materials', 'time_data', 'master_data',
 ]
+
+/** Bestätigungsdialog (datensicherung-v3 §5.9): das ZIP ist ein Archiv zum Lesen. */
+export const RESTORE_HINWEIS =
+  'Diese Sicherung gehört Ihnen und lässt sich ohne Werkora öffnen. Zurückspielen in '
+  + 'Werkora ist nicht vorgesehen; für den Fall eines Datenverlusts sichert Werkora jede '
+  + 'Nacht selbst.'
 
 /** Lokales ISO-Datum. NICHT toISOString(): das rechnet nach UTC um und liefert in
  *  der Schweiz vor 01:00 (bzw. 02:00 im Sommer) den Vortag. */
@@ -28,12 +35,10 @@ export function defaultRange(today: Date = new Date()): { from: string; to: stri
   return { from: isoLocal(from), to: isoLocal(today) }
 }
 
-/** Vollbackup: alles an. Teilbackup: Dokumente + Fotos — Projekt-Dateien und
- *  Stammdaten sind selten das, was man für einen einzelnen Zeitraum braucht. */
+/** Vollbackup: alles an. Teilbackup: Dokumente + Fotos — der Rest ist selten das,
+ *  was man für einen einzelnen Zeitraum braucht (datensicherung-v3 §5.4). */
 export function defaultContents(scope: DocumentBackupScope): DocumentBackupContent[] {
-  return scope === 'full'
-    ? ['documents', 'photos', 'project_files', 'master_data']
-    : ['documents', 'photos']
+  return scope === 'full' ? [...CONTENT_ORDER] : ['documents', 'photos']
 }
 
 /** Haken setzen/entfernen — das Ergebnis behält immer die Reihenfolge von
@@ -81,8 +86,18 @@ export function previewLines(preview: DocumentBackupPreview): string[] {
   if (preview.contents.includes('project_files')) {
     lines.push(`${preview.project_files} Projekt-Datei(en)`)
   }
+  if (preview.contents.includes('supplier_docs')) {
+    lines.push(`${preview.supplier_docs} Lieferanten-Beleg(e) ohne Projekt-Ablage`)
+  }
+  if (preview.contents.includes('approvals')) lines.push(`${preview.approvals} Freigabe(n)`)
+  if (preview.contents.includes('indirect_materials')) {
+    lines.push(`${preview.indirect_materials} Datei(en) zum Betriebsmaterial`)
+  }
+  if (preview.contents.includes('time_data')) {
+    lines.push('Zeiterfassung als Excel, eine Datei je Jahr (ohne Lohn)')
+  }
   if (preview.contents.includes('master_data')) {
-    lines.push('4 Stammdaten-Arbeitsmappen (Projekte, Kunden, Rechnungs- und Offertenjournal)')
+    lines.push('Stammdaten-Arbeitsmappen (Projekte, Kunden, Rechnungs-, Offerten- und Kreditorenjournal)')
   }
   return lines
 }
@@ -94,10 +109,11 @@ export function driveOnlyCount(preview: DocumentBackupPreview): number {
     + (preview.contents.includes('project_files') ? preview.project_files_drive_only : 0)
 }
 
-/** Stammdaten zählen nicht im `document_count` (sie entstehen erst beim Export).
- *  Ein leeres Backup ist es deshalb nur, wenn auch sie nicht gewählt sind. */
+/** Stammdaten und Zeiterfassung zählen nicht im `document_count` (sie entstehen
+ *  erst beim Export). Leer ist das Backup nur, wenn auch sie nicht gewählt sind. */
 export function isEmptySelection(preview: DocumentBackupPreview): boolean {
-  return preview.document_count === 0 && !preview.contents.includes('master_data')
+  return preview.document_count === 0
+    && !preview.contents.includes('master_data') && !preview.contents.includes('time_data')
 }
 
 /** iOS Safari lädt aus einer Klick-Serie nur die erste Datei — der Sammel-Knopf

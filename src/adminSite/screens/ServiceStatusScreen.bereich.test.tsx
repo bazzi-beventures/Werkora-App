@@ -14,6 +14,7 @@ vi.mock('../../api/serviceHealth', () => ({
   getHealthHistory: vi.fn(),
   getMigrationStatus: vi.fn(() => Promise.reject(new Error('egal'))),
   getMfaStatus: vi.fn(() => Promise.reject(new Error('egal'))),
+  getDatensicherungLage: vi.fn(() => Promise.reject(new Error('egal'))),
 }))
 
 const stats = { checks: 1, ok: 1, uptime_pct: 100, avg_ms: 50 }

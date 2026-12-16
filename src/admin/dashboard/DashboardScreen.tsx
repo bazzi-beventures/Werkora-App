@@ -212,6 +212,23 @@ export default function DashboardScreen({ dashboard, onNav, onBadgeChange, showR
         </section>
       )}
 
+      {/* Datensicherung fällig (datensicherung-v3 §5.8): nur, wenn der Betrieb selbst
+          einen Rhythmus gewählt hat — sonst schickt der Server `null`. */}
+      {dashboard?.datensicherung_faellig != null && (
+        <section className="dash-gruppe">
+          <h3 className="admin-kpi-group-title">Datensicherung</h3>
+          <div className="dash-kacheln">
+            <KpiKachel
+              label="Datensicherung fällig"
+              value={dashboard.datensicherung_faellig}
+              ton="pendent"
+              onClick={() => onNav('document-backup')}
+              icon={<IconDocument />}
+            />
+          </div>
+        </section>
+      )}
+
       <section className="dash-gruppe">
         <h3 className="admin-kpi-group-title">Vertrieb & Projekte</h3>
         <div className="dash-kacheln">

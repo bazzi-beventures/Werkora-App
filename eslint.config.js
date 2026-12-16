@@ -35,6 +35,11 @@ export default tseslint.config(
       // Seiteneffekt-Ternary/Kurzschluss (`cond ? a() : b()`, `x && f()`) erlauben,
       // aber echte tote Ausdrücke weiter melden.
       '@typescript-eslint/no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
+      // Zyklomatische Komplexität je Funktion (Spec tech-schulden-2026-12 §7.2).
+      // ESLint zählt auch `?.`, `??`, `&&`/`||` und Default-Parameter — darum 25
+      // statt der 15 im Backend. Kein Gate-Eintrag: der Bestand je Datei steht in
+      // scripts/eslint-gate.mjs (KOMPLEXITAET_BESTAND) und darf nur sinken.
+      complexity: ['warn', 25],
     },
   },
 )
