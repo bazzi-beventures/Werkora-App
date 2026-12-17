@@ -1,1 +1,0 @@
-export{xt as ReminderPanel}from"./AdminApp-cyrkpfo0.js";
