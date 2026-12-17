@@ -88,8 +88,8 @@ export function rapportBotAn(user: UserInfo | null): boolean {
 /**
  * Darf dieses Konto den Rapport im Formular erfassen? Mit Feature
  * `rapport_offline_formular` — oder wenn der Rapport-Bot ausgeschaltet ist: dann ist
- * das Formular der einzige Weg zum Rapport, auch für Konten ohne das Beta-Häkchen
- * (rapport-bot-guardrails §4.7). Das Backend entscheidet dieselbe Frage in
+ * das Formular der einzige Weg zum Rapport, auch wenn der Betrieb das Feature nicht
+ * eingeschaltet hat (rapport-bot-guardrails §4.7). Das Backend entscheidet dieselbe Frage in
  * `agents/routers/rapport_offline.py::_formular_offen`.
  */
 export function rapportFormularOffen(user: UserInfo | null): boolean {

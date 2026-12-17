@@ -5,6 +5,8 @@ import {
   isOfflineError,
   parseDispositionFilename,
   apiFetch,
+  apiFormFetch,
+  apiStreamFetch,
   resetSessionExpiredFlag,
 } from './client'
 import { connectionSeemsDown, noteNetworkFailure, resetConnectionHealth } from './connectionHealth'
@@ -334,6 +336,72 @@ describe('connectionHealth-Rückmeldung', () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof fetch
     await expect(apiFetch('/pwa/projects')).rejects.toThrow()
     expect(connectionSeemsDown()).toBe(true)
+  })
+})
+
+// Der Rapport-Chat sendet über apiStreamFetch, die Sprachnachricht über
+// apiFormFetch. Beide meldeten einen Netzfehler nicht an `connectionHealth` —
+// in der Tiefgarage (Browser «online») erschien der Ausweg ins Offline-Formular
+// deshalb nie (docs/specs/offline-modus.md §4.5.2).
+describe('connectionHealth-Rückmeldung — Chat-Stream und Formular-Upload', () => {
+  beforeEach(() => {
+    resetConnectionHealth()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function leeren(gen: AsyncGenerator<unknown>) {
+    for await (const _ of gen) { /* nichts */ }
+  }
+
+  it('apiStreamFetch meldet einen Netzfehler', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(leeren(apiStreamFetch('/pwa/chat/message', { text: 'x' })))
+      .rejects.toMatchObject({ status: 0 })
+    expect(connectionSeemsDown()).toBe(true)
+  })
+
+  it('apiStreamFetch bricht ab, wenn die Header nicht rechtzeitig kommen', async () => {
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () =>
+          reject(new DOMException('The operation was aborted.', 'AbortError')))
+      })))
+    await expect(leeren(apiStreamFetch('/pwa/chat/message', { text: 'x' }, 20)))
+      .rejects.toMatchObject({ status: 0 })
+    expect(connectionSeemsDown()).toBe(true)
+  })
+
+  it('apiStreamFetch wertet eine Antwort als Beweis und liest den Stream', async () => {
+    noteNetworkFailure()
+    const enc = new TextEncoder()
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(enc.encode('data: {"type":"delta","text":"Hallo"}\n\n'))
+        c.close()
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, body: stream }))
+    const events: unknown[] = []
+    for await (const ev of apiStreamFetch('/pwa/chat/message', { text: 'x' })) events.push(ev)
+    expect(events).toEqual([{ type: 'delta', text: 'Hallo' }])
+    expect(connectionSeemsDown()).toBe(false)
+  })
+
+  it('apiFormFetch meldet einen Netzfehler', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(apiFormFetch('/pwa/chat/voice', new FormData()))
+      .rejects.toMatchObject({ status: 0 })
+    expect(connectionSeemsDown()).toBe(true)
+  })
+
+  it('apiFormFetch wertet eine Antwort als Beweis', async () => {
+    noteNetworkFailure()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(makeRes({ ok: true, status: 200, body: {} })))
+    await apiFormFetch('/pwa/chat/voice', new FormData())
+    expect(connectionSeemsDown()).toBe(false)
   })
 })
 

@@ -28,7 +28,7 @@ import { WorkDescriptionField } from '../components/WorkDescriptionField'
 import { InvoiceModeField } from '../components/InvoiceModeField'
 import {
   anzahlungPayload, generateOptionsPayload, hasActiveInvoice, initialInvoiceMode, isAdditional, parseAnzahlung, ANZAHLUNG_VORGABE,
-  defaultCheckedReports, reportSelectionPayload, type InvoiceMode,
+  defaultCheckedReports, reportSelectionPayload, wahlOptionen, WAHL_VORGABE, type InvoiceMode,
 } from '../utils/invoiceMode'
 import { ReportSelectField } from '../components/ReportSelectField'
 import { AnzahlungAbzugField, AnzahlungField } from '../components/AnzahlungFields'
@@ -167,7 +167,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
   const [genAnzahlungen, setGenAnzahlungen] = useState<OpenAnzahlung[] | null>(null)
   const [genCheckedAnzahlungen, setGenCheckedAnzahlungen] = useState<number[]>([])
   const [genAnzahlung, setGenAnzahlung] = useState(ANZAHLUNG_VORGABE)
-  const [genTravel, setGenTravel] = useState(true)
+  const [genWahl, setGenWahl] = useState(WAHL_VORGABE)
   // Rechnungen des gewählten Projekts — entscheidet, ob «weitere Rechnung»
   // angeboten wird. Eigene Abfrage, weil die Liste nur eine Seite kennt.
   const [genProjectInvoices, setGenProjectInvoices] = useState<Invoice[]>(NO_INVOICES)
@@ -198,7 +198,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
     setHasAcceptedQuote(false)
     setGenMode('replace')
     setGenAnzahlung(ANZAHLUNG_VORGABE)
-    setGenTravel(true)
+    setGenWahl(WAHL_VORGABE)
     setGenReports(null)
     setGenAnzahlungen(null)
     genInvSeq.current++
@@ -345,7 +345,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
         reportIds: reportSelectionPayload(genReports?.map(r => r.id) ?? null, genCheckedReports),
         anzahlungIds: anzahlungPayload(genAnzahlungen, genCheckedAnzahlungen),
         ...(genAnzahlungWert ?? {}),
-        includeTravel: genTravel,
+        ...wahlOptionen(genWahl),
       }),
     }
   }
@@ -655,7 +655,7 @@ export default function InvoicesScreen({ onBadgeChange, onNav, initialStatus, on
               />
             )}
             {genReady && !genIsAnzahlung && (
-              <TravelCostField checked={genTravel} onChange={setGenTravel} disabled={generating} />
+              <TravelCostField value={genWahl} onChange={setGenWahl} disabled={generating} />
             )}
             {genReady && !genIsAnzahlung && (
               <WorkDescriptionField

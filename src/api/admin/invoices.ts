@@ -50,6 +50,8 @@ export interface GenerateInvoiceInput {
   anzahlung_betrag?: number
   // false = Fahrzeitkosten abgewählt. Weglassen = Vorgabe von Projekt/Offerte.
   include_travel?: boolean
+  // false = Material aus den Rapporten abgewählt (WW-145). Weglassen = verrechnen.
+  include_report_material?: boolean
 }
 
 /** Basis der Allg. Abzüge; `material` umfasst die weiteren Produkte. */

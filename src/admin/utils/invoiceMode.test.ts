@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   anzahlungPayload, generateOptionsPayload, hasActiveInvoice, invoiceModeOptions,
   defaultCheckedReports, invoiceModePayload, parseAnzahlungPct, reportSelectionPayload,
-  ANZAHLUNG_VORGABE, parseAnzahlung, parseAnzahlungBetrag, initialInvoiceMode,
+  ANZAHLUNG_VORGABE, parseAnzahlung, parseAnzahlungBetrag, initialInvoiceMode, wahlOptionen, WAHL_VORGABE,
 } from './invoiceMode'
 
 describe('hasActiveInvoice', () => {
@@ -123,6 +123,12 @@ describe('generateOptionsPayload', () => {
   it('abgewählte Fahrzeitkosten gehen mit, angehakte nicht', () => {
     expect(generateOptionsPayload({ mode: 'replace', includeTravel: false })).toMatchObject({ include_travel: false })
     expect(generateOptionsPayload({ mode: 'replace', includeTravel: true })).not.toHaveProperty('include_travel')
+  })
+  it('abgewähltes Rapport-Material geht mit, angehaktes nicht (WW-145)', () => {
+    expect(generateOptionsPayload({ mode: 'replace', includeReportMaterial: false }))
+      .toMatchObject({ include_report_material: false })
+    expect(generateOptionsPayload({ mode: 'replace', ...wahlOptionen(WAHL_VORGABE) }))
+      .not.toHaveProperty('include_report_material')
   })
   it('weitere Rechnung mit Rapport-Auswahl und ohne Abzug', () => {
     expect(generateOptionsPayload({

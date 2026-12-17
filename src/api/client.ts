@@ -312,6 +312,11 @@ export async function apiTextFetch(path: string): Promise<string> {
   }
 }
 
+/** Bis wann die Antwort-Header des Chat-Streams da sein müssen. Der Server
+ *  schickt sie, bevor das Modell zu schreiben beginnt; 20 s deckt eine zähe
+ *  Leitung, ohne den Monteur im Funkloch eine Minute warten zu lassen. */
+export const STREAM_CONNECT_TIMEOUT_MS = 20_000
+
 /**
  * SSE-Streaming-Fetch. Öffnet einen POST-Request gegen `path`, parst SSE-Events
  * (`data: <json>\n\n`) und yieldet das geparste Objekt pro Event.
@@ -322,12 +327,19 @@ export async function apiTextFetch(path: string): Promise<string> {
 export async function* apiStreamFetch(
   path: string,
   body: unknown,
+  connectTimeoutMs: number = STREAM_CONNECT_TIMEOUT_MS,
 ): AsyncGenerator<Record<string, unknown>, void, void> {
+  // Der Deckel gilt nur bis zu den Antwort-Headern — der Stream selbst darf so
+  // lange laufen, wie das Modell schreibt. Ohne ihn hängt der Chat im Funkloch
+  // minutenlang im Spinner, und der Ausweg ins Offline-Formular kommt nie.
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), connectTimeoutMs)
   let res: Response
   try {
     res = await fetch(`${BASE_URL}${path}`, {
       method: 'POST',
       credentials: 'include',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
@@ -336,8 +348,17 @@ export async function* apiStreamFetch(
       body: JSON.stringify(body),
     })
   } catch {
+    // Wie in apiFetch: der Fehlschlag muss bei `connectionHealth` ankommen. Sonst
+    // erfährt die Oberfläche nie, dass der Chat nicht durchkommt, und der Knopf
+    // «Kein Durchkommen? Rapport ohne Netz erfassen» erscheint in der Tiefgarage
+    // (Browser meldet online) nie (docs/specs/offline-modus.md §4.5.2).
+    noteNetworkFailure()
     throw new ApiError(0, 'Keine Internetverbindung')
+  } finally {
+    clearTimeout(timer)
   }
+  // Ein POST kommt nie aus dem SW-Cache — jede Antwort beweist die Leitung.
+  noteRequestSuccess()
 
   if (!res.ok) {
     const { text, code } = await parseErrorDetail(res)
@@ -401,6 +422,8 @@ export async function apiFormFetch<T = unknown>(path: string, form: FormData, me
       headers: kontoHeader(path),
       body: form,
     })
+    // Wie apiFetch: ein durchgekommenes POST beweist die Leitung.
+    noteRequestSuccess()
 
     if (!res.ok) {
       const { text, code } = await parseErrorDetail(res)
@@ -414,6 +437,9 @@ export async function apiFormFetch<T = unknown>(path: string, form: FormData, me
     return res.json()
   } catch (e) {
     if (e instanceof ApiError) throw e
+    // Sprachnachricht und Fotos: derselbe Fehlschlag wie in apiFetch, also
+    // auch dieselbe Meldung an `connectionHealth`.
+    noteNetworkFailure()
     throw new ApiError(0, 'Keine Internetverbindung')
   } finally {
     endMutation()

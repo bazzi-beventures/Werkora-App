@@ -57,7 +57,7 @@ export function zurueckAufHome(
     // Werkora News (docs/specs/werkora-news.md §7): Modul `newsletter` wie am Server.
     case 'news': return !hasModule(user, 'newsletter')
     case 'rapport': return light || !hatKi(user)
-    // Dieselben Gates wie der Chat-Rapport, plus das Beta-Flag. Ohne eines davon
+    // Dieselben Gates wie der Chat-Rapport, plus das Feature-Flag. Ohne eines davon
     // zurück auf die Hauptmaske statt in ein Formular, dessen Upload der Server
     // mit 403 abweist.
     case 'rapportOffline':

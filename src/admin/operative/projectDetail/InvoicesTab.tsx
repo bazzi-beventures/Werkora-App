@@ -17,7 +17,7 @@ import { RechnungTexteDialog } from '../../components/RechnungTexteDialog'
 import { texteAenderbar } from '../../utils/rechnungTexte'
 import {
   anzahlungPayload, defaultCheckedReports, hasActiveInvoice, initialInvoiceMode, isAdditional, parseAnzahlung, ANZAHLUNG_VORGABE, reportSelectionPayload,
-  type GenerateInvoiceOptions, type InvoiceMode,
+  wahlOptionen, WAHL_VORGABE, type GenerateInvoiceOptions, type InvoiceMode,
 } from '../../utils/invoiceMode'
 import {
   INITIAL_WORK_DESCRIPTION, workDescriptionPayload, type WorkDescriptionState,
@@ -132,7 +132,7 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
   const [genAnzahlungen, setGenAnzahlungen] = useState<OpenAnzahlung[] | null>(null)
   const [genCheckedAnzahlungen, setGenCheckedAnzahlungen] = useState<number[]>([])
   const [genAnzahlung, setGenAnzahlung] = useState(ANZAHLUNG_VORGABE)
-  const [genTravel, setGenTravel] = useState(true)
+  const [genWahl, setGenWahl] = useState(WAHL_VORGABE)
   // Zähler gegen überholte Antworten: wer die Art der Rechnung umschaltet, während
   // der Vorschlag noch lädt, bekäme sonst den Umfang der anderen Art angezeigt.
   const genLoadSeq = useRef(0)
@@ -234,7 +234,7 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
     const mode = initialInvoiceMode(hasActiveInvoice(invoices))
     setGenMode(mode)
     setGenAnzahlung(ANZAHLUNG_VORGABE)
-    setGenTravel(true)
+    setGenWahl(WAHL_VORGABE)
     setShowGenerate(true)
     loadGenSuggestions(mode)
   }
@@ -328,7 +328,7 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
       reportIds: reportSelectionPayload(genReports?.map(r => r.id) ?? null, genCheckedReports),
       anzahlungIds: anzahlungPayload(genAnzahlungen, genCheckedAnzahlungen),
       ...(genAnzahlungWert ?? {}),
-      includeTravel: genTravel,
+      ...wahlOptionen(genWahl),
     }
   }
 
@@ -592,7 +592,7 @@ export function InvoicesTab({ invoices, useAcceptedQuote, generatingInvoice, def
               />
             )}
             {!genIsAnzahlung && (
-              <TravelCostField checked={genTravel} onChange={setGenTravel} disabled={generatingInvoice} />
+              <TravelCostField value={genWahl} onChange={setGenWahl} disabled={generatingInvoice} />
             )}
             {!genIsAnzahlung && (
               <WorkDescriptionField

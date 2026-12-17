@@ -507,7 +507,9 @@ describe('InvoicesTab — Fahrzeitkosten', () => {
     expect(box).toBeChecked()
     await userEvent.click(box)
     await userEvent.click(screen.getByRole('button', { name: 'Rechnung generieren' }))
-    expect(onGenerateInvoice).toHaveBeenCalledWith('', expect.objectContaining({ includeTravel: false }))
+    expect(onGenerateInvoice).toHaveBeenCalledWith('', expect.objectContaining({
+      includeTravel: false, includeReportMaterial: true,
+    }))
   })
 })
 

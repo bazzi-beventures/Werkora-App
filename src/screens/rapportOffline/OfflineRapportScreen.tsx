@@ -12,7 +12,6 @@ import {
 import ErsatzteilPrompt, { ErsatzteilSelection } from '../../chat/ErsatzteilPrompt'
 import KleinmaterialPrompt, { KleinmaterialSelection } from '../../chat/KleinmaterialPrompt'
 import { WORK_TYPES } from '../../chat/leistungsarten'
-import { BetaBadge } from '../../shared/BetaBadge'
 import KundenAnsicht from './KundenAnsicht'
 import {
   clearOfflineDraft,
@@ -369,7 +368,7 @@ export default function OfflineRapportScreen({
 
       <div className="context-banner context-banner-green">
         <div className="banner-tag banner-tag-green">
-          {project.name} <BetaBadge />
+          {project.name}
         </div>
         <div className="banner-text">
           Erfass den Rapport hier. Er wartet auf dem Gerät und geht raus, sobald du

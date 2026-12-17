@@ -136,6 +136,16 @@ export interface GenerateInvoiceOptions {
   anzahlungBetrag?: number
   // Fahrzeitkosten verrechnen? Standard ja; nein = abgewählt (Teilrechnung).
   includeTravel?: boolean
+  // Material aus den Rapporten verrechnen? Standard ja; nein = abgewählt (WW-145).
+  includeReportMaterial?: boolean
+}
+
+/** Die beiden Häkchen des Erstellen-Dialogs (`TravelCostField`): Fahrzeitkosten
+ *  und Material aus den Rapporten — beide standardmässig an. */
+export interface RechnungsWahl { travel: boolean; reportMaterial: boolean }
+export const WAHL_VORGABE: RechnungsWahl = { travel: true, reportMaterial: true }
+export function wahlOptionen(w: RechnungsWahl): Pick<GenerateInvoiceOptions, 'includeTravel' | 'includeReportMaterial'> {
+  return { includeTravel: w.travel, includeReportMaterial: w.reportMaterial }
 }
 
 /** Die Optionen als Felder des Generate-Requests. Eine Anzahlung trägt nur Offerten-
@@ -156,6 +166,7 @@ export function generateOptionsPayload(o: GenerateInvoiceOptions) {
     anzahlung_ids: o.anzahlungIds,
     // Nur das Abwählen geht mit — sonst gilt die Vorgabe wie bisher.
     ...(o.includeTravel === false ? { include_travel: false } : {}),
+    ...(o.includeReportMaterial === false ? { include_report_material: false } : {}),
     ...o.deduction,
     ...invoiceModePayload(o.mode),
   }
