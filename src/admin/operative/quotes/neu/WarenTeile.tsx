@@ -43,7 +43,7 @@ export interface FreieZeile {
 
 /** Karte einer Position mit eigenem Preis: freie Position, Lieferanten-Produkt oder —
  *  beim Bearbeiten — eine gespeicherte Materialzeile (`mitEk` aus, Marke «Material»). */
-export function FreiePositionKarte({ row, i, anzahl, reorder, optionalEnabled, onUpdate, onRemove, mitEk = true, marke }: {
+export function FreiePositionKarte({ row, i, anzahl, reorder, optionalEnabled, onUpdate, onRemove, onKopieren, mitEk = true, marke }: {
   row: FreieZeile
   i: number
   anzahl: number
@@ -51,6 +51,7 @@ export function FreiePositionKarte({ row, i, anzahl, reorder, optionalEnabled, o
   optionalEnabled: boolean
   onUpdate: (patch: Partial<FreieZeile>) => void
   onRemove: () => void
+  onKopieren?: () => void
   mitEk?: boolean
   marke?: string
 }) {
@@ -67,7 +68,7 @@ export function FreiePositionKarte({ row, i, anzahl, reorder, optionalEnabled, o
         <Marke ton="akzent">{marke ?? (vonLieferant ? 'Lieferant' : 'Frei')}</Marke>
         <ZeilenMenu aktionen={zeilenAktionen(i, anzahl, reorder, {
           optionalEnabled, optional: !!row.optional,
-          onOptional: v => onUpdate({ optional: v }), onRemove,
+          onOptional: v => onUpdate({ optional: v }), onRemove, onKopieren,
         })} />
       </div>
       <div className="on-felder on-felder-3">

@@ -198,4 +198,46 @@ describe('Offerte neu — Bearbeiten', () => {
     expect(body.extra_product_items.map((p: { pos: number }) => p.pos)).toEqual([0, 1])
     expect(body.material_items).toEqual([expect.objectContaining({ description: 'Kurbelgetriebe', pos: 2 })])
   })
+
+  it('«Kopieren» setzt die Kopie einer Lieferanten-Position direkt darunter (WW-144)', async () => {
+    const onDone = vi.fn()
+    render(<QuoteEditForm quote={quote({
+      material_items: [],
+      extra_product_items: [
+        { description: 'Lamisol III 90 — 888×1140', quantity: 1, unit: 'Stk', unit_price: 880.5, total_price: 880.5, ek_price: 700, margin_factor: 1.25, supplier_id: 's-1', gruppe: 'Griesser', pos: 0 },
+        { description: 'Kurbel', quantity: 1, unit: 'Stk', unit_price: 40, total_price: 40, pos: 1 },
+      ],
+    })} onDone={onDone} onCancel={() => {}} />)
+    const waren = await screen.findByRole('region', { name: 'Waren' })
+
+    await userEvent.click(within(waren).getAllByRole('button', { name: 'Aktionen zur Position' })[0])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Kopieren' }))
+
+    const felder = within(waren).getAllByPlaceholderText('Bezeichnung') as HTMLTextAreaElement[]
+    expect(felder.map(t => t.value)).toEqual(['Lamisol III 90 — 888×1140', 'Lamisol III 90 — 888×1140', 'Kurbel'])
+
+    // Die Kopie ist eigenständig: Ändern trifft nur sie.
+    await userEvent.type(felder[1], ' links')
+    expect(felder[0].value).toBe('Lamisol III 90 — 888×1140')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    const patch = mockFetch.mock.calls.find(c => c[0] === '/pwa/admin/quotes/7' && (c[1] as RequestInit)?.method === 'PATCH')
+    const body = JSON.parse(String((patch![1] as RequestInit).body))
+    const nachPos = [...body.extra_product_items].sort((a: { pos: number }, b: { pos: number }) => a.pos - b.pos)
+    expect(nachPos.map((p: { description: string }) => p.description))
+      .toEqual(['Lamisol III 90 — 888×1140', 'Lamisol III 90 — 888×1140 links', 'Kurbel'])
+    expect(nachPos[1]).toMatchObject({ unit_price: 880.5, supplier_id: 's-1', gruppe: 'Griesser' })
+  })
+
+  it('«Kopieren» an einer Arbeitszeile (WW-144)', async () => {
+    render(<QuoteEditForm quote={quote()} onDone={() => {}} onCancel={() => {}} />)
+    const arbeit = await screen.findByRole('region', { name: 'Arbeit' })
+
+    await userEvent.click(within(arbeit).getByRole('button', { name: 'Aktionen zur Position' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Kopieren' }))
+
+    const stunden = within(arbeit).getAllByLabelText('Stunden') as HTMLInputElement[]
+    expect(stunden.map(s => s.value)).toEqual(['4', '4'])
+  })
 })

@@ -5,7 +5,7 @@
 
 import { useVerschieben } from '../../useReorder'
 import type { RowList } from '../useRowList'
-import { posFuer, verschiebe, warenReihenfolge } from '../warenReihenfolge'
+import { mitKopie, posFuer, verschiebe, warenReihenfolge } from '../warenReihenfolge'
 import type { WarenEintrag } from '../warenReihenfolge'
 
 export function useWarenReihenfolge<M extends { pos?: number }, F extends { pos?: number; gruppe?: string }>(
@@ -33,8 +33,25 @@ export function useWarenReihenfolge<M extends { pos?: number }, F extends { pos?
     frei.add({ ...row, pos: order.length })
   }
 
+  /** «Kopieren» (WW-144): Kopie der Zeile `k` (gemeinsame Liste) direkt darunter, mit
+   *  allen Feldern — auch Gruppe, EK/Aufschlag und Unter-Positionen. Gespeichert wird
+   *  wie jede Änderung erst mit «Speichern». */
+  function kopieren(k: number) {
+    const e = order[k]
+    if (!e) return
+    const liste: RowList<M> | RowList<F> = e.art === 'katalog' ? material : frei
+    const neu = mitKopie(order, k, liste.rows.length)
+    if (e.art === 'katalog') {
+      material.set(rows => posFuer([...rows, { ...rows[e.i] }], 'katalog', neu))
+      frei.set(rows => posFuer(rows, 'frei', neu))
+    } else {
+      material.set(rows => posFuer(rows, 'katalog', neu))
+      frei.set(rows => posFuer([...rows, { ...rows[e.i] }], 'frei', neu))
+    }
+  }
+
   /** Für ZeilenGruppenTitel: die Gruppe je Zeile der gemeinsamen Liste (Katalog: keine). */
   const gruppen = order.map(e => (e.art === 'frei' ? { gruppe: frei.rows[e.i]?.gruppe } : {}))
 
-  return { order, reorder, anhaengenKatalog, anhaengenFrei, gruppen }
+  return { order, reorder, anhaengenKatalog, anhaengenFrei, kopieren, gruppen }
 }

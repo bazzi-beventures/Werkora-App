@@ -19,6 +19,8 @@ export interface RowList<T> {
   add: (row: T) => void
   append: (rows: T[]) => void
   remove: (i: number) => void
+  /** Kopie der Zeile `i` direkt darunter (WW-144). */
+  kopieren: (i: number) => void
   reset: (rows: T[]) => void
 }
 
@@ -38,6 +40,7 @@ export function useRowList<T>(
     add: row => set(prev => [...prev, row]),
     append: more => set(prev => [...prev, ...more]),
     remove: i => set(prev => prev.filter((_, j) => j !== i)),
+    kopieren: i => set(prev => (i < 0 || i >= prev.length ? prev : [...prev.slice(0, i + 1), { ...prev[i] }, ...prev.slice(i + 1)])),
     reset: next => set(next),
   }
 }

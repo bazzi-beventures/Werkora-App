@@ -59,13 +59,15 @@ export function WarenBlockBearbeiten({
       {waren.order.map((e, k) => e.art === 'katalog' ? (
         <FreiePositionKarte key={`m${e.i}`} row={material.rows[e.i]} i={k} anzahl={waren.order.length}
           reorder={waren.reorder} optionalEnabled={master.optionalEnabled} mitEk={false} marke="Material"
-          onUpdate={p => material.update(e.i, p)} onRemove={() => material.remove(e.i)} />
+          onUpdate={p => material.update(e.i, p)} onRemove={() => material.remove(e.i)}
+          onKopieren={() => waren.kopieren(k)} />
       ) : (
         <Fragment key={`f${e.i}`}>
           <ZeilenGruppenTitel rows={waren.gruppen} i={k} />
           <FreiePositionKarte row={extraProducts.rows[e.i]} i={k} anzahl={waren.order.length}
             reorder={waren.reorder} optionalEnabled={master.optionalEnabled}
-            onUpdate={p => extraProducts.update(e.i, p)} onRemove={() => extraProducts.remove(e.i)} />
+            onUpdate={p => extraProducts.update(e.i, p)} onRemove={() => extraProducts.remove(e.i)}
+            onKopieren={() => waren.kopieren(k)} />
         </Fragment>
       ))}
 

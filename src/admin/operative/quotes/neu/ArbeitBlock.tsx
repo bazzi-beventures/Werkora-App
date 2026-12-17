@@ -80,6 +80,7 @@ export function ArbeitBlock({ roles, montageEnabled, summe, rabattHinweis, ...ze
                 ))}
               </select>
               <ZeilenMenu aktionen={[
+                { label: 'Kopieren', onClick: () => zeilen.labor.kopieren(i) },
                 ...(montageEnabled ? [{
                   label: 'In Produktpreise einrechnen (verstecken)',
                   an: !!row.hidden,

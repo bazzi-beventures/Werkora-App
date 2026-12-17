@@ -53,7 +53,8 @@ export function WarenBlock({
               <ZeilenGruppenTitel rows={waren.gruppen} i={k} />
               <FreiePositionKarte row={row} i={k} anzahl={waren.order.length}
                 reorder={waren.reorder} optionalEnabled={master.optionalEnabled}
-                onUpdate={p => extraProducts.update(e.i, p)} onRemove={() => extraProducts.remove(e.i)} />
+                onUpdate={p => extraProducts.update(e.i, p)} onRemove={() => extraProducts.remove(e.i)}
+                onKopieren={() => waren.kopieren(k)} />
             </Fragment>
           )
         }
@@ -78,6 +79,7 @@ export function WarenBlock({
               <ZeilenMenu aktionen={zeilenAktionen(k, waren.order.length, waren.reorder, {
                 optionalEnabled: master.optionalEnabled, optional: !!row.optional,
                 onOptional: v => material.update(i, { optional: v }), onRemove: () => material.remove(i),
+                onKopieren: () => waren.kopieren(k),
               })} />
             </div>
             <div className="on-felder on-felder-3">

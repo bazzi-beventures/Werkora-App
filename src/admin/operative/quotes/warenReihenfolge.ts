@@ -96,3 +96,12 @@ export function mitPlatz<M extends MitPos, F extends MitPos>(material: M[], frei
   const order = warenReihenfolge(material, frei)
   return [posFuer(material, 'katalog', order), posFuer(frei, 'frei', order)]
 }
+
+/** Reihenfolge nach «Kopieren» (WW-144): die Kopie von `order[k]` steht direkt darunter.
+ *  `neuerIndex` ist ihr Index in ihrer Liste — sie wird dort hinten angehängt. Eine Kopie
+ *  aus einer Zeilengruppe bleibt so in derselben Gruppe. */
+export function mitKopie(order: WarenEintrag[], k: number, neuerIndex: number): WarenEintrag[] {
+  const e = order[k]
+  if (!e) return order
+  return [...order.slice(0, k + 1), { art: e.art, i: neuerIndex }, ...order.slice(k + 1)]
+}
