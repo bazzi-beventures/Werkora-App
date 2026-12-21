@@ -16,7 +16,7 @@ export function CalendarLegend({ canton }: { canton: string }) {
         {terminLegend()} · 👥 Teamsitzung · 📦 Lager · ⚙️ Werkstatt · 🚧 Blocker (schraffiert = provisorisch)
       </div>
       <div className="absence-cal-legend-item" style={{ color: 'var(--muted)' }}>
-        Tipp: Einsatz greifen und auf einen anderen Tag ziehen — in der Wochenansicht auch auf eine andere Uhrzeit. Auf freier Fläche einen Zeitraum aufziehen, um einen neuen Termin zu planen. Mit der Maus auf einem Einsatz stehen bleiben zeigt alle Angaben, <strong>Doppelklick</strong> öffnet das Projekt.
+        Tipp: Einsatz greifen und auf einen anderen Tag ziehen — in der Wochenansicht auch auf eine andere Uhrzeit. Auf freier Fläche einen Zeitraum aufziehen, um einen neuen Termin zu planen. Mit der Maus auf einem Einsatz stehen bleiben zeigt alle Angaben, <strong>Doppelklick</strong> öffnet das Projekt. Am Tablet: Einsatz antippen, im Panel «Projekt öffnen».
       </div>
     </div>
   )

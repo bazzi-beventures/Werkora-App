@@ -1121,9 +1121,17 @@ export default function ProjectScheduleScreen({
             <div className="project-schedule-panel-title">
               {pendingSlot ? 'Neuer Termin' : form ? 'Einsatz planen' : 'Projekt wählen'}
             </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+            {/* Am Tablet gibt es keinen Doppelklick auf die Kachel: der Weg ins Projekt. */}
+            {form && onNav && (
+              <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => onNav('projects', form.id)}>
+                Projekt öffnen
+              </button>
+            )}
             <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={closePanel}>
               Schliessen
             </button>
+            </div>
           </div>
 
           <div className="project-schedule-panel-body">

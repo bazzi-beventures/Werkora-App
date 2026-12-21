@@ -1,0 +1,121 @@
+/* Schmale Seitenleiste (≤1024 px) und ihr Aufklappen.
+ *
+ * Bis 1024 px Breite zeigt die Admin-Seitenleiste nur Symbole. Am Schreibtisch
+ * verriet der Tooltip (title) beim Darüberfahren, welches Symbol was ist — am
+ * Tablet im Hochformat (iPad 768–834 px, Android ~800 px) gibt es kein
+ * Darüberfahren: 17 ähnliche Symbole und man rät. Deshalb trägt die Leiste
+ * oben einen Menü-Knopf; er klappt sie mit Beschriftung über den Inhalt auf
+ * (.admin-sidebar--offen), ein Tipp auf einen Eintrag oder daneben klappt sie
+ * wieder zu. Die Inhaltsspalte bleibt dabei stehen — kein Umbruch, kein
+ * Verlust des Screen-States.
+ *
+ * Alle Regeln der schmalen Leiste hängen deshalb an
+ * `.admin-sidebar:not(.admin-sidebar--offen)`: aufgeklappt gilt wieder das
+ * normale Aussehen aus admin.css. Bis 2026-12 standen sie in admin.css.
+ */
+
+/* Menü-Knopf und Schleier gibt es nur zur schmalen Leiste. */
+.admin-rail-toggle,
+.admin-sidebar-schleier {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .admin-rail-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--on-accent, #fff);
+    cursor: pointer;
+  }
+
+  .admin-rail-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-sidebar-tenant,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-nav-group-label,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-nav-item span,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-nav-badge,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-user-info,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-powered-by,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-switch-btn span,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-logout-pill span {
+    display: none;
+  }
+
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-nav-item {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-nav-item svg,
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-logout-pill svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-sidebar-header {
+    justify-content: center;
+    padding: 12px 8px;
+  }
+
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-user-row {
+    justify-content: center;
+  }
+
+  /* «Mitarbeiter-App»: in 56 px passt die Beschriftung nicht — sie lief
+     abgeschnitten über den Rand. Wie Abmelden bleibt nur das Symbol. */
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-switch-btn {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  /* Kein Platz fuer die Beschriftung — die Pille schrumpft auf das Symbol,
+     bleibt aber sichtbar. Ohne das faellt sie mit .admin-user-info weg. */
+  .admin-sidebar:not(.admin-sidebar--offen) .admin-logout-pill {
+    align-self: center;
+    margin-left: 0;
+    padding: 7px;
+  }
+
+  /* Aufgeklappt: über dem Inhalt, in der Breite der Desktop-Leiste. Die
+     Inhaltsspalte bleibt in Spalte 2, auch wenn die Leiste aus dem Raster fällt. */
+  .admin-shell > .admin-content {
+    grid-column: 2;
+  }
+
+  .admin-sidebar--offen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    height: 100dvh;
+    height: var(--app-vh, 100dvh);
+    z-index: 1100;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .admin-sidebar--offen .admin-sidebar-header {
+    justify-content: space-between;
+  }
+
+  .admin-sidebar-schleier {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.3);
+  }
+}

@@ -1258,54 +1258,11 @@ button.admin-list-item {
 }
 
 /* ─── Responsive: Sidebar collapse at ≤1024px ──────────────── */
+/* Die schmale Symbolleiste selbst (und ihr Aufklappen am Tablet) steht in
+   sidebarRail.css. */
 @media (max-width: 1024px) {
   .admin-shell {
-    grid-template-columns: 56px 1fr;
-  }
-
-  .admin-sidebar-tenant,
-  .admin-nav-group-label,
-  .admin-nav-item span,
-  .admin-nav-badge,
-  .admin-user-info,
-  .admin-powered-by {
-    display: none;
-  }
-
-  .admin-nav-item {
-    justify-content: center;
-    padding: 10px;
-  }
-
-  .admin-nav-item svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .admin-sidebar-header {
-    justify-content: center;
-    padding: 16px 8px;
-  }
-
-  .admin-user-row {
-    justify-content: center;
-  }
-
-  /* Kein Platz fuer die Beschriftung — die Pille schrumpft auf das Symbol,
-     bleibt aber sichtbar. Ohne das faellt sie mit .admin-user-info weg. */
-  .admin-logout-pill {
-    align-self: center;
-    margin-left: 0;
-    padding: 7px;
-  }
-
-  .admin-logout-pill span {
-    display: none;
-  }
-
-  .admin-logout-pill svg {
-    width: 18px;
-    height: 18px;
+    grid-template-columns: 56px minmax(0, 1fr);
   }
 
   .admin-page {

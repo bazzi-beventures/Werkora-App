@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { AdminScreen } from './useAdminNav'
 import { logout } from '../api/auth'
 import { ModuleName } from '../api/modules'
@@ -9,6 +10,7 @@ import {
   IconLogout, IconAddressBook, IconSettings, IconAftersales, IconTasks, IconBulb, IconNews, IconHail, IconMail, IconChat, IconUpload, IconTruck,
 } from './AdminIcons'
 import { screenTitel } from './screenTitles'
+import './sidebarRail.css'
 
 interface Props {
   screen: AdminScreen
@@ -76,7 +78,17 @@ function NavItem({ label, target, current, onNav, badge, icon, beta, also }: Nav
   )
 }
 
-export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUser, displayName, role, tenantName, enabledModules, showTaskBoard, showSettings, showMicrosoft, badges }: Props) {
+export default function AdminSidebar({ screen, onNav: navigiere, onLoggedOut, onSwitchToUser, displayName, role, tenantName, enabledModules, showTaskBoard, showSettings, showMicrosoft, badges }: Props) {
+  // Schmale Leiste (≤1024 px, Tablet hoch): per Menü-Knopf mit Beschriftung
+  // aufklappen — am Touchgerät gibt es keinen Tooltip (sidebarRail.css).
+  const [offen, setOffen] = useState(false)
+  const onNav = (s: AdminScreen) => { setOffen(false); navigiere(s) }
+  useEffect(() => {
+    if (!offen) return
+    const beiTaste = (e: KeyboardEvent) => { if (e.key === 'Escape') setOffen(false) }
+    window.addEventListener('keydown', beiTaste)
+    return () => window.removeEventListener('keydown', beiTaste)
+  }, [offen])
   const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const isManagement = isManagementRole(role)
   const mayViewKpis = hasKpiAccess(role)
@@ -90,11 +102,18 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
   }
 
   return (
-    <aside className="admin-sidebar">
+    <>
+    <aside className={offen ? 'admin-sidebar admin-sidebar--offen' : 'admin-sidebar'}>
       <div className="admin-sidebar-header">
         {/* title: Fällt der Name auch über zwei Zeilen nicht ganz hinein, bleibt
             er wenigstens im Tooltip lesbar. */}
         <span className="admin-sidebar-tenant" title={tenantName || 'Admin'}>{tenantName || 'Admin'}</span>
+        <button type="button" className="admin-rail-toggle" onClick={() => setOffen(o => !o)}
+                aria-expanded={offen} aria-label={offen ? 'Menü schliessen' : 'Menü öffnen'}>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {offen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 5h14M3 10h14M3 15h14" />}
+          </svg>
+        </button>
       </div>
 
       <nav className="admin-nav">
@@ -225,7 +244,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
       </nav>
 
       <div className="admin-sidebar-footer">
-        <button className="admin-switch-btn" onClick={onSwitchToUser} title="Zur Mitarbeiter-App wechseln">
+        <button className="admin-switch-btn" onClick={() => { setOffen(false); onSwitchToUser() }} title="Zur Mitarbeiter-App wechseln">
           <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
             <path d="M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-7 9a7 7 0 1 1 14 0H3z" />
           </svg>
@@ -255,5 +274,7 @@ export default function AdminSidebar({ screen, onNav, onLoggedOut, onSwitchToUse
         </div>
       </div>
     </aside>
+    {offen && <button type="button" className="admin-sidebar-schleier" aria-label="Menü schliessen" onClick={() => setOffen(false)} />}
+    </>
   )
 }
