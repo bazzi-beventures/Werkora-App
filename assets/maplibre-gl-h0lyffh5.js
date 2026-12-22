@@ -1,0 +1,1 @@
+function e(e,t,n){let r=function(e,t){return t||e.sourceId||e.tile?null:e.error?.message?.trim()||`unbekannter Fehler`}(e,t);r?(console.error(`Karte nicht geladen:`,e.error??e),n(r)):console.warn(`Karte: Teil nicht geladen`,e.sourceId??``,e.error??e)}export{e as t};
