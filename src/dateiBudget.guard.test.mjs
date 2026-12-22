@@ -58,7 +58,6 @@ const BESTAND = {
   'admin/operative/projectDetail/InvoicesTab.tsx': 750, // 698
   'admin/operative/hagelschaden/HagelschadenScreen.tsx': 700, // 655
   'admin/operative/CustomerForm.tsx': 700, // 648
-  'screens/ArbeitsZeitScreen.tsx': 700, // 644
 }
 
 /** Zeilen wie `wc -l`: ein abschliessender Zeilenumbruch eröffnet keine Zeile. */

@@ -22,6 +22,31 @@ const BADGE_CLASS: Record<'ok' | 'warn' | 'muted', string> = {
   muted: 'admin-badge-closed',
 }
 
+/** Beschaffungsschritt als Badge; ohne gesetzten Schritt nichts. */
+function BeschaffungBadge({ beschaffung, at, source }: {
+  beschaffung: string | null
+  at: string | null
+  source: string | null
+}) {
+  const step = beschaffungStep(beschaffung)
+  if (!step) return null
+  const d = daysSince(at)
+  return (
+    <span
+      className={`admin-badge ${step.badge}`}
+      style={{ fontSize: 12 }}
+      title={
+        source === 'auto'
+          ? 'Automatisch beim Datei-Upload gesetzt — im Reiter Lieferantendokumente änderbar'
+          : 'Im Reiter Lieferantendokumente änderbar'
+      }
+    >
+      {step.label}
+      {d !== null ? ` · seit ${d} Tag${d === 1 ? '' : 'en'}` : ''}
+    </span>
+  )
+}
+
 export function ProjectDetailHeader({
   project, isNew, status, beschaffungSteps, beschaffung, beschaffungAt, beschaffungSource,
   warranty, repairProjects, repairCase = null, onOpenProject, customer = null, onOpenCustomer, onBack,
@@ -105,22 +130,8 @@ export function ProjectDetailHeader({
                 {/* Beschaffungsschritt direkt neben dem Lebenszyklus-Status: die Frage
                     "wo stehe ich?" muss beim Öffnen beantwortet sein, nicht erst nach
                     einem Klick in den vierten Reiter. Gesetzt wird er dort, gezeigt hier. */}
-                {!!beschaffungSteps.length && beschaffungStep(beschaffung) && (
-                  <span
-                    className={`admin-badge ${beschaffungStep(beschaffung)!.badge}`}
-                    style={{ fontSize: 12 }}
-                    title={
-                      beschaffungSource === 'auto'
-                        ? 'Automatisch beim Datei-Upload gesetzt — im Reiter Lieferantendokumente änderbar'
-                        : 'Im Reiter Lieferantendokumente änderbar'
-                    }
-                  >
-                    {beschaffungStep(beschaffung)!.label}
-                    {(() => {
-                      const d = daysSince(beschaffungAt)
-                      return d !== null ? ` · seit ${d} Tag${d === 1 ? '' : 'en'}` : ''
-                    })()}
-                  </span>
+                {!!beschaffungSteps.length && (
+                  <BeschaffungBadge beschaffung={beschaffung} at={beschaffungAt} source={beschaffungSource} />
                 )}
                 {project?.created_at && (
                   <span style={{ fontSize: 12, color: 'var(--muted)' }}>

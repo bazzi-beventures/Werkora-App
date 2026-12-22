@@ -403,6 +403,8 @@ const ACTION_LABELS: Record<string, string> = {
   admin_set_user_permissions: 'Zusatzrechte geändert',
   admin_set_user_password: 'Passwort gesetzt',
   admin_generate_pin: 'PIN erzeugt',
+  admin_user_sperren: 'Benutzer gesperrt',
+  admin_user_entsperren: 'Benutzer entsperrt',
   // MFA der Betreiber-Konten (docs/specs/betreiber-mfa.md §6.8)
   mfa_aktiviert: 'Zwei-Faktor-Anmeldung eingeschaltet',
   mfa_codes_neu: 'Wiederherstellungscodes erzeugt',

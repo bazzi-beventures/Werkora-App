@@ -121,3 +121,11 @@ describe('UserDetailScreen — Zusatzrechte', () => {
     expect(mockSetPermissions).toHaveBeenCalledWith('au-7', ['absence_approve', 'wareneingang'])
   })
 })
+
+describe('UserDetailScreen — gesperrtes Konto', () => {
+  it('bietet Entsperren an, aber keine PIN', () => {
+    render(<UserDetailScreen user={{ ...USER, is_active: false }} actingRole="management" onClose={() => {}} onSaved={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Benutzer entsperren' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'PIN generieren' })).toBeDisabled()
+  })
+})

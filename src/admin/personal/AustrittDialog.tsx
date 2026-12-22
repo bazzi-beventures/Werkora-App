@@ -38,24 +38,29 @@ export function AustrittDialog({ person, onIndirectMaterials, onClose, onDone }:
   return (
     <div className="admin-modal-overlay" {...backdropCloseProps(() => { if (!busy) onClose() })}>
       <div className="admin-modal" role="dialog" aria-label="Austritt erfassen" onClick={e => e.stopPropagation()}>
-        <div className="admin-modal-title">Austritt erfassen</div>
-        <div style={{ padding: '0 24px', color: 'var(--muted)' }}>
-          <p>
+        <div className="admin-modal-header">
+          <div className="admin-modal-title">Austritt erfassen</div>
+          <button className="admin-modal-close" aria-label="Schliessen" onClick={onClose} disabled={busy}>×</button>
+        </div>
+        <div className="admin-modal-body" style={{ color: 'var(--muted)' }}>
+          <p style={{ margin: 0 }}>
             <strong>{person.name}</strong> verschwindet aus Auswahlen und Planung und kann sich nicht
             mehr anmelden. Stunden, Rapporte und Unterlagen bleiben erhalten (Aufbewahrungspflicht).
             Rückgängig unter «Ausgetretene anzeigen».
           </p>
           {onIndirectMaterials && <ImPersonLink staffId={person.id} onOeffnen={onIndirectMaterials} hinweis />}
-          <label className="admin-form-label" htmlFor="austritt-am">Letzter Arbeitstag</label>
-          <input
-            id="austritt-am"
-            type="date"
-            className="admin-input"
-            value={datum}
-            max={heute}
-            onChange={e => setDatum(e.target.value)}
-          />
-          {fehler && <p role="alert" style={{ color: 'var(--danger, #c0392b)' }}>{fehler}</p>}
+          <div className="admin-form-group">
+            <label className="admin-form-label" htmlFor="austritt-am">Letzter Arbeitstag</label>
+            <input
+              id="austritt-am"
+              type="date"
+              className="admin-input"
+              value={datum}
+              max={heute}
+              onChange={e => setDatum(e.target.value)}
+            />
+          </div>
+          {fehler && <p role="alert" style={{ margin: 0, color: 'var(--danger, #c0392b)' }}>{fehler}</p>}
         </div>
         <div className="admin-modal-footer">
           <button className="admin-btn" onClick={onClose} disabled={busy}>Abbrechen</button>

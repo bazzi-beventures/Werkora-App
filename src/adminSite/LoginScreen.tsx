@@ -8,7 +8,7 @@
  *
  * - **Kein Mandantenlogo, keine Mandantenfarbe.** Vor dem Login ist gar nicht
  *   bekannt, welcher Mandant gemeint wäre — und nach dem Login ist es egal.
- * - **Kein Passkey-Login hier.** Im Browser trägt das 30-Tage-Cookie den
+ * - **Kein Passkey-Login hier.** Im Browser trägt das 7-Tage-Cookie den
  *   Alltag (E6). Als installierte App kommt vor diese Maske die App-Sperre
  *   (`AppSperre.tsx`, Spec §15): dort ist das Passwort nur der Weg, den
  *   Fingerabdruck einzurichten — oder ihn zu ersetzen, wenn er nicht mehr geht.

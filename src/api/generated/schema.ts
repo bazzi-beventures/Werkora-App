@@ -6399,6 +6399,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/set-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/skills/{skill_id}": {
         parameters: {
             query?: never;
@@ -7000,6 +7035,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/users/gesperrt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GesperrteKonten"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/users/{user_id}": {
         parameters: {
             query?: never;
@@ -7035,6 +7105,41 @@ export interface paths {
         };
         trace?: never;
     };
+    "/pwa/admin/users/{user_id}/entsperren": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/users/{user_id}/permissions": {
         parameters: {
             query?: never;
@@ -7064,6 +7169,41 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/users/{user_id}/sperren": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -7229,6 +7369,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/auth/accept-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/auth/mfa/aktivieren": {
         parameters: {
             query?: never;
@@ -7369,6 +7579,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/chat/material-gallery/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Anzahl"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/chat/sign/{report_id}": {
         parameters: {
             query?: never;
@@ -7474,6 +7719,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/features/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoadmapBoard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/features/requests/mine/read": {
         parameters: {
             query?: never;
@@ -7509,6 +7789,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/features/requests/tenant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WuenscheDesBetriebs"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/features/requests/{request_id}": {
         parameters: {
             query?: never;
@@ -7535,6 +7850,254 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/requests/{request_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RueckfrageBeantwortet"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/requests/{request_id}/screenshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScreenshotsAngehaengt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoadmapTreffer"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transkript"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/{feature_id}/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AboStand"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AboStand"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/features/{feature_id}/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnterstuetzungGesetzt"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnterstuetzungZurueck"];
                     };
                 };
             };
@@ -8069,6 +8632,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/push/public-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PushSchluessel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/push/subscribe": {
         parameters: {
             query?: never;
@@ -8094,6 +8692,41 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PushTestGesendet"];
                     };
                 };
             };
@@ -8476,6 +9109,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/superadmin/feature-requests/new-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Anzahl"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/features/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeatureSuche"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/superadmin/feed/bexio/{ref}": {
         parameters: {
             query?: never;
@@ -8779,6 +9482,41 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RapportBotLage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/superadmin/support-tickets/open-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Anzahl"];
                     };
                 };
             };
@@ -9319,6 +10057,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/support/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transkript"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/wiki/handbooks": {
         parameters: {
             query?: never;
@@ -9459,6 +10232,13 @@ export interface components {
             expected_amount: number | null;
             amount_diff: number | null;
         };
+        /** @description ``POST``/``DELETE /features/{id}/subscribe``. */
+        AboStand: {
+            ok: boolean;
+            subscribed: boolean;
+            /** @description Nur beim Abbestellen: gelöschte Abos. */
+            removed?: number | null;
+        };
         AbsenzStueck: {
             date_start: string;
             date_end: string;
@@ -9539,6 +10319,10 @@ export interface components {
             bremse_login: number;
             /** @description Treffer der übrigen Rate-Limits (Formulare, KI, Uploads). */
             bremse_andere: number;
+        };
+        /** @description Zähler hinter einem Abzeichen (offene Meldungen, neue Wünsche, Galerie). */
+        Anzahl: {
+            count: number;
         };
         /** @description Vorschlag «Ausgeführte Arbeiten» (``/admin/invoices/work-description``). */
         Arbeitsbeschrieb: {
@@ -9630,6 +10414,11 @@ export interface components {
             funktion: string | null;
             /** @description Letzter Arbeitstag (YYYY-MM-DD). None = Altbestand ohne erfasstes Datum. */
             austritt_am: string | null;
+        };
+        /** @description Ein Eintrag einer festen Liste (Bereich der Roadmap). */
+        Auswahl: {
+            key: string;
+            label: string;
         };
         AuszugPosition: {
             label: string;
@@ -10241,6 +11030,12 @@ export interface components {
                 number
             ][];
         };
+        /** @description ``GET /superadmin/features/search`` — auch interne Features, für den Betreiber. */
+        FeatureSuche: {
+            features: {
+                [key: string]: unknown;
+            }[];
+        };
         FeldErgaenzt: {
             feld: string;
             label: string;
@@ -10426,6 +11221,24 @@ export interface components {
             invoice_number: string;
             total_amount: number;
             payment_reference: string | null;
+        };
+        GesperrteKonten: {
+            /** @description Nach Name; ohne Ausgetretene und Anonymisierte. */
+            konten: components["schemas"]["GesperrtesKonto"][];
+        };
+        /** @description Dieselbe Form wie eine Zeile aus ``GET /admin/users``. */
+        GesperrtesKonto: {
+            id: string;
+            email: string | null;
+            display_name: string | null;
+            role: string;
+            is_active: boolean | null;
+            created_at: string;
+            consent_version: string | null;
+            consent_current: boolean;
+            username: string | null;
+            beta_tester: boolean;
+            permissions: string[];
         };
         /** @description Offerte, die beim Versand zusammen mit der gewählten in EIN Mail geht (WW-34). */
         Gruppenmitglied: {
@@ -11439,6 +12252,13 @@ export interface components {
             staff_id: string;
             name: string;
         };
+        /** @description Eine Phase der Roadmap. */
+        Phase: {
+            key: string;
+            label: string;
+            /** @description true: die Phase hat eine Spalte auf dem Board. */
+            board: boolean;
+        };
         /** @description Genehmigte Absenz im Fenster — nur, was die Planung braucht. */
         PlanAbsenz: {
             /** @description null bei Altzeilen, die nur den Namen tragen — in der Tafel unsichtbar. */
@@ -11526,6 +12346,19 @@ export interface components {
             positions?: components["schemas"]["ProduktPosition"][];
             /** @description Titel der Zeilengruppe (Beta griesser_pruefmaske): Produkt + Farbe aus der Lieferanten-Offerte. Offerte und Rechnung drucken ihn einmal über den Zeilen. */
             gruppe?: string;
+        };
+        /** @description ``GET /push/public-key`` — öffentlicher VAPID-Schlüssel fürs Abonnieren. */
+        PushSchluessel: {
+            public_key: string;
+            /** @description false: der Server hat keinen VAPID-Schlüssel, Push ist aus. */
+            enabled: boolean;
+        };
+        /** @description ``POST /push/test``. */
+        PushTestGesendet: {
+            /** @description An wie viele Geräte zugestellt. */
+            sent: number;
+            /** @description true: wartet aufs nächste Einstempeln (Einstempel-Regel). */
+            queued: boolean;
         };
         /** @description Ampel eines Mandanten; Fenster 7 Tage, Basis die 21 Tage davor. */
         RapportBotAmpel: {
@@ -11740,6 +12573,26 @@ export interface components {
         Reservationen: {
             reservationen: components["schemas"]["Reservation"][];
         };
+        /** @description ``GET /features/board`` — öffentliche Features samt Beitrag des eigenen Betriebs. */
+        RoadmapBoard: {
+            features: {
+                [key: string]: unknown;
+            }[];
+            phases: components["schemas"]["Phase"][];
+            areas: components["schemas"]["Auswahl"][];
+        };
+        /** @description ``GET /features/similar`` — Duplikat-Hinweis beim Tippen. */
+        RoadmapTreffer: {
+            features: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** @description ``POST /features/requests/{id}/reply``. */
+        RueckfrageBeantwortet: {
+            ok: boolean;
+            /** @description Triage-Zustand nach der Antwort. */
+            triage: string;
+        };
         RueckgaengigErgebnis: {
             journal_id: string;
             zurueck: number;
@@ -11766,6 +12619,11 @@ export interface components {
             status: string;
             /** @description Wie viele Einzelrapporte wieder frei sind. */
             released: number;
+        };
+        /** @description ``POST /features/requests/{id}/screenshots``. */
+        ScreenshotsAngehaengt: {
+            /** @description Wie viele Bilder diesmal dazukamen. */
+            attachment_count: number;
         };
         /** @description Gespeicherte Regel einer Serie: `until` = Startdatum des letzten Termins. */
         Serienregel: {
@@ -11994,6 +12852,21 @@ export interface components {
                 [key: string]: components["schemas"]["Dauer"];
             };
         };
+        /** @description ``POST …/transcribe`` — die Sprachnachricht als Text (Wunsch, Support). */
+        Transkript: {
+            text: string;
+        };
+        /** @description ``POST /features/{id}/support`` — «brauchen wir auch». */
+        UnterstuetzungGesetzt: {
+            ok: boolean;
+            /** @description true: der Betrieb hatte schon eine Anfrage dazu. */
+            already: boolean;
+        };
+        /** @description ``DELETE /features/{id}/support``. */
+        UnterstuetzungZurueck: {
+            ok: boolean;
+            removed: number;
+        };
         /** @description Rapport-Auswahl (``/admin/invoices/billable-reports``). */
         VerrechenbareRapporte: {
             reports: components["schemas"]["VerrechenbarerRapport"][];
@@ -12203,6 +13076,12 @@ export interface components {
             guete: "eindeutig" | "gemeinsam" | "ungefaehr";
             /** @description Einschränkung der Spur; leer, wenn keine. */
             bemerkung: string;
+        };
+        /** @description ``GET /features/requests/tenant`` — «Unsere Wünsche». */
+        WuenscheDesBetriebs: {
+            requests: {
+                [key: string]: unknown;
+            }[];
         };
         ZeitTag: {
             date: string;

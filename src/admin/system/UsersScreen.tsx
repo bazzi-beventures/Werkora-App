@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listUsers } from '../../api/admin/users'
+import { listGesperrte } from '../../api/admin/kontoSperre'
 import type { AuthUser } from '../../api/admin/users'
 import UserDetailScreen from './UserDetailScreen'
 import NewPersonScreen from '../personal/NewPersonScreen'
@@ -50,7 +51,10 @@ export default function UsersScreen({ actingRole, permissionOptions = [] }: Prop
   async function load() {
     setLoading(true)
     try {
-      setUsers(await listUsers())
+      // Gesperrte kommen aus einer eigenen Route und stehen am Ende der Liste. Fehlt sie,
+      // bleibt die Liste der aktiven Konten trotzdem brauchbar.
+      const [aktive, gesperrte] = await Promise.all([listUsers(), listGesperrte().catch(() => [])])
+      setUsers([...aktive, ...gesperrte])
     } finally {
       setLoading(false)
     }
@@ -104,7 +108,7 @@ export default function UsersScreen({ actingRole, permissionOptions = [] }: Prop
       <div className="admin-page-header">
         <div>
           <div className="admin-page-title">Benutzerverwaltung</div>
-          <div className="admin-page-subtitle">{active} aktive Benutzer</div>
+          <div className="admin-page-subtitle">{active} aktive Benutzer{users.length > active && `, ${users.length - active} gesperrt`}</div>
         </div>
         <button className="admin-btn admin-btn-primary" onClick={() => setShowNew(true)}>
           <svg viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 3a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2h-5v5a1 1 0 1 1-2 0v-5H4a1 1 0 1 1 0-2h5V4a1 1 0 0 1 1-1z" clipRule="evenodd"/></svg>
@@ -143,7 +147,7 @@ export default function UsersScreen({ actingRole, permissionOptions = [] }: Prop
                 </div>
                 <div className="admin-card-meta" style={{ display: 'flex', gap: 6, marginTop: 6 }}>
                   <span className={`admin-badge ${u.is_active ? 'admin-badge-active' : 'admin-badge-rejected'}`}>
-                    {u.is_active ? 'Aktiv' : 'Inaktiv'}
+                    {u.is_active ? 'Aktiv' : 'Gesperrt'}
                   </span>
                   <ConsentBadge user={u} withLabel />
                   {u.beta_tester && <BetaBadge title="Beta-Tester — sieht neue Funktionen vor allen anderen" />}
@@ -184,7 +188,7 @@ export default function UsersScreen({ actingRole, permissionOptions = [] }: Prop
                   </td>
                   <td>
                     <span className={`admin-badge ${u.is_active ? 'admin-badge-active' : 'admin-badge-rejected'}`}>
-                      {u.is_active ? 'Aktiv' : 'Inaktiv'}
+                      {u.is_active ? 'Aktiv' : 'Gesperrt'}
                     </span>
                   </td>
                   <td>

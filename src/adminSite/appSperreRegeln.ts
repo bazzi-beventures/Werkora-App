@@ -4,7 +4,7 @@
  * Spec: docs/specs/admin-werkora-ch.md §15 (O3).
  *
  * **Nur als installierte App.** Im Browser-Tab (Schreibtisch, Handy-Safari)
- * bleibt alles, wie es war: Passwort und 30-Tage-Cookie. Als App vom
+ * bleibt alles, wie es war: Passwort und 7-Tage-Cookie. Als App vom
  * Home-Bildschirm geöffnet, geht es dagegen nur mit Fingerabdruck hinein — bei
  * jedem Start und bei jeder Rückkehr nach `SPERRE_NACH_MS` im Hintergrund.
  * Die Mandanten-App (app.werkora.ch) kennt nichts davon.

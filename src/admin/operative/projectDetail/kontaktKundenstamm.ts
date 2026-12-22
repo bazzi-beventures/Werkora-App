@@ -239,6 +239,15 @@ function hasContent(k: Kontakt): boolean {
   return !!(k.name?.trim() || k.telefon?.trim() || k.festnetz?.trim() || k.email?.trim())
 }
 
+/** Der erste Wert, der nach `trim()` nicht leer ist — sonst `''`. */
+function ersteAngabe(...werte: (string | null | undefined)[]): string {
+  for (const wert of werte) {
+    const t = wert?.trim()
+    if (t) return t
+  }
+  return ''
+}
+
 /**
  * Die Ansprechperson, die ein Kunde beisteuert — zusammengesetzt wie der
  * Lese-Fallback des Backends (`db.project_contacts_with_customer_fallback`),
@@ -260,9 +269,8 @@ function hasContent(k: Kontakt): boolean {
  */
 export function kontaktFromCustomer(c: KundenstammEintrag): Kontakt | null {
   const site = c.local_contact_name?.trim() ?? ''
-  const name = site || c.name?.trim() || c.billing_name?.trim() || ''
-  const telefon = c.local_contact_phone?.trim()
-    || c.phone?.trim() || c.phone_landline?.trim() || ''
+  const name = site || ersteAngabe(c.name, c.billing_name)
+  const telefon = ersteAngabe(c.local_contact_phone, c.phone, c.phone_landline)
   // Festnetz nur, wenn der Kunde selbst eintritt und es nicht schon oben steht —
   // der Baustellenkontakt hat im Stamm nur eine Nummer (WW-110).
   const festnetz = !site && c.phone?.trim() ? (c.phone_landline?.trim() ?? '') : ''

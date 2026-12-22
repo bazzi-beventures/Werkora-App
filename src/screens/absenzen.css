@@ -1,0 +1,15 @@
+/* Absenzen-Screen: EIN Rollbereich zwischen Kopf und Navigationsleiste.
+   `.menu-list` und `.bericht-scroll` rollen sonst je für sich und teilen sich die
+   Resthöhe — mit Ferienanspruch, Formular und Liste untereinander blieb dem
+   Formular am Handy ein Fenster von gut 100 px. Bewusst ein Block, kein Flex:
+   Flex-Kinder würden wieder auf die Resthöhe gestaucht. */
+.absenzen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.absenzen-scroll > .menu-list,
+.absenzen-scroll > .bericht-scroll { overflow: visible; }
+
+/* Auswahl und Textfeld bringen eine Mindestbreite mit und liefen rechts aus der Karte. */
+.absenzen-scroll .corr-input { min-width: 0; }

@@ -290,6 +290,11 @@ export function WorkflowsTab({ tenantId }: { tenantId: string }) {
   )
 }
 
+/** Hilfetext unter einem Feature-Feld; ohne Text nichts. */
+function FeldHilfe({ help }: { help?: string | null }) {
+  return help ? <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{help}</div> : null
+}
+
 function FeatureField({
   field, value, onChange, disabled,
 }: {
@@ -312,7 +317,7 @@ function FeatureField({
           />
           <span>{field.label}</span>
         </label>
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }
@@ -331,7 +336,7 @@ function FeatureField({
           onChange={e => onChange(parseFloat(e.target.value) || 0)}
           style={{ width: 160 }}
         />
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }
@@ -351,7 +356,7 @@ function FeatureField({
           onChange={e => onChange(e.target.value)}
           style={{ width: '100%', maxWidth: 360 }}
         />
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }
@@ -369,7 +374,7 @@ function FeatureField({
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }
@@ -403,7 +408,7 @@ function FeatureField({
             </label>
           ))}
         </div>
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }
@@ -450,7 +455,7 @@ function FeatureField({
             + Wert
           </button>
         </div>
-        {field.help && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{field.help}</div>}
+        <FeldHilfe help={field.help} />
       </div>
     )
   }

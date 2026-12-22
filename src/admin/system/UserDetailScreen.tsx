@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { anonymizeUser, generateUserPin, saveUser, setUserPassword, setUserPermissions } from '../../api/admin/users'
+import { anonymizeUser, saveUser, setUserPassword, setUserPermissions } from '../../api/admin/users'
 import type { AuthUser } from '../../api/admin/users'
 import { assignableRoles, mayAnonymize } from './userRoles'
 import { BetaBadge } from '../../shared/BetaBadge'
 import { useToast } from '../components/useToast'
 import { ToastHost } from '../components/ToastHost'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { KontoSperre } from './KontoSperre'
+import { ZugangsPin } from './ZugangsPin'
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -74,37 +76,21 @@ const PERMISSION_OPTIONS: { key: string; label: string; hint: string; beta?: boo
 // Spiegelt services/password_policy.py — die verbindliche Prüfung passiert im Backend.
 const MIN_PASSWORD_LENGTH = 12
 
-/** Ablauf der PIN als Uhrzeit — der Wert kommt vom Server (Spalten-Default von
- *  `pwa_registration_pins`, derzeit 24 Stunden). Absichtlich nicht im Frontend
- *  gerechnet: eine hier hartcodierte Dauer wäre die nächste Stelle, die von der
- *  Datenbank abdriftet, so wie es dem Handbuch mit «15 Minuten» passiert ist. */
-function fmtExpiry(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleString('de-CH', {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    timeZone: 'Europe/Zurich',
-  })
-}
-
 export default function UserDetailScreen({ user, actingRole, permissionOptions = [], onClose, onSaved }: Props) {
   const visiblePermissions = PERMISSION_OPTIONS.filter(o => permissionOptions.includes(o.key))
   const [email, setEmail] = useState(user.email ?? '')
   const [displayName, setDisplayName] = useState(user.display_name ?? '')
   const [role, setRole] = useState(user.role)
-  const [isActive, setIsActive] = useState(user.is_active)
+  const [gesperrt, setGesperrt] = useState(!user.is_active)
+  // Nach einer Sperre muss die Liste neu laden, auch wenn nichts gespeichert wurde.
+  const [listeVeraltet, setListeVeraltet] = useState(false)
+  const zurueck = listeVeraltet ? onSaved : onClose
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   const [newPassword, setNewPassword] = useState('')
   const [settingPassword, setSettingPassword] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-
-  // Die erzeugte PIN steht nur in der Antwort des Endpoints — das Backend legt
-  // sie gehasht ab. Sie bleibt deshalb hier im State stehen, bis der Bildschirm
-  // verlassen wird; ein Neuladen holt sie nicht zurück.
-  const [pin, setPin] = useState<{ pin: string; expires_at: string } | null>(null)
-  const [generatingPin, setGeneratingPin] = useState(false)
 
   const [perms, setPerms] = useState<string[]>(user.permissions ?? [])
   // Management trägt jedes Zusatzrecht fest (services/permissions.py,
@@ -135,7 +121,7 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
       // «nicht anfassen»: Ein Speichern der Kontodaten darf den Tester-Status
       // nicht nebenbei verändern.
       await saveUser(
-        { email: email || null, display_name: displayName || null, role, is_active: isActive },
+        { email: email || null, display_name: displayName || null, role },
         user.id,
       )
       onSaved()
@@ -160,18 +146,6 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
       setError(err instanceof Error && err.message ? err.message : 'Fehler beim Setzen des Passworts')
     } finally {
       setSettingPassword(false)
-    }
-  }
-
-  async function handleGeneratePin() {
-    setGeneratingPin(true)
-    setError('')
-    try {
-      setPin(await generateUserPin(user.id))
-    } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : 'Fehler beim Erzeugen der PIN')
-    } finally {
-      setGeneratingPin(false)
     }
   }
 
@@ -211,7 +185,7 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
           <div className="admin-page-title">{user.display_name || user.email || 'Benutzer'}</div>
           <div className="admin-page-subtitle">Benutzerkonto bearbeiten</div>
         </div>
-        <button className="admin-btn admin-btn-secondary" onClick={onClose}>← Zurück</button>
+        <button className="admin-btn admin-btn-secondary" onClick={zurueck}>← Zurück</button>
       </div>
 
       <div className="admin-detail-grid">
@@ -260,19 +234,10 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
                   </div>
                 )}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <input
-                  type="checkbox"
-                  id="is_active"
-                  checked={isActive}
-                  onChange={e => setIsActive(e.target.checked)}
-                  style={{ width: 16, height: 16, accentColor: 'var(--accent, #3b82f6)', cursor: 'pointer' }}
-                />
-                <label htmlFor="is_active" style={{ fontSize: 13.5, cursor: 'pointer' }}>Benutzer aktiv</label>
-              </div>
               <div className="admin-form-hint">
                 Wer den Betrieb verlässt: unter Personal → Mitarbeiter «Austritt erfassen» —
                 das sperrt das Login und blendet die Person aus, die Daten bleiben.
+                Handy verloren: rechts «Benutzer sperren».
               </div>
               {/* Beta-Tester: nur Anzeige. Gesetzt wird der Status vom Betreiber
                   auf admin.werkora.ch (Tab Testing) — Beta gehört ganz zum
@@ -291,7 +256,7 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
             </div>
 
             <div style={{ marginTop: 20, display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-              <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>Abbrechen</button>
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={zurueck}>Abbrechen</button>
               <button type="submit" className="admin-btn admin-btn-primary" disabled={saving || !displayName.trim()}>
                 {saving ? 'Speichern…' : 'Speichern'}
               </button>
@@ -301,6 +266,17 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
 
         {/* Seitenaktionen */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <KontoSperre
+              userId={user.id}
+              name={user.display_name || user.username || 'Benutzer'}
+              gesperrt={gesperrt}
+              onGeaendert={(neu, meldung) => {
+                setGesperrt(neu)
+                setListeVeraltet(true)
+                showToast(meldung)
+              }}
+            />
+
             {/* Passwort setzen */}
             <div className="admin-table-wrap" style={{ padding: 20 }}>
               <div className="admin-section-title">Passwort</div>
@@ -376,36 +352,8 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
               </div>
             )}
 
-            {/* Zugangs-PIN — der einzige Weg zu einem Passkey auf einem weiteren
-                Gerät: die Passkey-Registrierung verlangt eine gültige PIN
-                (agents/routers/auth.py::validate_and_consume_pin). Beim Anlegen
-                kommt sie aus NewPersonScreen; danach nur noch von hier. */}
-            <div className="admin-table-wrap" style={{ padding: 20 }}>
-              <div className="admin-section-title">Zugangs-PIN</div>
-              <p style={{ fontSize: 13, color: 'var(--muted)', margin: '10px 0 14px' }}>
-                Einmal-Code für die Passkey-Einrichtung auf einem neuen Gerät — etwa nach
-                einem Handywechsel. Eine noch offene PIN dieses Kontos wird dabei ersetzt.
-              </p>
-              {pin ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div style={{ fontFamily: 'var(--mono)', fontSize: 24, letterSpacing: 2 }}>{pin.pin}</div>
-                  <div className="admin-form-hint">
-                    Jetzt notieren und der Person <strong>mündlich</strong> weitergeben — die PIN
-                    lässt sich später nicht mehr anzeigen, nur neu erzeugen.
-                    {fmtExpiry(pin.expires_at) && <> Gültig bis {fmtExpiry(pin.expires_at)}.</>}
-                  </div>
-                </div>
-              ) : (
-                <button
-                  className="admin-btn admin-btn-secondary"
-                  style={{ width: '100%', justifyContent: 'center' }}
-                  disabled={generatingPin}
-                  onClick={() => void handleGeneratePin()}
-                >
-                  {generatingPin ? 'Erzeuge…' : 'PIN generieren'}
-                </button>
-              )}
-            </div>
+            {/* `key`: Sperren löscht die offene PIN, also verschwindet auch die angezeigte. */}
+            <ZugangsPin key={String(gesperrt)} userId={user.id} gesperrt={gesperrt} />
 
             {/* Gefahrenzone — Anonymisieren ist irreversibel und bleibt dem Betreiber vorbehalten */}
             {mayAnonymize(actingRole) && (

@@ -30,8 +30,6 @@ export interface AuthUserInput {
   email: string | null
   display_name: string | null
   role: string
-  // Nur beim Ändern: deaktivierte Konten können sich nicht mehr anmelden.
-  is_active?: boolean
   // Weglassen heisst «nicht anfassen» — das Backend rührt das Häkchen dann nicht
   // an. Nur Management/Superadmin dürfen es setzen (docs/specs/beta-tester.md §5.7).
   beta_tester?: boolean

@@ -3113,6 +3113,22 @@
         }
       }
     },
+    "/pwa/admin/set-password": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/skills/{skill_id}": {
       "delete": {
         "responses": {
@@ -3412,8 +3428,40 @@
         }
       }
     },
+    "/pwa/admin/users/gesperrt": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GesperrteKonten"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/users/{user_id}": {
       "patch": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/users/{user_id}/entsperren": {
+      "post": {
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3437,6 +3485,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RechteGespeichert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/users/{user_id}/sperren": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
                 }
               }
             }
@@ -3522,6 +3586,38 @@
         }
       }
     },
+    "/pwa/auth/accept-consent": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/auth/mfa/aktivieren": {
       "post": {
         "responses": {
@@ -3586,6 +3682,22 @@
         }
       }
     },
+    "/pwa/chat/material-gallery/count": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anzahl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/chat/sign/{report_id}": {
       "post": {
         "responses": {
@@ -3634,6 +3746,22 @@
         }
       }
     },
+    "/pwa/features/board": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapBoard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/features/requests/mine/read": {
       "post": {
         "responses": {
@@ -3650,6 +3778,22 @@
         }
       }
     },
+    "/pwa/features/requests/tenant": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WuenscheDesBetriebs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/features/requests/{request_id}": {
       "delete": {
         "responses": {
@@ -3659,6 +3803,130 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/requests/{request_id}/reply": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RueckfrageBeantwortet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/requests/{request_id}/screenshots": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotsAngehaengt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/similar": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapTreffer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/transcribe": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transkript"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/{feature_id}/subscribe": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AboStand"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AboStand"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/features/{feature_id}/support": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnterstuetzungZurueck"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnterstuetzungGesetzt"
                 }
               }
             }
@@ -3909,6 +4177,22 @@
         }
       }
     },
+    "/pwa/push/public-key": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushSchluessel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/push/subscribe": {
       "post": {
         "responses": {
@@ -3918,6 +4202,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/push/test": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushTestGesendet"
                 }
               }
             }
@@ -4111,6 +4411,38 @@
         }
       }
     },
+    "/pwa/superadmin/feature-requests/new-count": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anzahl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/features/search": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureSuche"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/superadmin/feed/bexio/{ref}": {
       "get": {
         "responses": {
@@ -4248,6 +4580,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RapportBotLage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/superadmin/support-tickets/open-count": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anzahl"
                 }
               }
             }
@@ -4500,6 +4848,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/support/transcribe": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transkript"
                 }
               }
             }
@@ -4764,6 +5128,33 @@
           "amount_diff"
         ],
         "description": "Eine Gutschrift aus dem Bankauszug und ihr Abgleich."
+      },
+      "AboStand": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "subscribed": {
+            "type": "boolean"
+          },
+          "removed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nur beim Abbestellen: gelöschte Abos."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "subscribed"
+        ],
+        "description": "``POST``/``DELETE /features/{id}/subscribe``."
       },
       "AbsenzStueck": {
         "properties": {
@@ -5069,6 +5460,18 @@
           "bremse_andere"
         ],
         "description": "Ein Tag (Schweizer Datum) des Zeitraums, auch ohne Ereignis (dann Nullen)."
+      },
+      "Anzahl": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "description": "Zähler hinter einem Abzeichen (offene Meldungen, neue Wünsche, Galerie)."
       },
       "Arbeitsbeschrieb": {
         "properties": {
@@ -5429,6 +5832,22 @@
           "funktion",
           "austritt_am"
         ]
+      },
+      "Auswahl": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "description": "Ein Eintrag einer festen Liste (Bereich der Roadmap)."
       },
       "AuszugPosition": {
         "properties": {
@@ -8326,6 +8745,22 @@
         ],
         "description": "Wirksame Fahrspesen-Staffelung: ``[[km_schwelle, chf], …]``, `null` als letzte\nSchwelle heisst «und darüber»."
       },
+      "FeatureSuche": {
+        "properties": {
+          "features": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "description": "``GET /superadmin/features/search`` — auch interne Features, für den Betreiber."
+      },
       "FeldErgaenzt": {
         "properties": {
           "feld": {
@@ -9163,6 +9598,111 @@
           "payment_reference"
         ],
         "description": "Antwort von ``POST /admin/invoices/generate-free`` (Rechnung ohne Projekt)."
+      },
+      "GesperrteKonten": {
+        "properties": {
+          "konten": {
+            "items": {
+              "$ref": "#/components/schemas/GesperrtesKonto"
+            },
+            "type": "array",
+            "description": "Nach Name; ohne Ausgetretene und Anonymisierte."
+          }
+        },
+        "type": "object",
+        "required": [
+          "konten"
+        ]
+      },
+      "GesperrtesKonto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "consent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consent_current": {
+            "type": "boolean"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beta_tester": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "is_active",
+          "created_at",
+          "consent_version",
+          "consent_current",
+          "username",
+          "beta_tester",
+          "permissions"
+        ],
+        "description": "Dieselbe Form wie eine Zeile aus ``GET /admin/users``."
       },
       "Gruppenmitglied": {
         "properties": {
@@ -14911,6 +15451,27 @@
         ],
         "description": "Ein Kandidat der Personen-Auswahl — die Antwort ist die id, kein Text."
       },
+      "Phase": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "board": {
+            "type": "boolean",
+            "description": "true: die Phase hat eine Spalte auf dem Board."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "board"
+        ],
+        "description": "Eine Phase der Roadmap."
+      },
       "PlanAbsenz": {
         "properties": {
           "staff_id": {
@@ -15305,6 +15866,41 @@
           "total_price"
         ],
         "description": "Produktzeile — die Metadaten (EK, Faktor, Lieferant, Positionen) sind\npreisneutral, aber für die Nachkalkulation da; ein Bearbeiten darf sie nicht\nverlieren."
+      },
+      "PushSchluessel": {
+        "properties": {
+          "public_key": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "false: der Server hat keinen VAPID-Schlüssel, Push ist aus."
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_key",
+          "enabled"
+        ],
+        "description": "``GET /push/public-key`` — öffentlicher VAPID-Schlüssel fürs Abonnieren."
+      },
+      "PushTestGesendet": {
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "description": "An wie viele Geräte zugestellt."
+          },
+          "queued": {
+            "type": "boolean",
+            "description": "true: wartet aufs nächste Einstempeln (Einstempel-Regel)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent",
+          "queued"
+        ],
+        "description": "``POST /push/test``."
       },
       "RapportBotAmpel": {
         "properties": {
@@ -16316,6 +16912,69 @@
           "reservationen"
         ]
       },
+      "RoadmapBoard": {
+        "properties": {
+          "features": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/Phase"
+            },
+            "type": "array"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/Auswahl"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features",
+          "phases",
+          "areas"
+        ],
+        "description": "``GET /features/board`` — öffentliche Features samt Beitrag des eigenen Betriebs."
+      },
+      "RoadmapTreffer": {
+        "properties": {
+          "features": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "description": "``GET /features/similar`` — Duplikat-Hinweis beim Tippen."
+      },
+      "RueckfrageBeantwortet": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "triage": {
+            "type": "string",
+            "description": "Triage-Zustand nach der Antwort."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "triage"
+        ],
+        "description": "``POST /features/requests/{id}/reply``."
+      },
       "RueckgaengigErgebnis": {
         "properties": {
           "journal_id": {
@@ -16407,6 +17066,19 @@
           "released"
         ],
         "description": "``POST /projects/{id}/aggregate-report/{report_id}/dissolve``."
+      },
+      "ScreenshotsAngehaengt": {
+        "properties": {
+          "attachment_count": {
+            "type": "integer",
+            "description": "Wie viele Bilder diesmal dazukamen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "attachment_count"
+        ],
+        "description": "``POST /features/requests/{id}/screenshots``."
       },
       "Serienregel": {
         "properties": {
@@ -17533,6 +18205,51 @@
         ],
         "description": "Kachel «Terminwahl» im Projekt (``terminwahl_service.ansicht``)."
       },
+      "Transkript": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "description": "``POST …/transcribe`` — die Sprachnachricht als Text (Wunsch, Support)."
+      },
+      "UnterstuetzungGesetzt": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "already": {
+            "type": "boolean",
+            "description": "true: der Betrieb hatte schon eine Anfrage dazu."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "already"
+        ],
+        "description": "``POST /features/{id}/support`` — «brauchen wir auch»."
+      },
+      "UnterstuetzungZurueck": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "removed"
+        ],
+        "description": "``DELETE /features/{id}/support``."
+      },
       "VerrechenbareRapporte": {
         "properties": {
           "reports": {
@@ -18574,6 +19291,22 @@
           "guete",
           "bemerkung"
         ]
+      },
+      "WuenscheDesBetriebs": {
+        "properties": {
+          "requests": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requests"
+        ],
+        "description": "``GET /features/requests/tenant`` — «Unsere Wünsche»."
       },
       "ZeitTag": {
         "properties": {

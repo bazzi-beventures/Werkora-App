@@ -36,4 +36,12 @@ describe('AustrittDialog', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('noch eingestempelt')
     expect(onDone).not.toHaveBeenCalled()
   })
+
+  it('schliesst über das Kreuz in der Kopfzeile, ohne etwas zu erfassen', async () => {
+    const onClose = vi.fn()
+    render(<AustrittDialog person={{ id: 's-1', name: 'Hans Muster' }} onClose={onClose} onDone={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Schliessen' }))
+    expect(onClose).toHaveBeenCalled()
+    expect(mockErfasse).not.toHaveBeenCalled()
+  })
 })

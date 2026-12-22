@@ -31,7 +31,7 @@ function schreib(key: string, wert: string, store: Storage): void {
  * Variable leer und diese Komponente rendert `null`.
  *
  * Bewusst sichtbar **auch im eingeloggten Zustand**: Der Session-Cookie hält
- * 30 Tage, im Parallelbetrieb sieht also niemand von selbst je einen
+ * 7 Tage, im Parallelbetrieb sieht also tagelang niemand einen
  * Login-Screen. Ein Hinweis, der nur vor dem Login steht, erreicht genau die
  * Leute nicht, um die es geht.
  */

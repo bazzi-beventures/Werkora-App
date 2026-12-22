@@ -115,7 +115,7 @@ export default function AdminSite() {
   const [neueUebergaben, setNeueUebergaben] = useState(0)
 
   // Beim Start: gibt es schon eine gültige Sitzung? Im Browser ist das
-  // 30-Tage-Cookie der Normalfall (E6), ein Login also die Ausnahme.
+  // 7-Tage-Cookie der Normalfall (E6), ein Login also die Ausnahme.
   //
   // Als App zählt das Cookie dagegen nicht: hinein geht es nur über die Sperre.
   // Die alte Sitzung wird beendet, BEVOR die Sperre ihren Knopf anbietet —
