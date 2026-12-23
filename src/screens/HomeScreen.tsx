@@ -33,6 +33,8 @@ interface Props {
   /** Kachel «Lieferschein» — Modul `lieferschein_erfassung`
    *  (docs/specs/lieferschein-erfassung.md §4). Fehlt der Handler, fehlt die Kachel. */
   onNavLieferschein?: () => void
+  /** Kachel «Fehlt etwas?» — Modul `fehlt_meldung` (docs/specs/fehlt-meldung.md §7). */
+  fehltMeldung?: ReactNode
   /** Wer den Wareneingang macht (Recht `wareneingang`), sieht die Kachel als erste. */
   lieferscheinZuerst?: boolean
 }
@@ -83,7 +85,7 @@ function formatClockIn(isoUtc: string): string {
   return dt.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' })
 }
 
-export default function HomeScreen({ displayName, logoUrl, role, enabledModules, onNavRapport, onNavArbeitszeit, onNavProjekte, onNavOfferten, onNavProjektEntwurf, onNavProfile, onLoggedOut, onSwitchToAdmin, inventur, onNavInventur, meinFahrzeug, onNavFerienantraege, onNavLieferschein, lieferscheinZuerst = false }: Props) {
+export default function HomeScreen({ displayName, logoUrl, role, enabledModules, onNavRapport, onNavArbeitszeit, onNavProjekte, onNavOfferten, onNavProjektEntwurf, onNavProfile, onLoggedOut, onSwitchToAdmin, inventur, onNavInventur, meinFahrzeug, onNavFerienantraege, onNavLieferschein, fehltMeldung, lieferscheinZuerst = false }: Props) {
   const firstName = displayName.split(' ')[0]
   const isLight = role === 'user_light'
   const has = (m: ModuleName) => enabledModules.includes(m)
@@ -346,6 +348,8 @@ export default function HomeScreen({ displayName, logoUrl, role, enabledModules,
             </div>
           </div>
         )}
+
+        {fehltMeldung}
       </div>
 
       {/* Status card */}

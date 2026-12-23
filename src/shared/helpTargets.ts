@@ -82,6 +82,7 @@ export const HELP_TARGETS: readonly HelpTarget[] = [
   { app: 'pwa', screen: 'roadmap', module: 'feature_requests', noLight: true },
   { app: 'pwa', screen: 'news', module: 'newsletter' },
   { app: 'pwa', screen: 'lieferschein', module: 'lieferschein_erfassung' },
+  { app: 'pwa', screen: 'fehltMeldung', module: 'fehlt_meldung' },
 ]
 
 // #/admin/<screen> bzw. #/app/<screen> — nichts dahinter (keine Unter-Reiter, D4).

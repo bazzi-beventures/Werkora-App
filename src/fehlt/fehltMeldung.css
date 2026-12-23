@@ -1,0 +1,60 @@
+/* «Fehlt etwas?» in der Monteur-App (docs/specs/fehlt-meldung.md §7). */
+.fehlt-inhalt { padding: 12px 16px 96px; display: flex; flex-direction: column; gap: 12px; }
+.fehlt-feld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.fehlt-feld textarea,
+.fehlt-feld select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.fehlt-reihe { display: flex; gap: 8px; align-items: center; }
+.fehlt-sprechen {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.fehlt-inhalt > .fehlt-sprechen { flex: none; }
+.fehlt-sprechen:disabled { opacity: 0.5; }
+.fehlt-laeuft { border-color: var(--accent-red-ink); }
+.fehlt-klein {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+}
+.fehlt-reihe .fehlt-klein { align-self: center; min-height: 48px; }
+.fehlt-leise { margin: 0; color: var(--muted); font-size: 13px; }
+.fehlt-fehler { margin: 0; color: var(--accent-red-ink); font-size: 14px; }
+.fehlt-ok { margin: 0; color: var(--accent-green-ink); font-size: 14px; }
+.fehlt-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.fehlt-liste h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.fehlt-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.fehlt-kopf { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.fehlt-stand { font-size: 12px; font-weight: 600; color: var(--muted); }
+.fehlt-stand-offen { color: var(--accent-amber-ink); }
+.fehlt-stand-erledigt { color: var(--accent-green-ink); }
+.fehlt-antwort { padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--surface2); font-size: 13px; }

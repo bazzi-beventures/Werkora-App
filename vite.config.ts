@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { createHash } from 'node:crypto'
@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sourceBuildId } from './scripts/buildId.mjs'
+import { cspInhalt } from './scripts/csp.mjs'
 
 // Custom-Domain-Setup → App auf Root. Jedes Ziel mit eigener Domain und
 // eigenem VITE_API_URL, gebaut im jeweiligen Pages-Repo:
@@ -78,18 +79,10 @@ const BOOT_SCRIPT_BODY = BOOT_KILL_SWITCH + BOOT_BACK_GUARD
 const BOOT_SCRIPT_HTML = `<script>${BOOT_SCRIPT_BODY}</script>`
 const BOOT_SCRIPT_HASH = createHash('sha256').update(BOOT_SCRIPT_BODY).digest('base64')
 
-// Strikte CSP nur im Production-Build — in Dev braucht Vite-HMR Inline-Scripts
-// und 'unsafe-eval'. script-src whitelistet nur 'self' + den SHA-256-Hash des
-// Inline-Boot-Skripts. Fonts sind selbst gehostet (src/fonts.css, Datenschutz-
-// Spec M1) — die Google-Hosts stehen bewusst NICHT mehr in style-src/font-src,
-// damit ein wieder eingeschleppter fonts.googleapis.com-Import im Prod-Build
-// blockiert wird statt still IPs an Google zu senden.
-// frame-ancestors fehlt hier mit Absicht: im <meta>-Tag ignoriert der Browser
-// die Direktive. Als echter Header steht sie in public/_headers — wirksam erst
-// auf Railway Websites, GitHub Pages setzt keine eigenen Header
-// (docs/specs/frontend-hosting-railway-websites.md §5.3). Der X-Frame-Options-
-// Header des Backends deckt nur die API-Antworten.
-const CSP_META = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-${BOOT_SCRIPT_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; base-uri 'self'; form-action 'self'; object-src 'none'" />`
+// Strikte CSP nur im Production-Build — in Dev braucht Vite-HMR Inline-Scripts und
+// 'unsafe-eval'. Inhalt und Begründung je Direktive: scripts/csp.mjs.
+const cspMeta = (apiUrl?: string) =>
+  `<meta http-equiv="Content-Security-Policy" content="${cspInhalt({ bootHash: BOOT_SCRIPT_HASH, apiUrl })}" />`
 
 // GitHub Pages liefert am Wurzelpfad `index.html` aus. Rollup benennt seinen
 // Einstieg aber nach der Quelldatei, also `admin.html` — die Seite wäre nur
@@ -121,7 +114,7 @@ const renameAdminEntry = {
   },
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
   base: BASE_PATH,
   build: {
     outDir: OUT_DIR,
@@ -141,7 +134,7 @@ export default defineConfig(({ command }) => ({
       transformIndexHtml(html) {
         return html
           .replace(/__BUILD_ID__/g, BUILD_ID)
-          .replace(/__CSP_META__/g, command === 'build' ? CSP_META : '')
+          .replace(/__CSP_META__/g, command === 'build' ? cspMeta(loadEnv(mode, PAKET_WURZEL).VITE_API_URL) : '')
           .replace(/__BOOT_SCRIPT__/g, BOOT_SCRIPT_HTML)
       },
     },

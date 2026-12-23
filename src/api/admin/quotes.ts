@@ -9,6 +9,7 @@
 
 import { apiBlobFetch, apiFetch, apiFormFetch } from '../client'
 import type { Antwort } from '../generated'
+import { mitEmpfaengerRueckfrage } from './empfaengerRueckfrage'
 import { listPageParams, type ListPage, type ListPageQuery } from './listPage'
 import type { PdfExtractionResponse } from '../../admin/operative/PdfExtractionReviewModal'
 
@@ -267,7 +268,7 @@ export interface SendQuoteInput {
 }
 
 export async function sendQuote(input: SendQuoteInput): Promise<void> {
-  await apiFetch('/pwa/admin/quotes/send', {
+  await mitEmpfaengerRueckfrage(bestaetigt => apiFetch('/pwa/admin/quotes/send', {
     method: 'POST',
     body: JSON.stringify({
       quote_id: input.quoteId,
@@ -278,6 +279,7 @@ export async function sendQuote(input: SendQuoteInput): Promise<void> {
       vorlage_attachment_ids: input.vorlageAttachmentIds,
       foto_file_ids: input.fotoFileIds,
       ...(input.groupQuoteIds ? { group_quote_ids: input.groupQuoteIds } : {}),
+      allow_other_recipient: bestaetigt,
     }),
-  })
+  }))
 }

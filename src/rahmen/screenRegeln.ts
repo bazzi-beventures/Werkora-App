@@ -51,6 +51,7 @@ export function zurueckAufHome(
   const light = user.role === 'user_light'
   switch (screen) {
     case 'lieferschein': return !hasModule(user, 'lieferschein_erfassung')
+    case 'fehltMeldung': return !hasModule(user, 'fehlt_meldung')
     case 'ferienantraege': return !showFerienantraege(user)
     // Modul (beta-bewusst aus /pwa/me) und Rolle wie am Server (Spec §10.1, O2).
     case 'roadmap': return !hasModule(user, 'feature_requests') || light

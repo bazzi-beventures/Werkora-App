@@ -52,6 +52,7 @@ import { appointmentJumpState, readScheduleView, writeScheduleView } from './ope
 import { hasKpiAccess, isManagementRole, isPersonalScreen, mayManagePersonal } from '../shared/roles'
 import { Theme, loadTheme, applyTheme, toggleTheme as flipTheme } from '../theme'
 import TopbarAktionen from './TopbarAktionen'
+import { FehltMeldungen } from './fehlt/FehltMeldungen'
 import AppFehlerGrenze from '../shared/AppFehlerGrenze'
 import './tokens.css'
 import './admin.css'
@@ -521,6 +522,7 @@ export default function AdminApp({ user, logoUrl, tenantName, canton, onLoggedOu
         <div className="admin-content-inner">
           <div className={isMobile ? 'admin-content-topbar admin-content-topbar--mobile' : 'admin-content-topbar'}>
             {isMobile && <div className="admin-mobile-topbar-title">{screenTitel(screen, user.enabled_modules)}</div>}
+            <FehltMeldungen user={user} onNav={guardedNav} />
             <TopbarAktionen theme={theme} onToggleTheme={toggleTheme} displayName={user.display_name}
                             profilAktiv={screen === 'profile'} onOpenProfil={() => menuNav('profile')} />
             <MandantenLogo user={user} logoUrl={logoUrl} tenantName={tenantName} />

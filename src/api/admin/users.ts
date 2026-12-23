@@ -124,7 +124,7 @@ export async function setUserPassword(id: string, newPassword: string): Promise<
 export interface GeneratedPin {
   pin: string
   /** ISO-Zeitpunkt, ab dem die PIN nicht mehr gilt. Kommt aus dem
-   *  Spalten-Default von `pwa_registration_pins` — derzeit 24 Stunden. */
+   *  Spalten-Default von `pwa_registration_pins` — derzeit 2 Stunden. */
   expires_at: string
 }
 

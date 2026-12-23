@@ -15,9 +15,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // Was im Bundle bzw. im ausgelieferten HTML landet. vite.config.ts gehört dazu:
-// es trägt das Inline-Boot-Skript und die CSP.
+// es trägt das Inline-Boot-Skript; die CSP kommt aus scripts/csp.mjs.
 const QUELL_ORDNER = ['src', 'public']
-const QUELL_DATEIEN = ['index.html', 'admin.html', 'package-lock.json', 'vite.config.ts', 'tsconfig.json']
+const QUELL_DATEIEN = ['index.html', 'admin.html', 'package-lock.json', 'vite.config.ts', 'scripts/csp.mjs', 'tsconfig.json']
 
 // Tests landen nie im Bundle. src/test/ ist das Vitest-Setup.
 const KEIN_BUNDLE = /(\.test\.[cm]?[jt]sx?$|\.spec\.[cm]?[jt]sx?$|(^|\/)__tests__\/|^src\/test\/)/

@@ -15,6 +15,8 @@ import ConsentScreen from '../auth/ConsentScreen'
 import LoginScreen from '../auth/LoginScreen'
 import PinScreen from '../auth/PinScreen'
 import ChatScreen from '../chat/ChatScreen'
+import { FehltKachel } from '../fehlt/FehltKachel'
+import FehltMeldungScreen from '../fehlt/FehltMeldungScreen'
 import { MeinFahrzeugKachel } from '../indirectMaterials/MeinFahrzeugKachel'
 import MeinFahrzeugScreen from '../indirectMaterials/MeinFahrzeugScreen'
 import { meinFahrzeugMoeglich } from '../indirectMaterials/useMeinFahrzeug'
@@ -105,6 +107,7 @@ export function MitarbeiterScreens({
             : null}
           onNavFerienantraege={showFerienantraege(user) ? () => go('ferienantraege') : undefined}
           onNavLieferschein={hasModule(user, 'lieferschein_erfassung') ? () => go('lieferschein') : undefined}
+          fehltMeldung={hasModule(user, 'fehlt_meldung') ? <FehltKachel onOpen={() => go('fehltMeldung')} /> : null}
           lieferscheinZuerst={(user.permissions ?? []).includes('wareneingang')}
         />
       )
@@ -117,6 +120,8 @@ export function MitarbeiterScreens({
           onLoggedOut={goToAuth}
         />
       )
+    case 'fehltMeldung':
+      return <FehltMeldungScreen key={user.authorized_user_id} user={user} onBack={() => go('home')} />
     case 'ferienantraege':
       return (
         <FerienantraegeScreen

@@ -74,6 +74,8 @@ const RULES: { test: RegExp; module: UsageModule }[] = [
   { test: /^admin_(create|update|delete)_reminder$/, module: 'reminders' },
   // Lieferschein (docs/specs/lieferschein-erfassung.md) — vor /project/:
   // die Zuordnung hängt am Projekt, gehört aber zum Modul.
+  // «Fehlt etwas?» (docs/specs/fehlt-meldung.md).
+  { test: /^fehlt_meldung_/,                     module: 'fehlt_meldung' },
   { test: /delivery_note/,                       module: 'lieferschein_erfassung' },
   // Lieferantenrechnungen (docs/specs/lieferantenrechnung-bexio.md) — vor
   // /project/ und vor /supplier/ (Lager): die Kontierung hängt am Projekt, ein
@@ -305,6 +307,9 @@ const ACTION_LABELS: Record<string, string> = {
   admin_update_hagelschaden: 'Hagelschaden-Fall bearbeitet',
   delivery_note_assign: 'Lieferschein einem Projekt zugeordnet',
   admin_discard_delivery_note: 'Lieferschein im Eingang verworfen',
+  fehlt_meldung_neu: 'Fehlt etwas: gemeldet (App)',
+  fehlt_meldung_zurueckgezogen: 'Fehlt etwas: zurückgezogen (App)',
+  fehlt_meldung_erledigt: 'Fehlt etwas: erledigt',
   // ── Mail-Eingang ──
   mail_eingang_uebernommen: 'Mail-Eingang: Vorschlag übernommen',
   mail_eingang_verworfen: 'Mail-Eingang: als nicht für Werkora verworfen',

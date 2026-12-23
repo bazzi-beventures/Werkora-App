@@ -123,7 +123,7 @@ export async function registerPasskey(
  *  `navigator.credentials.create`. */
 export function passkeySetupErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.message === 'invalid_pin') return 'Benutzername oder PIN ungültig, oder die PIN ist abgelaufen. Bitte bei deinem Admin eine neue PIN anfordern.'
+    if (err.message === 'invalid_pin') return 'Benutzername oder PIN ungültig, oder die PIN ist abgelaufen bzw. zu oft falsch eingegeben worden. Bitte bei deinem Admin eine neue PIN anfordern.'
     if (err.status === 429) return 'Zu viele Versuche. Bitte warte 15 Minuten.'
     if (err.message === 'tenant_unavailable') return 'Deine PIN stimmt, aber deine Firma ist auf diesem Server nicht freigeschaltet. Bitte wende dich an den Support.'
     if (err.message === 'challenge_expired') return 'Die Einrichtung hat zu lange gedauert. Bitte nochmals versuchen.'

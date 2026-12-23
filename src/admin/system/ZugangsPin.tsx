@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { generateUserPin } from '../../api/admin/users'
 
 /** Ablauf der PIN als Uhrzeit — der Wert kommt vom Server (Spalten-Default von
- *  `pwa_registration_pins`, derzeit 24 Stunden). Absichtlich nicht im Frontend
+ *  `pwa_registration_pins`, derzeit 2 Stunden). Absichtlich nicht im Frontend
  *  gerechnet: eine hier hartcodierte Dauer wäre die nächste Stelle, die von der
  *  Datenbank abdriftet, so wie es dem Handbuch mit «15 Minuten» passiert ist. */
 function fmtExpiry(iso: string): string {

@@ -51,6 +51,12 @@ export function hasKpiAccess(role: Role): boolean {
   return role === 'management_light' || isManagementRole(role)
 }
 
+/** Vorgesetzte des Monteurs: Manager light und Manager (docs/specs/fehlt-meldung.md E1).
+ *  Spiegel von VORGESETZTE_ROLES in agents/routers/_guard_sitzung.py. */
+export function istVorgesetzt(role: Role): boolean {
+  return role === 'management_light' || isManagementRole(role)
+}
+
 /** Personalordner (WW-106): Manager und Manager light, nicht das Büro (`admin`).
  *  Spiegel von PERSONALORDNER_ROLES in agents/routers/_guard_sitzung.py. */
 export function mayOpenPersonalordner(role: Role): boolean {

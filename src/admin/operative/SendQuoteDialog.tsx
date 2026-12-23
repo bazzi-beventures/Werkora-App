@@ -49,6 +49,9 @@ export function SendQuoteDialog({ quoteId, header, defaultEmail, recipientSugges
   const [directFiles, setDirectFiles] = useState<File[]>([])
   const [vorlagenSearch, setVorlagenSearch] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  // Schon hochgeladene Dateien: nach einem abgebrochenen Versand (Adresse nicht
+  // bestätigt, Mail-Fehler) lüde «Senden» sie sonst ein zweites Mal ins Projekt.
+  const hochgeladen = useRef(new Map<File, string>())
   // Varianten-Gruppe (WW-34): gehört die Offerte zu einer Gruppe mit ≥2 offenen
   // Offerten, gehen sie zusammen in EIN Mail — welche, wählt man hier. Vorgabe:
   // alle (wie bisher). Leer = Einzelversand, keine Auswahl sichtbar.
@@ -144,8 +147,11 @@ export function SendQuoteDialog({ quoteId, header, defaultEmail, recipientSugges
       const uploadedIds: string[] = []
       if (info.project_id) {
         for (const f of directFiles) {
-          const res = await uploadProjectFile(info.project_id, f, 'anhang')
-          if (res.file) uploadedIds.push(res.file.id)
+          const id = hochgeladen.current.get(f)
+            ?? (await uploadProjectFile(info.project_id, f, 'anhang')).file?.id
+          if (!id) continue
+          hochgeladen.current.set(f, id)
+          uploadedIds.push(id)
         }
       }
       await sendQuote({

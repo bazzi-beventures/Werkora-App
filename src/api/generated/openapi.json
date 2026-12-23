@@ -815,6 +815,38 @@
         }
       }
     },
+    "/pwa/admin/fehlt-meldungen": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehltMeldungen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/fehlt-meldungen/{meldung_id}/erledigen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehltMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/ferienplanung/assistent/stand": {
       "get": {
         "responses": {
@@ -3927,6 +3959,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnterstuetzungGesetzt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/fehlt-meldungen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehltMeldung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/fehlt-meldungen/meine": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehltMeldungen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/fehlt-meldungen/transcribe": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transkript"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/fehlt-meldungen/{meldung_id}/zurueckziehen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehltMeldung"
                 }
               }
             }
@@ -8760,6 +8856,110 @@
           "features"
         ],
         "description": "``GET /superadmin/features/search`` — auch interne Features, für den Betreiber."
+      },
+      "FehltMeldung": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created_by_name": {
+            "type": "string",
+            "description": "Wer gemeldet hat, zum Zeitpunkt der Meldung."
+          },
+          "text": {
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projekt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nummer und Name des Projekts."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offen",
+              "erledigt",
+              "zurueckgezogen"
+            ]
+          },
+          "antwort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Antwort beim Erledigen; der Melder liest sie."
+          },
+          "abgeschlossen_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "abgeschlossen_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_by_name",
+          "text",
+          "project_id",
+          "projekt",
+          "status",
+          "antwort",
+          "abgeschlossen_by_name",
+          "abgeschlossen_at",
+          "created_at"
+        ]
+      },
+      "FehltMeldungen": {
+        "properties": {
+          "meldungen": {
+            "items": {
+              "$ref": "#/components/schemas/FehltMeldung"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meldungen"
+        ]
       },
       "FeldErgaenzt": {
         "properties": {

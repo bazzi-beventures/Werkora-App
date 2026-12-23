@@ -4,6 +4,7 @@
 
 import { apiBlobFetch, apiFetch } from '../client'
 import type { Antwort } from '../generated'
+import { mitEmpfaengerRueckfrage } from './empfaengerRueckfrage'
 import { listPageParams, type ListPage, type ListPageQuery } from './listPage'
 import { requestEasterEggCheck } from './eastereggs'
 
@@ -208,18 +209,19 @@ export async function getAnzahlungen(projectId: string, additional = false): Pro
 }
 
 /** `ccRecipients`: Mitleser im selben Mail (WW-78). Leere Zeilen aus dem Dialog
- *  fallen weg; ohne CC bleibt der Body wie bisher. */
+ *  fallen weg. */
 export async function sendInvoice(
   invoiceId: number, recipientEmail: string, ccRecipients: string[] = [],
 ): Promise<void> {
   const cc = ccRecipients.map(a => a.trim()).filter(Boolean)
-  await apiFetch('/pwa/admin/invoices/send', {
+  await mitEmpfaengerRueckfrage(bestaetigt => apiFetch('/pwa/admin/invoices/send', {
     method: 'POST',
     body: JSON.stringify({
       invoice_id: invoiceId, recipient_email: recipientEmail,
       ...(cc.length ? { cc_recipients: cc } : {}),
+      allow_other_recipient: bestaetigt,
     }),
-  })
+  }))
 }
 
 /** `paidAt` ist das Zahlungsdatum (ISO), nicht der Zeitpunkt des Klicks.
