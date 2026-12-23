@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import ArbeitsZeitScreen from './ArbeitsZeitScreen'
+import { testNutzer } from '../test/nutzer'
 
 // `user_light` ist reiner Zeiterfasser: kein Chat, keine Projekte
 // (docs/Admin_Handbuch.md §12). Der HomeScreen blendet den Weg dorthin aus, die
@@ -17,6 +18,7 @@ vi.mock('../api/chat', () => ({
 function renderScreen(role?: string) {
   return render(
     <ArbeitsZeitScreen
+      user={testNutzer()}
       displayName="Kevin De Florian"
       role={role}
       onNavHome={() => {}}

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import ArbeitsZeitScreen from './ArbeitsZeitScreen'
+import { testNutzer } from '../test/nutzer'
 
 // Zwei Meldungen aus dem Feld (Video vom 19.08.2026):
 //   1. Im Pausenfeld stand die vorbelegte 0; der Monteur tippte "695" dahinter
@@ -21,6 +22,7 @@ vi.mock('../api/chat', () => ({
 function openForm() {
   render(
     <ArbeitsZeitScreen
+      user={testNutzer()}
       displayName="Kevin De Florian"
       role="user"
       onNavHome={() => {}}

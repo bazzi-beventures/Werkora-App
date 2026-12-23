@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { logout, type UserInfo } from '../../api/auth'
-import { disablePush, enablePush, getPushState, type PushState } from '../../api/push'
+import { getPushState, type PushState } from '../../api/push'
+import { schaltePushAus, schaltePushEin } from '../../api/pushKonto'
 import type { Theme } from '../../theme'
 
 /**
@@ -78,10 +79,10 @@ export default function AdminProfileScreen({ user, tenantName, theme, onToggleTh
     setPushError(null)
     try {
       if (pushState === 'subscribed') {
-        await disablePush()
+        await schaltePushAus(user.authorized_user_id)
         setPushState('unsubscribed')
       } else {
-        await enablePush()
+        await schaltePushEin(user.authorized_user_id)
         setPushState('subscribed')
       }
     } catch (e) {

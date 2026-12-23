@@ -18,7 +18,7 @@ describe('runStorageMigrations — voller Lauf v0 → aktuell', () => {
   it('entfernt unbekannte Legacy-Keys, behält aktive Keys und setzt die Version', () => {
     // Frischer Client ohne Versionsmarker → readVersion() == 0 → ganze Kette läuft.
     localStorage.setItem(SK.TENANT_SLUG, 'acme')
-    localStorage.setItem('zeit_offline_queue', '[]')
+    localStorage.setItem('zeit_offline_queue:u1', '[1]')
     localStorage.setItem('admin-theme', 'dark')
     localStorage.setItem('legacy_garbage_key', 'müll') // unbekannt
     localStorage.setItem(SK.TOKEN, 'altes-token') // wird in v3→v4 entfernt
@@ -27,7 +27,7 @@ describe('runStorageMigrations — voller Lauf v0 → aktuell', () => {
 
     // Whitelist überlebt
     expect(localStorage.getItem(SK.TENANT_SLUG)).toBe('acme')
-    expect(localStorage.getItem('zeit_offline_queue')).toBe('[]')
+    expect(localStorage.getItem('zeit_offline_queue:u1')).toBe('[1]')
     expect(localStorage.getItem('admin-theme')).toBe('dark')
     // Unbekannter Key (0→1) und Alt-Token (3→4) sind weg
     expect(localStorage.getItem('legacy_garbage_key')).toBeNull()
@@ -80,14 +80,14 @@ describe('runStorageMigrations — Rollback (gespeicherte Zukunftsversion)', () 
   it('wiped alles außer dem Tenant-Slug und setzt die Version zurück', () => {
     localStorage.setItem(VERSION_KEY, '99') // > APP_DATA_VERSION
     localStorage.setItem(SK.TENANT_SLUG, 'acme')
-    localStorage.setItem('zeit_offline_queue', '[1,2,3]')
+    localStorage.setItem('zeit_offline_queue:u1', '[1,2,3]')
     localStorage.setItem('admin-theme', 'dark')
 
     runStorageMigrations()
 
     // Nur SURVIVE_WIPE (Tenant-Slug) überlebt
     expect(localStorage.getItem(SK.TENANT_SLUG)).toBe('acme')
-    expect(localStorage.getItem('zeit_offline_queue')).toBeNull()
+    expect(localStorage.getItem('zeit_offline_queue:u1')).toBeNull()
     expect(localStorage.getItem('admin-theme')).toBeNull()
     expect(localStorage.getItem(VERSION_KEY)).toBe(String(APP_DATA_VERSION))
   })

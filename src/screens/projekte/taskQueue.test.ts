@@ -13,6 +13,8 @@ function item(over: Partial<QueuedTaskToggle> = {}): QueuedTaskToggle {
   return { project_id: 'p1', task_id: 't1', is_done: true, queued_at: '2026-08-18T05:00:00Z', ...over }
 }
 
+const U = 'u1'
+
 beforeEach(() => localStorage.clear())
 
 describe('reconcileTaskQueue', () => {
@@ -61,18 +63,23 @@ describe('reconcileTaskQueue', () => {
 
 describe('enqueueTaskToggle', () => {
   it('kollabiert mehrfaches Togglen derselben Aufgabe auf den letzten Stand', () => {
-    enqueueTaskToggle(item({ is_done: true, queued_at: 'A' }))
-    enqueueTaskToggle(item({ is_done: false, queued_at: 'B' }))
-    const q = loadTaskQueue()
+    enqueueTaskToggle(U, item({ is_done: true, queued_at: 'A' }))
+    enqueueTaskToggle(U, item({ is_done: false, queued_at: 'B' }))
+    const q = loadTaskQueue(U)
     expect(q).toHaveLength(1)
     expect(q[0].is_done).toBe(false)
     expect(q[0].queued_at).toBe('B')
   })
 
   it('übersteht defektes JSON im Slot (selbstheilend)', () => {
-    localStorage.setItem('hinweise_offline_queue', '{kaputt')
-    expect(loadTaskQueue()).toEqual([])
-    saveTaskQueue([item()])
-    expect(loadTaskQueue()).toHaveLength(1)
+    localStorage.setItem(`hinweise_offline_queue:${U}`, '{kaputt')
+    expect(loadTaskQueue(U)).toEqual([])
+    saveTaskQueue(U, [item()])
+    expect(loadTaskQueue(U)).toHaveLength(1)
+  })
+
+  it('zeigt dem nächsten Konto am selben Gerät nichts davon', () => {
+    enqueueTaskToggle(U, item())
+    expect(loadTaskQueue('u2')).toEqual([])
   })
 })

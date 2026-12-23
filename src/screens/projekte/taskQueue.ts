@@ -14,8 +14,7 @@
  * api/client.ts). Genau dieser Deckel fehlte: MAX_DRAIN_ATTEMPTS war definiert
  * und attempts wurde hochgezählt, aber nie geprüft.
  */
-
-const TASK_QUEUE_KEY = 'hinweise_offline_queue'
+import { SCHLANGE, ladeSchlange, speichereSchlange } from '../../api/nutzerSchlange'
 
 // Nach so vielen fehlgeschlagenen Drain-Versuchen (jeweils mit onLine === true)
 // fliegt der Eintrag raus. attempts zählt nur echte Versuche — offline bricht
@@ -30,25 +29,20 @@ export interface QueuedTaskToggle {
   attempts?: number
 }
 
-export function loadTaskQueue(): QueuedTaskToggle[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(TASK_QUEUE_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+export function loadTaskQueue(userId: string): QueuedTaskToggle[] {
+  return ladeSchlange<QueuedTaskToggle>(SCHLANGE.AUFGABEN, userId)
 }
 
-export function saveTaskQueue(q: QueuedTaskToggle[]) {
-  localStorage.setItem(TASK_QUEUE_KEY, JSON.stringify(q))
+export function saveTaskQueue(userId: string, q: QueuedTaskToggle[]) {
+  speichereSchlange(SCHLANGE.AUFGABEN, userId, q)
 }
 
 /** Mehrfaches Togglen derselben Aufgabe kollabiert auf den letzten Stand —
  *  nur der zuletzt gewünschte is_done-Wert muss synchronisiert werden. */
-export function enqueueTaskToggle(item: QueuedTaskToggle) {
-  const q = loadTaskQueue().filter(it => it.task_id !== item.task_id)
+export function enqueueTaskToggle(userId: string, item: QueuedTaskToggle) {
+  const q = loadTaskQueue(userId).filter(it => it.task_id !== item.task_id)
   q.push(item)
-  saveTaskQueue(q)
+  saveTaskQueue(userId, q)
 }
 
 /** Identität eines Queue-Eintrags. task_id allein reicht nicht: wird eine

@@ -2,11 +2,12 @@
 // die abgelaufene Sitzung. Aus App.tsx gezogen (Charge U Punkt 3) — ohne
 // Verhaltensänderung; App.boot.test.tsx fährt den Kaltstart durch.
 import { useCallback, useEffect, useState } from 'react'
-import { getMe, type UserInfo } from '../api/auth'
+import { bedieneKonto, getMe, raeumeKontoReste, type UserInfo } from '../api/auth'
 import { ApiError, resetSessionExpiredFlag } from '../api/client'
 import { sendeWartendeLieferscheine } from '../api/lieferscheinQueue'
 import { hasModule, rapportFormularOffen } from '../api/modules'
 import { prefetchOfflinePackage } from '../api/offlineStore'
+import { gleichePushAb } from '../api/pushKonto'
 import { syncOfflineRapporte } from '../api/rapportSync'
 import {
   START_TIMEOUT_MS, loadStartSnapshot, saveMeSnapshot, withTimeout,
@@ -15,6 +16,12 @@ import { gespeicherteUserId, hatGespeicherteIdentitaet } from './gespeicherteIde
 import { nextScreenAfterLogin, startScreen } from './screenRegeln'
 import type { MandantBranding } from './useMandantBranding'
 import type { Navigation } from './useNavigation'
+
+/** Der Server hat dieses Konto bestätigt (`/pwa/me`), nicht nur der Snapshot. */
+function kontoBestaetigt(u: UserInfo) {
+  saveMeSnapshot(u)
+  void gleichePushAb(u.authorized_user_id)
+}
 
 export function useSitzung(
   { setScreen, resetTo }: Navigation,
@@ -27,6 +34,7 @@ export function useSitzung(
     const onAuthExpired = () => {
       const storedIdentity = hatGespeicherteIdentitaet()
       setUser(null)
+      void raeumeKontoReste()
       resetTo(storedIdentity ? 'login' : 'pin')
       setAuthExpiredAt(Date.now())
     }
@@ -64,7 +72,8 @@ export function useSitzung(
     const starte = (u: UserInfo, live: boolean) => {
       setUser(u)
       setScreen(nextScreenAfterLogin(u))
-      if (live) saveMeSnapshot(u)
+      if (live) kontoBestaetigt(u)
+      else bedieneKonto(u)
       // Offline-Lesepaket im Netz-Moment füllen (docs/specs/offline-modus.md
       // §3.3). Erst hier, weil der Snapshot pro Mitarbeiter geschlüsselt ist
       // und die id aus /pwa/me kommt. Läuft nebenher, gedrosselt auf 15
@@ -89,7 +98,7 @@ export function useSitzung(
     // Datenschutz-Zustimmung ist (neu) fällig.
     const nachreichen = (u: UserInfo) => {
       setUser(u)
-      saveMeSnapshot(u)
+      kontoBestaetigt(u)
       if (u.consent_required) setScreen('consent')
     }
 
@@ -130,7 +139,7 @@ export function useSitzung(
   const angemeldet = useCallback(() => {
     resetSessionExpiredFlag()
     setAuthExpiredAt(null)
-    getMe().then(u => { setUser(u); saveMeSnapshot(u); loadBranding(); resetTo(nextScreenAfterLogin(u)) }).catch(() => resetTo('pin'))
+    getMe().then(u => { setUser(u); kontoBestaetigt(u); loadBranding(); resetTo(nextScreenAfterLogin(u)) }).catch(() => resetTo('pin'))
   }, [loadBranding, resetTo])
 
   // Erster Login: nach der Zustimmung dieselbe Startseite wie sonst —

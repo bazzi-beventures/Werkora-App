@@ -201,13 +201,13 @@ describe('offlineStore — Logout', () => {
   it('löscht alle Lesepakete, auch fremde, und lässt anderes in Ruhe', () => {
     saveOfflinePackage(USER, pkg({ projects: [project('p1')] }))
     saveOfflinePackage('kollege', pkg({ projects: [project('p2')] }))
-    localStorage.setItem('zeit_offline_queue', '[]')
+    localStorage.setItem('zeit_offline_queue:kollege', '[1]')
 
     clearOfflinePackages()
 
     expect(loadOfflinePackage(USER)).toBeNull()
     expect(loadOfflinePackage('kollege')).toBeNull()
-    expect(localStorage.getItem('zeit_offline_queue')).toBe('[]')
+    expect(localStorage.getItem('zeit_offline_queue:kollege')).toBe('[1]')
   })
 })
 

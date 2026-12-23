@@ -19,7 +19,8 @@ function texts(mode: InvoiceMode, hasActive: boolean): { label: string; hint: st
     case 'replace':
       return hasActive
         ? { label: 'Neue Version der letzten Rechnung',
-            hint: 'Ersetzt die jüngste Rechnung; deren offene Fassung wird archiviert.' }
+            hint: 'Ersetzt die jüngste Rechnung, die alte Fassung wird archiviert. '
+              + 'Eine bezahlte bleibt gültig, was darauf steht, kommt nicht noch einmal drauf.' }
         : { label: 'Rechnung', hint: 'Verrechnet Rapporte bzw. Offerte wie gewohnt.' }
     case 'additional':
       return { label: 'Weitere Rechnung',

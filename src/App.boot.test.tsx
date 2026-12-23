@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import App from './App'
 import { getMe, getTenantInfo, UserInfo } from './api/auth'
 import { getBreadcrumbs, clearBreadcrumbs } from './shared/breadcrumbs'
@@ -98,6 +98,25 @@ describe('App — Boot-Übergang aus dem Ladebildschirm', () => {
     // Runde vor dessen Ausführung da sein. Die Zusage bleibt dieselbe.
     await waitFor(() => expect(getBreadcrumbs().map(b => b.detail)).toEqual(['loading', 'home']))
     expect(screen.getByText('home-stub')).toBeInTheDocument()
+  })
+})
+
+// docs/specs/sicherheits-audit-2026-11.md §5.3.1
+describe('App — abgelaufene Sitzung', () => {
+  it('räumt Lesepaket und Snapshot wie das Abmelden, nicht aber wartende Stempel', async () => {
+    mockGetMe.mockResolvedValue(user())
+    render(<App />)
+    await waitFor(() => expect(screen.getByText('home-stub')).toBeInTheDocument())
+    localStorage.setItem('offline-lesepaket:u1', '{}')
+    localStorage.setItem('zeit_offline_queue:u1', '[1]')
+    expect(loadStartSnapshot('u1')).not.toBeNull()
+
+    act(() => { window.dispatchEvent(new CustomEvent('auth:expired')) })
+
+    expect(screen.queryByText('home-stub')).toBeNull()
+    expect(localStorage.getItem('offline-lesepaket:u1')).toBeNull()
+    expect(loadStartSnapshot('u1')).toBeNull()
+    expect(localStorage.getItem('zeit_offline_queue:u1')).toBe('[1]')
   })
 })
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ArbeitsZeitScreen from './ArbeitsZeitScreen'
+import { testNutzer } from '../test/nutzer'
 import { getZeitTag } from '../api/chat'
 import { queryClient } from '../shared/queryClient'
 
@@ -27,6 +28,7 @@ const TAG = {
 function openForm() {
   render(
     <ArbeitsZeitScreen
+      user={testNutzer()}
       displayName="Kevin De Florian" role="user"
       onNavHome={() => {}} onNavProjekte={() => {}} onNavProfile={() => {}}
       onLoggedOut={() => {}} onOpenBericht={() => {}} onNavAbsenzen={() => {}}

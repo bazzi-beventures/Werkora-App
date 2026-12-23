@@ -1,0 +1,16 @@
+/* Hinweis auf wartende Einträge ohne Besitzer (HerrenloseHinweis.tsx). */
+.herrenlos-liste {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.herrenlos-weg {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+}

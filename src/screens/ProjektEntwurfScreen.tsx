@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, isNetworkError } from '../api/client'
+import { SCHLANGE, ladeSchlange, speichereSchlange } from '../api/nutzerSchlange'
 import { createProjectDraft, ProjectDraftPayload } from '../api/projectDrafts'
+import { sitzungPasstZu } from '../api/sitzungsKonto'
 import { AddressAutocomplete } from '../shared/AddressAutocomplete'
 import { CompanySearch, CompanyResult } from '../shared/CompanySearch'
+import { HerrenloseHinweis } from '../shared/HerrenloseHinweis'
 import { WORK_TYPES } from '../api/workTypes'
-
-const OFFLINE_QUEUE_KEY = 'projektEntwurf_offline_queue'
 
 // Siehe ArbeitsZeitScreen für die Begründung (Bevenetures-Origin-Wechsel).
 const MAX_DRAIN_ATTEMPTS = 10
@@ -16,13 +17,8 @@ interface QueuedDraft {
   attempts?: number
 }
 
-function loadQueue(): QueuedDraft[] {
-  try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]') } catch { return [] }
-}
-
-function saveQueue(q: QueuedDraft[]) {
-  localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q))
-}
+const loadQueue = (userId: string) => ladeSchlange<QueuedDraft>(SCHLANGE.ENTWUERFE, userId)
+const saveQueue = (userId: string, q: QueuedDraft[]) => speichereSchlange(SCHLANGE.ENTWUERFE, userId, q)
 
 interface MaterialRow {
   name: string
@@ -30,6 +26,8 @@ interface MaterialRow {
 }
 
 interface Props {
+  /** Konto, dem die Offline-Schlange gehört (authorized_user_id). */
+  userId: string
   logoUrl?: string
   onNavHome: () => void
   onLoggedOut: () => void
@@ -49,7 +47,7 @@ const EMPTY_FORM: ProjectDraftPayload = {
   art_der_arbeit: [],
 }
 
-export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }: Props) {
+export default function ProjektEntwurfScreen({ userId, logoUrl, onNavHome, onLoggedOut }: Props) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [objectName, setObjectName] = useState('')
@@ -63,10 +61,10 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
   const [materials, setMaterials] = useState<MaterialRow[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<{ text: string; isError: boolean } | null>(null)
-  const [queueSize, setQueueSize] = useState(() => loadQueue().length)
+  const [queueSize, setQueueSize] = useState(() => loadQueue(userId).length)
   const [draining, setDraining] = useState(false)
   const [queueStuck, setQueueStuck] = useState(() =>
-    loadQueue().some(it => (it.attempts ?? 0) >= MAX_DRAIN_ATTEMPTS),
+    loadQueue(userId).some(it => (it.attempts ?? 0) >= MAX_DRAIN_ATTEMPTS),
   )
 
   // Re-Entrancy-Schutz: flatterndes Netz (mehrere online-Events kurz
@@ -77,13 +75,15 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
   const drainQueue = useCallback(async () => {
     if (drainingRef.current) return
     if (!navigator.onLine) return // chancenlos — würde nur attempts hochzählen
-    const q = loadQueue()
+    const q = loadQueue(userId)
     if (q.length === 0) return
     drainingRef.current = true
     setDraining(true)
     const remaining: QueuedDraft[] = []
     try {
       for (const item of q) {
+        // Inzwischen ist jemand anderes angemeldet: der Rest wartet unberührt.
+        if (!sitzungPasstZu(userId)) { remaining.push(item); continue }
         try {
           await createProjectDraft(item.payload)
         } catch {
@@ -93,8 +93,8 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
     } finally {
       // Während des Drains kann handleSubmit neue Entwürfe angehängt haben
       // (reines Append, kein Dedup) — die dürfen nicht überschrieben werden.
-      const merged = [...remaining, ...loadQueue().slice(q.length)]
-      saveQueue(merged)
+      const merged = [...remaining, ...loadQueue(userId).slice(q.length)]
+      saveQueue(userId, merged)
       setQueueSize(merged.length)
       setQueueStuck(merged.some(it => (it.attempts ?? 0) >= MAX_DRAIN_ATTEMPTS))
       setDraining(false)
@@ -103,7 +103,7 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
         setResult({ text: 'Offline-Entwürfe wurden gesendet.', isError: false })
       }
     }
-  }, [])
+  }, [userId])
 
   useEffect(() => {
     if (navigator.onLine) { void drainQueue() }
@@ -190,9 +190,9 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
       // (Funkloch, Timeout) meldet navigator.onLine === true — auf der Baustelle
       // der Normalfall. Dauerfehler (CORS/Origin) fängt MAX_DRAIN_ATTEMPTS ab.
       if (isNetworkError(err)) {
-        const q = loadQueue()
+        const q = loadQueue(userId)
         q.push({ payload, queued_at: new Date().toISOString() })
-        saveQueue(q)
+        saveQueue(userId, q)
         setQueueSize(q.length)
         setResult({ text: 'Offline gespeichert — wird automatisch gesendet sobald wieder Internet.', isError: false })
         resetForm()
@@ -228,6 +228,7 @@ export default function ProjektEntwurfScreen({ logoUrl, onNavHome, onLoggedOut }
         </div>
       )}
 
+      <HerrenloseHinweis art="entwuerfe" userId={userId} />
       {queueSize > 0 && !queueStuck && (
         <div className="action-result" style={{ background: '#1e3a5f', color: '#93c5fd', borderLeft: '3px solid #3b82f6' }}>
           {draining

@@ -107,6 +107,9 @@ export async function disablePush(): Promise<void> {
   await apiFetch('/pwa/push/unsubscribe', {
     method: 'POST',
     body: JSON.stringify({ endpoint: sub.endpoint }),
+    // Kurz: das Abmelden wartet darauf. Klappt es nicht, macht das Lösen im Browser
+    // darunter das Abo ohnehin wertlos (410 beim nächsten Versand).
+    timeoutMs: 2500,
   }).catch(() => {})
   await sub.unsubscribe().catch(() => {})
 }

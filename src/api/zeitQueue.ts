@@ -6,8 +6,7 @@
  * verlorener Lohn; die Regeln hier sind deshalb bewusst konservativ.
  */
 import { ChatResponse, ZeitAction, ZeitOutcome } from './chat'
-
-export const OFFLINE_QUEUE_KEY = 'zeit_offline_queue'
+import { SCHLANGE, ladeSchlange, speichereSchlange } from './nutzerSchlange'
 
 // Nach so vielen fehlgeschlagenen Drain-Versuchen gilt die Queue als verklemmt.
 // Schützt vor dem Bevenetures-Szenario: alte SW-Installation hängt auf alter
@@ -36,17 +35,12 @@ export interface DrainResult {
   rejected: RejectedAction[]
 }
 
-export function loadQueue(): QueuedAction[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+export function loadQueue(userId: string): QueuedAction[] {
+  return ladeSchlange<QueuedAction>(SCHLANGE.STEMPEL, userId)
 }
 
-export function saveQueue(q: QueuedAction[]) {
-  localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q))
+export function saveQueue(userId: string, q: QueuedAction[]) {
+  speichereSchlange(SCHLANGE.STEMPEL, userId, q)
 }
 
 export function isQueueStuck(q: QueuedAction[]): boolean {

@@ -31,6 +31,12 @@ export function erwartetesKonto(): string | null {
   return erwartet
 }
 
+/** Darf wartende Arbeit dieses Kontos jetzt raus? Nein, sobald der Tab ein anderes
+ *  bedient — ein laufender Abgleich überlebt sonst den Wechsel der Anmeldung. */
+export function sitzungPasstZu(userId: string): boolean {
+  return erwartet === null || erwartet === userId
+}
+
 /** Aus /pwa/me: dieses Konto bedient der Tab ab jetzt. `pruefe` fragt den
  *  Server erneut (getMe) — der Wächter ruft es, wenn ein anderer Tab sich anmeldet. */
 export function merkeKonto(

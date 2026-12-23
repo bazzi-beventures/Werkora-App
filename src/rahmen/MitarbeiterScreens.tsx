@@ -139,6 +139,7 @@ export function MitarbeiterScreens({
     case 'profile':
       return (
         <ProfileScreen
+          userId={user.authorized_user_id}
           displayName={user.display_name}
           email={user.email}
           role={user.role}
@@ -207,6 +208,7 @@ export function MitarbeiterScreens({
     case 'arbeitszeit':
       return (
         <ArbeitsZeitScreen
+          key={user.authorized_user_id}
           displayName={user.display_name}
           logoUrl={logoUrl}
           role={user.role}
@@ -260,7 +262,7 @@ export function MitarbeiterScreens({
         />
       )
     case 'projektEntwurf':
-      return <ProjektEntwurfScreen logoUrl={logoUrl} onNavHome={() => go('home')} onLoggedOut={goToAuth} />
+      return <ProjektEntwurfScreen key={user.authorized_user_id} userId={user.authorized_user_id} logoUrl={logoUrl} onNavHome={() => go('home')} onLoggedOut={goToAuth} />
     case 'bericht':
       return (
         <BerichtScreen

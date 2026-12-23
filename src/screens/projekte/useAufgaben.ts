@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { isNetworkError } from '../../api/client'
 import { type ProjectTask, toggleProjectTaskDone } from '../../api/projectTasks'
 import { rememberProjectTasks } from '../../api/offlineStore'
+import { sitzungPasstZu } from '../../api/sitzungsKonto'
 import { SK } from '../../api/storageKeys'
 import {
   type QueuedTaskToggle, enqueueTaskToggle, loadTaskQueue, reconcileTaskQueue, saveTaskQueue, taskKey,
@@ -27,13 +28,14 @@ export function useAufgaben(
   const drainTaskQueue = useCallback(async () => {
     if (drainingRef.current) return
     if (!navigator.onLine) return
-    const q = loadTaskQueue()
+    const q = loadTaskQueue(userId)
     if (q.length === 0) return
     drainingRef.current = true
     const remaining: QueuedTaskToggle[] = []
     const sent = new Set<string>()
     try {
       for (const item of q) {
+        if (!sitzungPasstZu(userId)) break // inzwischen ist jemand anderes angemeldet
         try {
           // queued_at = realer Abhak-Zeitpunkt von der Baustelle, nicht die Sync-Zeit.
           await toggleProjectTaskDone(item.project_id, item.task_id, item.is_done, item.queued_at)
@@ -47,10 +49,10 @@ export function useAufgaben(
       // MIT Versuchs-Deckel: Einträge, die MAX_DRAIN_ATTEMPTS erreicht haben
       // (gelöschte Aufgabe → 404, CORS-Dauerfehler), fliegen raus statt bei
       // jedem online-Event erneut versucht zu werden. Details in taskQueue.ts.
-      saveTaskQueue(reconcileTaskQueue(loadTaskQueue(), sent, remaining))
+      saveTaskQueue(userId, reconcileTaskQueue(loadTaskQueue(userId), sent, remaining))
       drainingRef.current = false
     }
-  }, [])
+  }, [userId])
 
   useEffect(() => {
     if (navigator.onLine) { void drainTaskQueue() }
@@ -81,7 +83,7 @@ export function useAufgaben(
       // Abhak-Vorgang queuen, sonst gilt er nur optimistisch und geht bei
       // Reload verloren. Server-Toggle ist idempotent — Doppel-Sync unschädlich.
       if (isNetworkError(err)) {
-        enqueueTaskToggle({ project_id: projectId, task_id: task.id, is_done: next, queued_at: checkedAt ?? new Date().toISOString() })
+        enqueueTaskToggle(userId, { project_id: projectId, task_id: task.id, is_done: next, queued_at: checkedAt ?? new Date().toISOString() })
       } else {
         // Echter Fehler → NUR diesen Haken zurückrollen (nicht die ganze Liste:
         // ein parallel abgehakter zweiter Haken behält seinen Zustand), im

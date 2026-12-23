@@ -16,6 +16,7 @@ vi.mock('../api/push', () => ({
 function renderProfile(role: string) {
   return render(
     <ProfileScreen
+      userId="u1"
       displayName="Kevin De Florian"
       email="kevin@example.ch"
       role={role}

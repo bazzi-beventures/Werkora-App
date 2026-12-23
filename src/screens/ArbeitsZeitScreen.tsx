@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { zeitAction, ZeitAction, submitCorrectionRequest, getCorrectionStatus, getZeitStatus, CorrectionPayload, ZeitStatus } from '../api/chat'
 import { ApiError, isNetworkError, isOfflineError } from '../api/client'
+import { sitzungPasstZu } from '../api/sitzungsKonto'
 import { drainActions, isQueueStuck, loadQueue, saveQueue } from '../api/zeitQueue'
 import { breakInputValue, correctionError, correctionIncomplete, parseBreakMinutes } from '../api/correction'
 import {
@@ -12,6 +13,7 @@ import { hasModule, rapportFormularOffen } from '../api/modules'
 import { prefetchOfflinePackage } from '../api/offlineStore'
 import { syncOfflineRapporte } from '../api/rapportSync'
 import { BerichtType } from './BerichtScreen'
+import { HerrenloseHinweis } from '../shared/HerrenloseHinweis'
 import { useKorrekturVorbelegung } from '../shared/useKorrekturVorbelegung'
 import { StempelDesTages } from '../shared/StempelDesTages'
 import { toDateStr } from '../admin/utils/calendarHelpers'
@@ -21,7 +23,7 @@ interface Props {
   displayName: string
   logoUrl?: string
   role?: string
-  user?: UserInfo | null
+  user: UserInfo
   onNavHome: () => void
   onNavProjekte: () => void
   onNavProfile: () => void
@@ -32,7 +34,7 @@ interface Props {
 
 const today = () => toDateStr(new Date())
 
-export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHome, onNavProjekte, onNavProfile, onLoggedOut, onOpenBericht, onNavAbsenzen }: Props) {
+export default function ArbeitsZeitScreen({ logoUrl, role, user, onNavHome, onNavProjekte, onNavProfile, onLoggedOut, onOpenBericht, onNavAbsenzen }: Props) {
   // Gleiche Regel wie im HomeScreen: `user_light` ist reiner Zeiterfasser —
   // kein Chat, keine Projekte (docs/Admin_Handbuch.md §12). Der Tab stand hier
   // trotzdem, weil `role` zwar durchgereicht, aber nie benutzt wurde: der Monteur
@@ -40,12 +42,14 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
   // App.tsx leitet um). Sichtbarer Weg, der nirgends hinführt — für den Benutzer
   // nicht von einem Fehler zu unterscheiden.
   const isLight = role === 'user_light'
+  // Die Stempel-Schlange gehört diesem Konto, nicht dem Gerät (api/nutzerSchlange.ts).
+  const userId = user.authorized_user_id
   const [result, setResult] = useState<{ text: string; isError: boolean } | null>(null)
   const [loadingIdx, setLoadingIdx] = useState<number | null>(null)
   const [reportLoading] = useState(false)
-  const [queueSize, setQueueSize] = useState(() => loadQueue().length)
+  const [queueSize, setQueueSize] = useState(() => loadQueue(userId).length)
   const [draining, setDraining] = useState(false)
-  const [queueStuck, setQueueStuck] = useState(() => isQueueStuck(loadQueue()))
+  const [queueStuck, setQueueStuck] = useState(() => isQueueStuck(loadQueue(userId)))
 
   // Re-Entrancy-Schutz: flatterndes Netz (mehrere online-Events kurz
   // hintereinander) darf keine zwei Drains parallel starten — sonst wird
@@ -55,18 +59,21 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
   const drainQueue = useCallback(async () => {
     if (drainingRef.current) return
     if (!navigator.onLine) return // chancenlos — würde nur attempts hochzählen
-    const q = loadQueue()
+    const q = loadQueue(userId)
     if (q.length === 0) return
     drainingRef.current = true
     setDraining(true)
     let outcome: Awaited<ReturnType<typeof drainActions>> | null = null
     try {
-      outcome = await drainActions(q, item => zeitAction(item.action, { recorded_at: item.recorded_at }))
+      outcome = await drainActions(q, item => {
+        if (!sitzungPasstZu(userId)) throw new Error('andere Sitzung') // → bleibt liegen
+        return zeitAction(item.action, { recorded_at: item.recorded_at })
+      })
     } finally {
       // Während des Drains kann sendAction neue Stempel angehängt haben —
       // die dürfen beim Zurückschreiben nicht überschrieben werden.
-      const merged = [...(outcome?.remaining ?? q), ...loadQueue().slice(q.length)]
-      saveQueue(merged)
+      const merged = [...(outcome?.remaining ?? q), ...loadQueue(userId).slice(q.length)]
+      saveQueue(userId, merged)
       setQueueSize(merged.length)
       setQueueStuck(isQueueStuck(merged))
       setDraining(false)
@@ -85,7 +92,7 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
         setResult({ text: 'Offline-Aktionen wurden erfolgreich synchronisiert.', isError: false })
       }
     }
-  }, [])
+  }, [userId])
 
   useEffect(() => {
     // Drain-on-Mount: das online-Event feuert nur beim Offline→Online-Wechsel
@@ -202,9 +209,9 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
   }
 
   function enqueue(action: ZeitAction, recorded_at: string, text: string) {
-    const q = loadQueue()
+    const q = loadQueue(userId)
     q.push({ action, recorded_at })
-    saveQueue(q)
+    saveQueue(userId, q)
     setQueueSize(q.length)
     setResult({ text, isError: false })
   }
@@ -218,7 +225,7 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
     // Sonst überholt er sie: das Netz kommt zurück, der Monteur tippt sofort
     // "Ausstempeln", es geht live raus — auf eine Session, deren Einstempeln noch
     // in der Queue liegt. Der Server kennt sie nicht, der Stempel ist verloren.
-    if (loadQueue().length > 0) {
+    if (loadQueue(userId).length > 0) {
       enqueue(action, recorded_at, 'Wird nach den älteren Stempeln gesendet.')
       setLoadingIdx(null)
       void drainQueue()
@@ -235,7 +242,7 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
       // verpassen kann. Läuft nebenher und wirft nie.
       // `user_light` bleibt aussen vor — reiner Zeiterfasser, sieht keine
       // Projekte, bekäme auf /pwa/projects einen erwarteten 403.
-      if (action === 'clock_in' && res.action_taken && user && user.role !== 'user_light') {
+      if (action === 'clock_in' && res.action_taken && user.role !== 'user_light') {
         void prefetchOfflinePackage(user.authorized_user_id, {
           scheduling: hasModule(user, 'scheduling'),
           force: true,
@@ -293,6 +300,8 @@ export default function ArbeitsZeitScreen({ logoUrl, role, user = null, onNavHom
           {result.text}
         </div>
       )}
+
+      <HerrenloseHinweis art="stempel" userId={userId} />
 
       {/* Offline queue banner */}
       {queueSize > 0 && !queueStuck && (

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { logout } from '../api/auth'
 import { Theme, loadTheme, applyTheme, toggleTheme } from '../theme'
-import { PushState, getPushState, enablePush, disablePush } from '../api/push'
+import { PushState, getPushState } from '../api/push'
+import { schaltePushAus, schaltePushEin } from '../api/pushKonto'
 import { useNewsUngelesen } from '../shared/news/useNews'
 
 interface Props {
+  userId: string
   displayName: string
   email: string | null
   role: string
@@ -51,7 +53,7 @@ function pushLabel(state: PushState | 'loading', busy: boolean): string {
 }
 
 export default function ProfileScreen({
-  displayName, email, role, tenantName, logoUrl, onBack, onLoggedOut, onOpenRoadmap, onOpenNews,
+  userId, displayName, email, role, tenantName, logoUrl, onBack, onLoggedOut, onOpenRoadmap, onOpenNews,
 }: Props) {
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
   const newsUngelesen = useNewsUngelesen(!!onOpenNews)
@@ -79,10 +81,10 @@ export default function ProfileScreen({
     setPushBusy(true)
     try {
       if (pushState === 'subscribed') {
-        await disablePush()
+        await schaltePushAus(userId)
         setPushState('unsubscribed')
       } else {
-        await enablePush()
+        await schaltePushEin(userId)
         setPushState('subscribed')
       }
     } catch (e) {

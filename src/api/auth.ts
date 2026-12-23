@@ -1,6 +1,7 @@
 import { apiFetch } from './client'
 import { clearOfflinePackages } from './offlineStore'
 import { resetConnectionHealth } from './connectionHealth'
+import { loesePush } from './pushKonto'
 import { clearApiCache } from './swCache'
 import { setClientUpdateUrgent } from './reloadGuard'
 import { clearStartSnapshots } from './startSnapshot'
@@ -69,26 +70,44 @@ export async function getMe(): Promise<UserInfo> {
   setClientUpdateUrgent(me?.client_update_urgent === true)
   // Ab hier schickt der Client dieses Konto mit; ein anderes Cookie (Anmeldung
   // im Nachbar-Tab) lehnt der Server mit 409 ab (api/sitzungsKonto.ts).
-  merkeKonto(me?.authorized_user_id, me?.konto_pruefung === true, () => { void getMe().catch(() => {}) })
+  bedieneKonto(me)
   return me
 }
 
+/** Der Tab arbeitet ab jetzt für dieses Konto. Auch beim Start aus dem Snapshot
+ *  nötig (rahmen/useSitzung.ts): ohne Netz weiss die App nicht, ob das Cookie
+ *  inzwischen jemand anderem gehört — so fragt sie es bei jedem Request mit. */
+export function bedieneKonto(me: UserInfo | null): void {
+  merkeKonto(me?.authorized_user_id, me?.konto_pruefung === true, () => { void getMe().catch(() => {}) })
+}
+
+/**
+ * Räumt, was das Gerät über das bisherige Konto weiss — beim Abmelden und bei
+ * abgelaufener Sitzung (rahmen/useSitzung.ts). Unversandte Arbeit (Warteschlangen,
+ * angefangene Rapporte) bleibt: sie trägt ihr Konto im Schlüssel und wartet darauf.
+ */
+export async function raeumeKontoReste(): Promise<void> {
+  // Das Offline-Lesepaket hängt am Gerät, nicht an der Session, und der Werkhof
+  // teilt sich ein Tablet.
+  clearOfflinePackages()
+  // Ebenso der Start-Snapshot (/pwa/me + Branding, api/startSnapshot.ts).
+  clearStartSnapshots()
+  // Der nächste Monteur am Werkhof-Tablet soll nicht die Netzgeschichte des
+  // vorherigen erben — sonst bekäme er das Offline-Formular angeboten, weil
+  // jemand anderes vor einer Minute im Funkloch stand.
+  resetConnectionHealth()
+  // Gecachte Antworten des Service-Workers.
+  await clearApiCache()
+}
+
 export async function logout(): Promise<void> {
+  // Zuerst: das Push-Abo löscht der Server nur, solange die Sitzung gilt.
+  await loesePush()
   try {
     await apiFetch('/pwa/auth/logout', { method: 'POST' })
   } finally {
-    // Auch wenn der Server-Logout fehlschlägt (offline): gecachte Antworten
-    // des abgemeldeten Nutzers dürfen nicht auf dem Gerät zurückbleiben.
-    // Dasselbe gilt für das Offline-Lesepaket — es hängt am Gerät, nicht an der
-    // Session, und der Werkhof teilt sich ein Tablet.
-    clearOfflinePackages()
-    // Ebenso der Start-Snapshot (/pwa/me + Branding, api/startSnapshot.ts).
-    clearStartSnapshots()
-    // Der nächste Monteur am Werkhof-Tablet soll nicht die Netzgeschichte des
-    // vorherigen erben — sonst bekäme er das Offline-Formular angeboten, weil
-    // jemand anderes vor einer Minute im Funkloch stand.
-    resetConnectionHealth()
-    await clearApiCache()
+    // Auch wenn der Server-Logout fehlschlägt (offline).
+    await raeumeKontoReste()
   }
 }
 

@@ -5,9 +5,12 @@
 //   2. Migrationsschritt unter MIGRATIONS anhängen
 // So entfällt manuelles "Cache löschen" beim Nutzer.
 
+import { HERRENLOS_KEY, zieheWarteschlangenUm } from '../shared/herrenloseEintraege'
+import { SCHLANGE } from './nutzerSchlange'
+import { PUSH_GERAET_KEY, PUSH_WUNSCH_PREFIX } from './pushKonto'
 import { SK } from './storageKeys'
 
-export const APP_DATA_VERSION = 26
+export const APP_DATA_VERSION = 27
 const STORAGE_VERSION_KEY = 'app_data_version'
 
 // Zentrale Whitelist: Keys, die als "aktiv genutzt" gelten. Alles andere
@@ -21,9 +24,11 @@ function isKnownKey(k: string): boolean {
   if (k === SK.DISPLAY_NAME) return true
   // App-State
   if (k === 'my-time-stempel-state') return true
-  if (k === 'zeit_offline_queue') return true
-  if (k === 'projektEntwurf_offline_queue') return true
-  if (k === 'hinweise_offline_queue') return true
+  // Offline-Schlangen: bis v26 je Gerät, seit v27 je Konto (`<name>:<userId>`).
+  if (Object.values(SCHLANGE).some(n => k === n || k.startsWith(`${n}:`))) return true
+  if (k === HERRENLOS_KEY) return true
+  // Push je Konto (api/pushKonto.ts). Additiv, keine APP_DATA_VERSION-Erhöhung nötig.
+  if (k === PUSH_GERAET_KEY || k.startsWith(PUSH_WUNSCH_PREFIX)) return true
   if (k.startsWith('quote-draft:')) return true  // lokaler Offert-Zwischenstand (pro Projekt)
   // Ungespeicherte Änderungen der Offerten-Bearbeiten-Maske, pro Offerte (WS-28).
   // Additiver Key, keine APP_DATA_VERSION-Erhöhung nötig.
@@ -400,7 +405,16 @@ const migration_25_to_26: Migration = {
   },
 }
 
-const MIGRATIONS: Migration[] = [migration_0_to_1, migration_1_to_2, migration_2_to_3, migration_3_to_4, migration_4_to_5, migration_5_to_6, migration_6_to_7, migration_7_to_8, migration_8_to_9, migration_9_to_10, migration_10_to_11, migration_11_to_12, migration_12_to_13, migration_13_to_14, migration_14_to_15, migration_15_to_16, migration_16_to_17, migration_17_to_18, migration_18_to_19, migration_19_to_20, migration_20_to_21, migration_21_to_22, migration_22_to_23, migration_23_to_24, migration_24_to_25, migration_25_to_26]
+// v26 → v27: Stempel, Projekt-Entwürfe und Aufgaben-Haken warten je Konto statt je
+// Gerät (docs/specs/sicherheits-audit-2026-11.md §2.4). Regeln des Umzugs stehen in
+// shared/herrenloseEintraege.ts.
+const migration_26_to_27: Migration = {
+  from: 26,
+  to: 27,
+  run: zieheWarteschlangenUm,
+}
+
+const MIGRATIONS: Migration[] = [migration_0_to_1, migration_1_to_2, migration_2_to_3, migration_3_to_4, migration_4_to_5, migration_5_to_6, migration_6_to_7, migration_7_to_8, migration_8_to_9, migration_9_to_10, migration_10_to_11, migration_11_to_12, migration_12_to_13, migration_13_to_14, migration_14_to_15, migration_15_to_16, migration_16_to_17, migration_17_to_18, migration_18_to_19, migration_19_to_20, migration_20_to_21, migration_21_to_22, migration_22_to_23, migration_23_to_24, migration_24_to_25, migration_25_to_26, migration_26_to_27]
 
 function readVersion(): number {
   const raw = localStorage.getItem(STORAGE_VERSION_KEY)
