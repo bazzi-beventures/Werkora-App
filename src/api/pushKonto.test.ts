@@ -82,6 +82,15 @@ describe('Push am geteilten Gerät', () => {
     expect(apiFetch).not.toHaveBeenCalled()
   })
 
+  it('nach einer neuen Anmeldung meldet sich das eigene Abo wieder (Server hat es gelöscht)', async () => {
+    await schaltePushEin('anna')
+    const vorher = abo
+    vi.mocked(apiFetch).mockClear()
+    await gleichePushAb('anna', true)
+    expect(abo).toBe(vorher)
+    expect(aufrufe()).toEqual(['/pwa/push/subscribe'])
+  })
+
   it('Abo aus der Zeit davor geht an das angemeldete Konto über', async () => {
     const alt = neuesAbo()
     await gleichePushAb('beat')

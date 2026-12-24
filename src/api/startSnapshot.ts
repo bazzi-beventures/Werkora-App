@@ -20,11 +20,17 @@ import type { TenantInfo, UserInfo } from './auth'
 
 export const START_SNAPSHOT_PREFIX = 'start-snapshot:'
 export const START_TIMEOUT_MS = 5000
+/** So lange zeigt die App ohne Netz gespeicherte Daten, gezählt ab der letzten vom
+ *  Server bestätigten Sitzung (docs/specs/sicherheits-audit-2026-11.md §5.3.2). */
+export const OFFLINE_FRIST_TAGE = 5
 
 export interface StartSnapshot {
   me: UserInfo | null
   branding: TenantInfo | null
   savedAt: string
+  /** Letztes `/pwa/me` mit 200. Nicht `savedAt`: das schreibt auch das Branding fort,
+   *  und das liefert der Server ohne Anmeldung. */
+  bestaetigtAm: string
 }
 
 const key = (userId: string) => `${START_SNAPSHOT_PREFIX}${userId}`
@@ -38,7 +44,9 @@ export function loadStartSnapshot(userId: string | null | undefined): StartSnaps
     // Ein /pwa/me eines anderen Kontos unter diesem Key wäre ein Fehler im
     // Schreiben — dann lieber kein Snapshot als der falsche.
     const me = parsed.me && parsed.me.authorized_user_id === userId ? parsed.me : null
-    return { me, branding: parsed.branding ?? null, savedAt: parsed.savedAt ?? '' }
+    return { me, branding: parsed.branding ?? null, savedAt: parsed.savedAt ?? '',
+      // Snapshots von vor der Frist kennen das Feld nicht.
+      bestaetigtAm: parsed.bestaetigtAm ?? parsed.savedAt ?? '' }
   } catch {
     return null
   }
@@ -46,7 +54,7 @@ export function loadStartSnapshot(userId: string | null | undefined): StartSnaps
 
 function write(userId: string, patch: Partial<StartSnapshot>): void {
   try {
-    const current = loadStartSnapshot(userId) ?? { me: null, branding: null, savedAt: '' }
+    const current = loadStartSnapshot(userId) ?? { me: null, branding: null, savedAt: '', bestaetigtAm: '' }
     const next: StartSnapshot = { ...current, ...patch, savedAt: new Date().toISOString() }
     localStorage.setItem(key(userId), JSON.stringify(next))
   } catch {
@@ -55,7 +63,13 @@ function write(userId: string, patch: Partial<StartSnapshot>): void {
 }
 
 export function saveMeSnapshot(me: UserInfo): void {
-  if (me?.authorized_user_id) write(me.authorized_user_id, { me })
+  if (me?.authorized_user_id) write(me.authorized_user_id, { me, bestaetigtAm: new Date().toISOString() })
+}
+
+/** Ist die letzte bestätigte Sitzung zu lange her, um noch gespeicherte Daten zu zeigen? */
+export function offlineFristVorbei(snap: StartSnapshot, jetzt: number = Date.now()): boolean {
+  const alter = jetzt - Date.parse(snap.bestaetigtAm)
+  return !(alter <= OFFLINE_FRIST_TAGE * 24 * 3600 * 1000)
 }
 
 export function saveBrandingSnapshot(userId: string | null | undefined, branding: TenantInfo): void {

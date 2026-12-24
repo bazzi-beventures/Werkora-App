@@ -18,6 +18,9 @@ export interface ProjectQuote {
   thankyou_sent_at?: string | null
   order_confirmation_sent_at?: string | null
   rejection_mail_sent_at?: string | null
+  sent_at?: string | null
+  /** Vorher ausgestellte Kunden-Links gelten nicht mehr («Links sperren»). */
+  links_gesperrt_at?: string | null
   variant_group_id?: string | null
   variant_group_kind?: string | null
   variant_rank?: number | null

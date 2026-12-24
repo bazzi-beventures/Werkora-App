@@ -26,7 +26,7 @@ interface Props {
   stufen: PipelineStufen
   akzeptiert: { anzahl: number; betrag: number }
   versendet: { anzahl: number; betrag: number }
-  /** true, wenn nicht «Alles» gewählt ist — dann fehlen ältere offene Posten */
+  /** true, wenn nicht «Alles» gewählt ist — dann zählt «Bezahlt» nur den Zeitraum */
   zeitraumEingeschraenkt: boolean
   /** gewählte Projektleiter; null/undefined = alle (kein Hinweis) */
   auswahl?: string[] | null
@@ -68,7 +68,7 @@ export default function CashflowStufen({
                 erwarten. Insgesamt also rund <strong>{chfKurz(s.nochZuErwartenChf)} noch zu erwarten</strong>.</>
             ) : (
               <> Dazu liegen {chfKurz(s.beimKundenChf)} in offenen Offerten beim Kunden — wie viel davon
-                angenommen wird, lässt sich im Zeitraum noch nicht schätzen
+                angenommen wird, lässt sich noch nicht schätzen
                 ({s.entschieden} entschiedene Offerten, ab {MIN_ENTSCHIEDEN} gibt es eine Quote).</>
             )
           )}
@@ -76,10 +76,10 @@ export default function CashflowStufen({
         <p className="kpi-cashflow-fuss">
           {quote !== null && (
             <>Annahmequote = angenommen ÷ (angenommen + abgelehnt), nach Betrag, aus {s.entschieden} entschiedenen
-              Offerten im Zeitraum. Offerten, die nie als abgelehnt markiert werden, fehlen im Nenner — dann fällt die
+              Offerten. Solche, die nie als abgelehnt markiert werden, fehlen im Nenner — dann fällt die
               Quote zu hoch aus. </>
           )}
-          {zeitraumEingeschraenkt && <>Für den Blick nach vorn «Alles» wählen — sonst fehlen offene Posten aus früheren Zeiträumen.</>}
+          {zeitraumEingeschraenkt && <>Offenes zählt immer ganz, egal wie alt. Der gewählte Zeitraum gilt nur für Bezahltes, Angenommenes, Rapporte und versendete Rechnungen.</>}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export default function CashflowStufen({
       </div>
 
       <div className="kpi-cashflow-summen">
-        Zum Vergleich, überschneiden sich: Offerten akzeptiert {akzeptiert.anzahl} · {chf(akzeptiert.betrag)}
+        {zeitraumEingeschraenkt ? 'Im Zeitraum' : 'Zum Vergleich'}, überschneiden sich: Offerten akzeptiert {akzeptiert.anzahl} · {chf(akzeptiert.betrag)}
         {' · '}Rechnungen versendet {versendet.anzahl} · {chf(versendet.betrag)}
       </div>
     </section>

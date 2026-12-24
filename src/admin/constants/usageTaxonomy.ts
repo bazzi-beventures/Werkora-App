@@ -182,6 +182,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_regenerate_quote: 'Offerte neu erzeugt',
   admin_update_quote: 'Offerte geändert',
   admin_quote_status: 'Offerten-Status gesetzt',
+  admin_quote_links_gesperrt: 'Offerten-Links gesperrt',
   admin_add_variant: 'Offerten-Variante angelegt',
   admin_send_quote_reminder: 'Offerte: Erinnerung versendet',
   admin_dismiss_quote_reminder: 'Offerte: Erinnerung ohne Mail erledigt',
@@ -410,6 +411,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_generate_pin: 'PIN erzeugt',
   admin_user_sperren: 'Benutzer gesperrt',
   admin_user_entsperren: 'Benutzer entsperrt',
+  admin_user_geraet_entfernen: 'Gerät abgemeldet',
   // MFA der Betreiber-Konten (docs/specs/betreiber-mfa.md §6.8)
   mfa_aktiviert: 'Zwei-Faktor-Anmeldung eingeschaltet',
   mfa_codes_neu: 'Wiederherstellungscodes erzeugt',

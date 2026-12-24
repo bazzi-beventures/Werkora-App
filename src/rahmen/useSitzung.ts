@@ -10,17 +10,22 @@ import { prefetchOfflinePackage } from '../api/offlineStore'
 import { gleichePushAb } from '../api/pushKonto'
 import { syncOfflineRapporte } from '../api/rapportSync'
 import {
-  START_TIMEOUT_MS, loadStartSnapshot, saveMeSnapshot, withTimeout,
+  START_TIMEOUT_MS, loadStartSnapshot, offlineFristVorbei, saveMeSnapshot, withTimeout,
 } from '../api/startSnapshot'
 import { gespeicherteUserId, hatGespeicherteIdentitaet } from './gespeicherteIdentitaet'
 import { nextScreenAfterLogin, startScreen } from './screenRegeln'
+import { useBueroSperre } from './useBueroSperre'
 import type { MandantBranding } from './useMandantBranding'
 import type { Navigation } from './useNavigation'
 
+/** Nur eine abgelehnte Sitzung schickt zum Login, nie ein Netz- oder Serverfehler. */
+const abgelehnt = (err: unknown) =>
+  err instanceof ApiError && (err.status === 401 || err.status === 403)
+
 /** Der Server hat dieses Konto bestätigt (`/pwa/me`), nicht nur der Snapshot. */
-function kontoBestaetigt(u: UserInfo) {
+function kontoBestaetigt(u: UserInfo, neuAngemeldet = false) {
   saveMeSnapshot(u)
-  void gleichePushAb(u.authorized_user_id)
+  void gleichePushAb(u.authorized_user_id, neuAngemeldet)
 }
 
 export function useSitzung(
@@ -29,6 +34,10 @@ export function useSitzung(
 ) {
   const [user, setUser] = useState<UserInfo | null>(null)
   const [authExpiredAt, setAuthExpiredAt] = useState<number | null>(null)
+  // Offline gestartet und die letzte bestätigte Sitzung ist zu alt: App.tsx zeigt
+  // dann statt der gespeicherten Daten den OfflineFristScreen.
+  const [offlineGesperrt, setOfflineGesperrt] = useState(false)
+  const { gesperrt: bueroGesperrt, oeffne: oeffneBueroSperre } = useBueroSperre(user)
 
   useEffect(() => {
     const onAuthExpired = () => {
@@ -48,6 +57,31 @@ export function useSitzung(
     return () => window.clearTimeout(t)
   }, [authExpiredAt])
 
+  // Die echte Antwort nach einem Start aus dem Snapshot: Stand ersetzen,
+  // den Bildschirm aber lassen, wo der Nutzer inzwischen ist — ausser die
+  // Datenschutz-Zustimmung ist (neu) fällig.
+  const nachreichen = useCallback((u: UserInfo) => {
+    setUser(u)
+    setOfflineGesperrt(false)
+    kontoBestaetigt(u)
+    if (u.consent_required) setScreen('consent')
+  }, [setScreen])
+
+  // Gesperrt und wieder Netz: beim Server nachfragen, dann geht es ohne Neustart weiter.
+  // Ein 401 meldet api/client.ts selbst als `auth:expired` (Effekt oben).
+  const nochmalsPruefen = useCallback(
+    () => getMe().then(nachreichen).catch(() => undefined), [nachreichen])
+  useEffect(() => {
+    if (!offlineGesperrt) return
+    const pruefe = () => { if (document.visibilityState === 'visible') void nochmalsPruefen() }
+    window.addEventListener('online', pruefe)
+    document.addEventListener('visibilitychange', pruefe)
+    return () => {
+      window.removeEventListener('online', pruefe)
+      document.removeEventListener('visibilitychange', pruefe)
+    }
+  }, [offlineGesperrt, nochmalsPruefen])
+
   // Kaltstart (docs/specs/pwa-neuladen.md §3.5): liegt ein Stand vom letzten
   // Start da, zeichnet die App daraus, sobald /pwa/me länger als 5 s braucht
   // oder nicht durchkommt — und ersetzt ihn, wenn die Antwort da ist. Ohne
@@ -63,10 +97,6 @@ export function useSitzung(
     if (snap?.branding) applyBranding(snap.branding)
     const brandingDone = withTimeout(loadBranding(), START_TIMEOUT_MS)
     const mePromise = getMe()
-    // Nur eine abgelehnte Sitzung schickt zum Login. Netz- oder Serverfehler
-    // mit Snapshot: die App bleibt benutzbar, der Server prüft ohnehin jeden Aufruf.
-    const abgelehnt = (err: unknown) =>
-      err instanceof ApiError && (err.status === 401 || err.status === 403)
     const zumLogin = () => setScreen(identitaetBeimStart ? 'login' : 'pin')
 
     const starte = (u: UserInfo, live: boolean) => {
@@ -93,27 +123,22 @@ export function useSitzung(
       if (live && hasModule(u, 'lieferschein_erfassung')) void sendeWartendeLieferscheine(u.authorized_user_id)
     }
 
-    // Die echte Antwort nach einem Start aus dem Snapshot: Stand ersetzen,
-    // den Bildschirm aber lassen, wo der Nutzer inzwischen ist — ausser die
-    // Datenschutz-Zustimmung ist (neu) fällig.
-    const nachreichen = (u: UserInfo) => {
-      setUser(u)
-      kontoBestaetigt(u)
-      if (u.consent_required) setScreen('consent')
-    }
-
     void (async () => {
       if (snap?.me) {
         const fallback = snap.me
+        const ausSnapshot = () => {
+          setOfflineGesperrt(offlineFristVorbei(snap))
+          starte(fallback, false)
+        }
         try {
           const res = await withTimeout(mePromise, START_TIMEOUT_MS)
           if (!res.timedOut) { starte(res.value, true); return }
         } catch (err) {
           if (abgelehnt(err)) { zumLogin(); return }
-          starte(fallback, false)
+          ausSnapshot()
           return
         }
-        starte(fallback, false)
+        ausSnapshot()
         mePromise.then(nachreichen).catch(err => { if (abgelehnt(err)) zumLogin() })
         return
       }
@@ -125,7 +150,7 @@ export function useSitzung(
         zumLogin()
       }
     })()
-  }, [applyBranding, loadBranding, setScreen])
+  }, [applyBranding, loadBranding, nachreichen, setScreen])
 
   // Abmelden landet je nach hinterlegter Identität auf Login oder PIN.
   const goToAuth = useCallback(() => {
@@ -139,8 +164,12 @@ export function useSitzung(
   const angemeldet = useCallback(() => {
     resetSessionExpiredFlag()
     setAuthExpiredAt(null)
-    getMe().then(u => { setUser(u); kontoBestaetigt(u); loadBranding(); resetTo(nextScreenAfterLogin(u)) }).catch(() => resetTo('pin'))
-  }, [loadBranding, resetTo])
+    setOfflineGesperrt(false)
+    getMe().then(u => {
+      oeffneBueroSperre(u.authorized_user_id)
+      setUser(u); kontoBestaetigt(u, true); loadBranding(); resetTo(nextScreenAfterLogin(u))
+    }).catch(() => resetTo('pin'))
+  }, [loadBranding, resetTo, oeffneBueroSperre])
 
   // Erster Login: nach der Zustimmung dieselbe Startseite wie sonst —
   // ein Admin gehört ins Dashboard, nicht auf die Monteur-Startseite.
@@ -154,7 +183,10 @@ export function useSitzung(
     resetTo('login')
   }, [resetTo])
 
-  return { user, authExpiredAt, goToAuth, angemeldet, zugestimmt, mfaAbgemeldet }
+  return {
+    user, authExpiredAt, offlineGesperrt, nochmalsPruefen, goToAuth, angemeldet, zugestimmt, mfaAbgemeldet,
+    bueroGesperrt, oeffneBueroSperre,
+  }
 }
 
 export type Sitzung = ReturnType<typeof useSitzung>

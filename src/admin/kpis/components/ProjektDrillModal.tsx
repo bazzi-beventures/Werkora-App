@@ -77,7 +77,7 @@ export default function ProjektDrillModal({ projekt: p, from, to, onClose }: Pro
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const rangeLabel = from || to ? `Zeitraum ${from ?? '…'} – ${to ?? '…'}` : 'Alle Datensätze'
+  const rangeLabel = from || to ? `Zeitraum ${from ?? '…'} – ${to ?? '…'}, Offenes immer` : 'Alle Datensätze'
 
   return (
     <div className="admin-modal-overlay" {...backdropCloseProps(onClose)}>

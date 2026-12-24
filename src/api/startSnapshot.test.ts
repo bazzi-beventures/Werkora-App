@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import {
-  clearStartSnapshots, loadStartSnapshot, saveBrandingSnapshot, saveMeSnapshot, withTimeout,
+  OFFLINE_FRIST_TAGE, clearStartSnapshots, loadStartSnapshot, offlineFristVorbei, saveBrandingSnapshot, saveMeSnapshot, withTimeout,
 } from './startSnapshot'
 import type { TenantInfo, UserInfo } from './auth'
 
@@ -40,6 +40,31 @@ describe('Start-Snapshot', () => {
     expect(loadStartSnapshot('u1')).toBeNull()
     expect(loadStartSnapshot('u2')).toBeNull()
     expect(localStorage.getItem('anderes')).toBe('x')
+  })
+})
+
+describe('Offline-Frist', () => {
+  const TAG = 24 * 3600 * 1000
+  beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ now: new Date('2026-12-23T08:00:00Z') }) })
+  afterEach(() => vi.useRealTimers())
+
+  it('zählt ab dem letzten /pwa/me, nicht ab dem Branding', () => {
+    saveMeSnapshot(me('u1'))
+    vi.advanceTimersByTime(OFFLINE_FRIST_TAGE * TAG)
+    expect(offlineFristVorbei(loadStartSnapshot('u1')!)).toBe(false)
+    vi.advanceTimersByTime(1000)
+    // Das Branding liefert der Server ohne Anmeldung — es bestätigt keine Sitzung.
+    saveBrandingSnapshot('u1', branding)
+    expect(offlineFristVorbei(loadStartSnapshot('u1')!)).toBe(true)
+    saveMeSnapshot(me('u1'))
+    expect(offlineFristVorbei(loadStartSnapshot('u1')!)).toBe(false)
+  })
+
+  it('alter Snapshot ohne das Feld: savedAt zählt; ganz ohne Zeit gilt die Frist als vorbei', () => {
+    localStorage.setItem('start-snapshot:u1', JSON.stringify({ me: me('u1'), savedAt: new Date().toISOString() }))
+    expect(offlineFristVorbei(loadStartSnapshot('u1')!)).toBe(false)
+    localStorage.setItem('start-snapshot:u1', JSON.stringify({ me: me('u1') }))
+    expect(offlineFristVorbei(loadStartSnapshot('u1')!)).toBe(true)
   })
 })
 

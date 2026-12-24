@@ -12,7 +12,7 @@ import { STUFEN, leiterStufenZeilen } from './leiterStufenZeilen'
 // sind hervorgehoben; ein Klick filtert die Seite wie in der Tabelle unten.
 
 interface Props {
-  /** alle Leiter im Zeitraum, OHNE Projektleiter-Filter */
+  /** alle Leiter, OHNE Projektleiter-Filter */
   perLeiter: PipelineLeiterAgg[]
   /** null = alle gewählt (nichts hervorheben) */
   auswahl: Set<string> | null

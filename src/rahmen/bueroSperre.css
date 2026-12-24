@@ -1,0 +1,10 @@
+/* App-Sperre fürs Büro: liegt über allem, auch über Dialogen (höchster z-index der App: 10001). */
+.buero-sperre {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 100dvh; height: var(--app-vh, 100dvh);
+  z-index: 11000;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.buero-sperre .auth-screen { height: auto; min-height: 100%; }
+.buero-sperre-passwort { margin-top: 16px; }

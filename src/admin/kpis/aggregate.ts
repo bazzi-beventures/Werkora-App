@@ -112,3 +112,10 @@ export function imMonatsbereich(jahrMonat: string, von: string, bis: string): bo
   if (bis && jahrMonat > bis) return false
   return true
 }
+
+/** Jüngstes Jahr mit Zeilen, höchstens `heute` — ohne Zeilen `heute` selbst.
+ *  Im Januar ist das noch das alte Jahr: besser dessen Zahlen als lauter Nullen. */
+export function juengstesJahr(rows: { jahr: number }[], heute: number): number {
+  const jahre = rows.map((r) => r.jahr).filter((j) => j <= heute)
+  return jahre.length ? Math.max(...jahre) : heute
+}

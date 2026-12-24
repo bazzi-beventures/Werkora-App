@@ -6,6 +6,7 @@ import { clearApiCache } from './swCache'
 import { setClientUpdateUrgent } from './reloadGuard'
 import { clearStartSnapshots } from './startSnapshot'
 import { merkeKonto } from './sitzungsKonto'
+import { SK } from './storageKeys'
 
 export interface UserInfo {
   authorized_user_id: string
@@ -92,6 +93,8 @@ export async function raeumeKontoReste(): Promise<void> {
   clearOfflinePackages()
   // Ebenso der Start-Snapshot (/pwa/me + Branding, api/startSnapshot.ts).
   clearStartSnapshots()
+  // Und der Stand der App-Sperre (rahmen/bueroSperre.ts).
+  localStorage.removeItem(SK.APP_SPERRE)
   // Der nächste Monteur am Werkhof-Tablet soll nicht die Netzgeschichte des
   // vorherigen erben — sonst bekäme er das Offline-Formular angeboten, weil
   // jemand anderes vor einer Minute im Funkloch stand.

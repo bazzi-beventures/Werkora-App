@@ -100,19 +100,19 @@ export default function PipelineTab() {
   const from = datePreset === 'custom' ? (customFrom || null) : presetFrom(datePreset)
   const to = datePreset === 'custom' ? (customTo || null) : presetTo(datePreset)
 
-  const { perLeiter, perProjekt } = useMemo(
+  const { perLeiter, perProjekt, entschieden } = useMemo(
     () => aggregatePipeline(data ?? [], { from, to, projektleiter: plSel, search }),
     [data, from, to, plSel, search],
   )
 
-  // Für «Pro Projektleiter»: alle Leiter im Zeitraum, unabhängig vom Leiter-Filter,
+  // Für «Pro Projektleiter»: alle Leiter, unabhängig vom Leiter-Filter,
   // damit die Liste beim Anklicken einer Person nicht auf eine Zeile schrumpft.
   const perLeiterAlle = useMemo(
     () => aggregatePipeline(data ?? [], { from, to, projektleiter: null, search }).perLeiter,
     [data, from, to, search],
   )
 
-  const stufen = useMemo(() => pipelineStufen(perLeiter), [perLeiter])
+  const stufen = useMemo(() => pipelineStufen(perLeiter, entschieden), [perLeiter, entschieden])
   const summen = useMemo(() => ({
     akzeptiert: {
       anzahl: perLeiter.reduce((a, l) => a + l.offertenAkzeptiert, 0),
@@ -243,7 +243,8 @@ export default function PipelineTab() {
       />
 
       <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-        Offerten zählen aufs Erstellungsdatum, Rapporte aufs Rapportdatum, Rechnungen auf Versand- bzw. Zahlungsdatum.
+        Offene Offerten, Entwürfe und unbezahlte Rechnungen zählen immer, egal wie alt. Im gewählten Zeitraum zählen
+        angenommene Offerten nach Erstellungsdatum, Rapporte nach Rapportdatum, Rechnungen nach Versand- bzw. Zahlungsdatum.
         Archivierte Offerten (ersetzte Versionen) und archivierte/inaktive Rechnungen sind ausgeklammert;
         je Rechnung zählt nur die aktuellste Fassung (Fehlversand-/Ersatz-Zeilen zählen nicht doppelt), eine weitere
         Rechnung und Anzahlungen zählen daneben. Eine versendete Anzahlung wird vom Auftrag abgezogen.

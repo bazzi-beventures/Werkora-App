@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useKpiData } from '../useKpiData'
 import type { KpiFinanzenMonatRow, ColumnDef } from '../types'
-import { averageOrNull, finite, imMonatsbereich, maxOrZero, percentOrNull, sumOrNull } from '../aggregate'
+import { averageOrNull, finite, imMonatsbereich, juengstesJahr, maxOrZero, percentOrNull, sumOrNull } from '../aggregate'
 import KpiCards from '../components/KpiCards'
 import DataTable from '../components/DataTable'
 import BiBarChart from '../components/BiBarChart'
@@ -53,7 +53,6 @@ const COLUMNS: ColumnDef<KpiFinanzenMonatRow>[] = [
 
 export default function FinanzenTab() {
   const { data, loading, error } = useKpiData<KpiFinanzenMonatRow>('vw_kpi_finanzen_monat')
-  const currentYear = new Date().getFullYear()
   const [yearFilter, setYearFilter] = useState<number | null>(null)
   // Eigener Monatsbereich neben den Jahres-Presets (Muster PipelineTab): ein
   // Geschäftsjahr endet nicht immer im Dezember, und „die letzten fünf Monate"
@@ -66,6 +65,10 @@ export default function FinanzenTab() {
     const years = Array.from(new Set((data ?? []).map((r) => r.jahr))).sort((a, b) => b - a)
     return years.slice(0, 3)
   }, [data])
+
+  // Jahr der Karten ohne Eingrenzung: das jüngste mit Zahlen, nicht stur das
+  // Kalenderjahr — sonst stand am 1. Januar überall CHF 0.
+  const kartenJahr = useMemo(() => juengstesJahr(data ?? [], new Date().getFullYear()), [data])
 
   const yearPresets: { key: number | null; label: string }[] = [
     { key: null, label: 'Alles' },
@@ -104,12 +107,12 @@ export default function FinanzenTab() {
   // stillschweigend zu tiefen Zahl (docs/specs/kennzahlen-refactoring.md §3).
   const cards = useMemo(() => {
     if (!filtered.length) return []
-    // Ohne jede Eingrenzung zeigen die Karten das laufende Jahr (nicht „alles"),
+    // Ohne jede Eingrenzung zeigen die Karten das jüngste Jahr (nicht „alles"),
     // sonst stünde in „Umsatz" die Summe seit Firmengründung. Mit Bereich oder
     // Jahres-Preset gilt genau die Auswahl — die Kachel-Beschriftung sagt welche.
     const ytd = bereichAktiv || yearFilter != null
       ? filtered
-      : filtered.filter((r) => r.jahr === currentYear)
+      : filtered.filter((r) => r.jahr === kartenJahr)
     const umsatzGestellt = sumOrNull(ytd, (r) => r.umsatz_gestellt)
     const umsatzBezahlt = sumOrNull(ytd, (r) => r.rechnungen_bezahlt_betrag)
     const kosten = sumOrNull(ytd, (r) => r.total_kosten_intern)
@@ -119,7 +122,7 @@ export default function FinanzenTab() {
     const avgDebi = averageOrNull(ytd, (r) => r.debitorenlaufzeit_tage)
     const yearLabel = bereichAktiv
       ? [monatVon || 'Beginn', monatBis || 'heute'].join('–')
-      : yearFilter != null ? String(yearFilter) : String(currentYear)
+      : yearFilter != null ? String(yearFilter) : String(kartenJahr)
     return [
       {
         label: `Umsatz ${yearLabel}`,
@@ -136,7 +139,7 @@ export default function FinanzenTab() {
       },
       { label: 'Ø Debitorenlaufzeit', value: avgDebi === null ? '—' : `${avgDebi.toFixed(0)} Tage` },
     ]
-  }, [filtered, yearFilter, currentYear, bereichAktiv, monatVon, monatBis])
+  }, [filtered, yearFilter, kartenJahr, bereichAktiv, monatVon, monatBis])
 
   // Datenqualität-Banner: max() pro Monat als untere Schranke (siehe Plan).
   // Bis 20260827b lief das über Spalten, die es nicht mehr gab — Math.max mit

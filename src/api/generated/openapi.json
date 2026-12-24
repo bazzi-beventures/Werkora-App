@@ -2840,6 +2840,22 @@
         }
       }
     },
+    "/pwa/admin/quotes/{quote_id}/links-sperren": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/quotes/{quote_id}/mark-sent": {
       "post": {
         "responses": {
@@ -3508,6 +3524,38 @@
         }
       }
     },
+    "/pwa/admin/users/{user_id}/geraete": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeraeteListe"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/admin/users/{user_id}/geraete/{geraet_id}/entfernen": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pwa/admin/users/{user_id}/permissions": {
       "put": {
         "responses": {
@@ -3611,6 +3659,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WikiNeuindex"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/app-sperre": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSperreWege"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pwa/app-sperre/passwort": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erledigt"
                 }
               }
             }
@@ -5568,6 +5648,26 @@
           "count"
         ],
         "description": "Zähler hinter einem Abzeichen (offene Meldungen, neue Wünsche, Galerie)."
+      },
+      "AppSperreWege": {
+        "properties": {
+          "rp_id": {
+            "type": "string",
+            "description": "Domain, für die die Passkeys gelten."
+          },
+          "passkeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Kennungen der eigenen Passkeys, auf allen Geräten."
+          }
+        },
+        "type": "object",
+        "required": [
+          "rp_id",
+          "passkeys"
+        ]
       },
       "Arbeitsbeschrieb": {
         "properties": {
@@ -9798,6 +9898,73 @@
           "payment_reference"
         ],
         "description": "Antwort von ``POST /admin/invoices/generate-free`` (Rechnung ohne Projekt)."
+      },
+      "Geraet": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "passkey",
+              "anmeldung"
+            ],
+            "description": "anmeldung = Sitzung ohne Passkey."
+          },
+          "name": {
+            "type": "string"
+          },
+          "seit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kalendertag (Zürich)."
+          },
+          "zuletzt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kalendertag (Zürich); bewusst ohne Uhrzeit."
+          },
+          "dieses_geraet": {
+            "type": "boolean",
+            "description": "Das Gerät, von dem die Anfrage kommt."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "art",
+          "name",
+          "seit",
+          "zuletzt",
+          "dieses_geraet"
+        ]
+      },
+      "GeraeteListe": {
+        "properties": {
+          "geraete": {
+            "items": {
+              "$ref": "#/components/schemas/Geraet"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "geraete"
+        ]
       },
       "GesperrteKonten": {
         "properties": {

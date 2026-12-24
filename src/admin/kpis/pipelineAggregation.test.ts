@@ -24,6 +24,11 @@ function row(overrides: Partial<PipelineProjektRow> = {}): PipelineProjektRow {
   }
 }
 
+const stufen = (rows: PipelineProjektRow[], filter: PipelineFilter) => {
+  const { perLeiter, entschieden } = aggregatePipeline(rows, filter)
+  return pipelineStufen(perLeiter, entschieden)
+}
+
 const offerte = (status: string, betrag = 100, datum = '2026-05-01') => ({ status, betrag, datum })
 const rechnung = (over: Partial<PipelineProjektRow['rechnungen'][number]> = {}) => ({
   status: 'gesendet',
@@ -170,26 +175,49 @@ describe('aggregatePipeline — Gruppierung', () => {
 })
 
 describe('aggregatePipeline — Datumsfilter', () => {
-  it('filtert jede Kennzahl auf ihr eigenes Ereignisdatum', () => {
+  it('filtert jedes Ereignis auf sein eigenes Datum', () => {
     const rows = [row({
-      offerten: [offerte('gesendet', 100, '2026-04-30'), offerte('gesendet', 200, '2026-05-10')],
+      offerten: [offerte('akzeptiert', 100, '2026-04-30'), offerte('akzeptiert', 200, '2026-05-10')],
       rapporte: ['2026-04-01', '2026-05-15'],
       rechnungen: [rechnung({ gesendet_am: '2026-05-20', bezahlt_am: '2026-06-05', bezahlt_betrag: 500, status: 'bezahlt' })],
     })]
     const mai = { ...ALLE, from: '2026-05-01', to: '2026-05-31' }
     const { perLeiter } = aggregatePipeline(rows, mai)
-    expect(perLeiter[0].offertenOffen).toBe(1)
-    expect(perLeiter[0].offertenOffenChf).toBe(200)
+    expect(perLeiter[0].offertenAkzeptiert).toBe(1)
+    expect(perLeiter[0].offertenAkzeptiertChf).toBe(200)
     expect(perLeiter[0].rapporte).toBe(1)
     expect(perLeiter[0].rechnungenVersendet).toBe(1)
     // Zahlung liegt im Juni -> zählt im Mai nicht
     expect(perLeiter[0].rechnungenBezahlt).toBe(0)
   })
 
-  it('lässt GESCHLOSSENE Projekte ohne Ereignis im Zeitraum ganz weg', () => {
+  it('Jahreswechsel: offener Bestand bleibt unter «Dieses Jahr» vollständig stehen', () => {
     const rows = [
-      row({ projekt_name: 'Projekt A', is_closed: true, offerten: [offerte('gesendet', 100, '2026-01-01')] }),
-      row({ projekt_name: 'Projekt B', is_closed: true, offerten: [offerte('gesendet', 100, '2026-05-05')] }),
+      row({ projekt_name: 'Offerte', offerten: [offerte('gesendet', 5000, '2025-11-01'), offerte('entwurf', 10, '2025-11-01')] }),
+      row({ projekt_name: 'Auftrag', offerten: [offerte('akzeptiert', 2000, '2026-10-01')] }),
+      row({ projekt_name: 'Unbezahlt', is_closed: true, offerten: [offerte('akzeptiert', 900, '2026-10-01')], rechnungen: [rechnung({ betrag: 900, gesendet_am: '2026-12-20' })] }),
+      row({ projekt_name: 'Erledigt', is_closed: true, rechnungen: [rechnung({ status: 'bezahlt', betrag: 300, bezahlt_am: '2026-12-22', bezahlt_betrag: 300 })] }),
+      row({ projekt_name: 'Historie', is_closed: true, rechnungen: [rechnung({ status: 'bezahlt', bezahlt_am: '2026-06-20', bezahlt_betrag: 500 })],
+        offerten: Array.from({ length: 10 }, (_, i) => offerte(i < 6 ? 'akzeptiert' : 'abgelehnt', 1000)) }),
+    ]
+    const januar = aggregatePipeline(rows, { ...ALLE, from: '2027-01-01' })
+    const alles = aggregatePipeline(rows, ALLE)
+    const s = pipelineStufen(januar.perLeiter, januar.entschieden)
+    expect(s).toMatchObject({ beimKundenChf: 5000, auftragChf: 2000, fakturiertOffenChf: 900, bezahltChf: 0 })
+    // Nur «Bezahlt» hängt am Zeitraum, auch die Annahmequote nicht.
+    const { bezahlt: _a, bezahltChf: _b, ...bestandAlles } = pipelineStufen(alles.perLeiter, alles.entschieden)
+    expect(s).toMatchObject(bestandAlles)
+    expect(januar.perLeiter[0].offertenEntwurf).toBe(1)
+    // Geschlossen, aber unbezahlt: bleibt samt Rechnung im Detail sichtbar.
+    expect(januar.perProjekt.map((p) => p.projektName)).toEqual(['Offerte', 'Auftrag', 'Unbezahlt'])
+    expect(januar.perProjekt[1].offertenDetail).toHaveLength(1)
+    expect(januar.perProjekt[2].rechnungenDetail).toHaveLength(1)
+  })
+
+  it('lässt GESCHLOSSENE Projekte ohne Ereignis im Zeitraum und ohne Bestand ganz weg', () => {
+    const rows = [
+      row({ projekt_name: 'Projekt A', is_closed: true, offerten: [offerte('abgelehnt', 100, '2026-01-01')] }),
+      row({ projekt_name: 'Projekt B', is_closed: true, offerten: [offerte('abgelehnt', 100, '2026-05-05')] }),
     ]
     const mai = { ...ALLE, from: '2026-05-01', to: '2026-05-31' }
     const { perLeiter, perProjekt } = aggregatePipeline(rows, mai)
@@ -199,10 +227,8 @@ describe('aggregatePipeline — Datumsfilter', () => {
   })
 
   it('behält OFFENE Projekte auch ohne Ereignis im Zeitraum (Funnel-Start)', () => {
-    // Offenes Projekt, dessen einzige Offerte ausserhalb des Fensters liegt:
-    // bleibt sichtbar, aber mit Null-Zählern für den Zeitraum.
     const rows = [
-      row({ projekt_name: 'Offen ohne 2026-Aktivität', is_closed: false, offerten: [offerte('gesendet', 100, '2025-11-01')] }),
+      row({ projekt_name: 'Offen ohne 2026-Aktivität', is_closed: false, offerten: [offerte('abgelehnt', 100, '2025-11-01')] }),
     ]
     const mai = { ...ALLE, from: '2026-05-01', to: '2026-05-31' }
     const { perLeiter, perProjekt } = aggregatePipeline(rows, mai)
@@ -222,7 +248,7 @@ describe('aggregatePipeline — Datumsfilter', () => {
 describe('aggregatePipeline — Drill-down-Detail', () => {
   it('liefert die im Zeitraum liegenden Ereignisse plus Gesamtzahl fürs Projekt', () => {
     const rows = [row({
-      offerten: [offerte('gesendet', 100, '2026-04-30'), offerte('akzeptiert', 200, '2026-05-10')],
+      offerten: [offerte('abgelehnt', 100, '2026-04-30'), offerte('akzeptiert', 200, '2026-05-10')],
       rapporte: ['2026-04-01', '2026-05-15', null],
       rechnungen: [rechnung({ gesendet_am: '2026-05-20', bezahlt_am: null })],
     })]
@@ -293,7 +319,7 @@ describe('pipelineStufen — Cashflow ohne Überschneidung', () => {
         rechnungen: [rechnung({ status: 'bezahlt', betrag: 700, bezahlt_am: '2026-06-20', bezahlt_betrag: 700 })],
       }),
     ]
-    const s = pipelineStufen(aggregatePipeline(rows, ALLE).perLeiter)
+    const s = stufen(rows, ALLE)
     expect(s.beimKundenChf).toBe(5000)
     expect(s.auftragChf).toBe(2000)
     expect(s.fakturiertOffenChf).toBe(3000)
@@ -306,7 +332,7 @@ describe('pipelineStufen — Cashflow ohne Überschneidung', () => {
       row({ projekt_name: 'Historie', offerten: entschieden }),
       row({ projekt_name: 'Offen', offerten: [offerte('gesendet', 10000)] }),
     ]
-    const s = pipelineStufen(aggregatePipeline(rows, ALLE).perLeiter)
+    const s = stufen(rows, ALLE)
     expect(s.entschieden).toBe(10)
     expect(s.annahmequote).toBeCloseTo(0.6)
     expect(s.beimKundenErwartetChf).toBeCloseTo(6000)
@@ -321,20 +347,20 @@ describe('pipelineStufen — Cashflow ohne Überschneidung', () => {
         offerte('abgelehnt', 2700),
       ],
     })]
-    const s = pipelineStufen(aggregatePipeline(rows, ALLE).perLeiter)
+    const s = stufen(rows, ALLE)
     expect(s.annahmequote).toBeCloseTo(900 / 3600)
   })
 
   it(`ohne ${MIN_ENTSCHIEDEN} entschiedene Offerten keine Quote und keine Schätzung`, () => {
     const rows = [row({ offerten: [offerte('akzeptiert', 1000), offerte('abgelehnt', 1000), offerte('gesendet', 5000)] })]
-    const s = pipelineStufen(aggregatePipeline(rows, ALLE).perLeiter)
+    const s = stufen(rows, ALLE)
     expect(s.entschieden).toBe(2)
     expect(s.annahmequote).toBeNull()
     expect(s.beimKundenErwartetChf).toBeNull()
     expect(s.nochZuErwartenChf).toBe(s.gesichertChf)
   })
 
-  it('offene Rechnung = versendet im Zeitraum, nicht bezahlt', () => {
+  it('offene Rechnung = versendet, nicht bezahlt', () => {
     const rows = [
       row({ projekt_name: 'A', rechnungen: [rechnung({ betrag: 400 })] }),
       row({ projekt_name: 'B', rechnungen: [rechnung({ status: 'bezahlt', betrag: 900, bezahlt_am: '2026-06-10', bezahlt_betrag: 900 })] }),

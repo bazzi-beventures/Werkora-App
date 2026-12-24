@@ -5,6 +5,7 @@ import {
   finite,
   imMonatsbereich,
   istFakturiert,
+  juengstesJahr,
   matchesSuche,
   maxOrZero,
   percentOrNull,
@@ -165,5 +166,16 @@ describe('imMonatsbereich', () => {
     // die Reihenfolge, ein zweistelliger Monat wird nicht als Zahl gelesen.
     expect(imMonatsbereich('2026-02', '2025-10', '2026-03')).toBe(true)
     expect(imMonatsbereich('2025-09', '2025-10', '2026-03')).toBe(false)
+  })
+})
+
+describe('juengstesJahr', () => {
+  it('nimmt im Januar noch das Vorjahr, sobald Zahlen da sind das neue', () => {
+    expect(juengstesJahr([{ jahr: 2025 }, { jahr: 2026 }], 2027)).toBe(2026)
+    expect(juengstesJahr([{ jahr: 2026 }, { jahr: 2027 }], 2027)).toBe(2027)
+  })
+  it('ignoriert Tippfehler in der Zukunft und fällt ohne Zeilen auf heute zurück', () => {
+    expect(juengstesJahr([{ jahr: 2026 }, { jahr: 2062 }], 2027)).toBe(2026)
+    expect(juengstesJahr([], 2027)).toBe(2027)
   })
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import type { PipelineProjektRow } from '../types'
 
@@ -103,5 +103,22 @@ describe('PipelineTab — Interaktion', () => {
     // Nochmal klicken hebt den Filter wieder auf
     fireEvent.click(within(tables()[0]).getByText('Vera Beispiel'))
     await waitFor(() => expect(screen.getByText(/2 Projektleiter · 2 Projekte/)).toBeInTheDocument())
+  })
+})
+
+describe('PipelineTab — Jahreswechsel', () => {
+  afterEach(() => { vi.useRealTimers() })
+
+  it('zeigt am 4. Januar den offenen Bestand aus dem alten Jahr', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-04T10:00:00+01:00') })
+    fetchProjektPipeline.mockResolvedValue([
+      row({ offerten: [{ status: 'gesendet', betrag: 1200, datum: '2026-05-10' }], rapporte: [] }),
+      row({ project_id: 'p-2', projekt_name: 'Projekt B', offerten: [{ status: 'akzeptiert', betrag: 800, datum: '2026-06-01' }], rapporte: [] }),
+    ])
+    render(<PipelineTab />)
+    expect(await screen.findByText(/sind beauftragt, aber noch nicht bezahlt/)).toHaveTextContent('CHF 800')
+    expect(screen.getByRole('button', { name: 'Dieses Jahr' }).className).toContain('active')
+    expect(screen.getByRole('img', { name: /Beim Kunden CHF 1.200/ })).toBeInTheDocument()
+    expect(screen.getByText(/Offenes zählt immer ganz, egal wie alt/)).toBeInTheDocument()
   })
 })

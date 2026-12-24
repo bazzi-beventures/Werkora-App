@@ -116,6 +116,11 @@ export async function addQuoteVariant(
   })
 }
 
+/** Bisher verschickte Links der Offerte (samt Varianten und Versionen) entwerten. */
+export async function sperreQuoteLinks(quoteId: number): Promise<Antwort<'Erledigt'>> {
+  return apiFetch<Antwort<'Erledigt'>>(`/pwa/admin/quotes/${quoteId}/links-sperren`, { method: 'POST' })
+}
+
 export async function setQuoteStatus(quoteId: number, status: string): Promise<void> {
   await apiFetch(`/pwa/admin/quotes/${quoteId}/status`, {
     method: 'POST',

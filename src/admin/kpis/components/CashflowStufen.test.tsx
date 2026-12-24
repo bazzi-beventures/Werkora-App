@@ -27,7 +27,7 @@ describe('CashflowStufen', () => {
     expect(screen.getByText(/sind beauftragt, aber noch nicht bezahlt/)).toHaveTextContent('CHF 1.50 Mio.')
     expect(screen.getByText(/Annahmequote von 50 %/)).toBeInTheDocument()
     expect(screen.getByText(/noch zu erwarten/)).toHaveTextContent('CHF 2.50 Mio.')
-    expect(screen.queryByText(/«Alles» wählen/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Offenes zählt immer ganz/)).not.toBeInTheDocument()
   })
 
   it('ohne Quote keine Schätzung, dafür der Grund', () => {
@@ -38,9 +38,9 @@ describe('CashflowStufen', () => {
         zeitraumEingeschraenkt
       />,
     )
-    expect(screen.getByText(/lässt sich im Zeitraum noch nicht schätzen/)).toBeInTheDocument()
+    expect(screen.getByText(/lässt sich noch nicht schätzen/)).toBeInTheDocument()
     expect(screen.queryByText(/Annahmequote von/)).not.toBeInTheDocument()
-    expect(screen.getByText(/«Alles» wählen/)).toBeInTheDocument()
+    expect(screen.getByText(/Offenes zählt immer ganz/)).toBeInTheDocument()
   })
 
   it('nennt die gewählten Projektleiter und hebt den Filter auf', () => {

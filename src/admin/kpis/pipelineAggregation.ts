@@ -1,10 +1,17 @@
 // Reine Aggregations-/Filterlogik für den Kennzahlen-Tab "Projekt-Pipeline".
 // Bewusst ohne React/DOM — unit-getestet in pipelineAggregation.test.ts.
 //
-// Datums-Semantik: jede Kennzahl filtert auf ihr eigenes Ereignisdatum —
-// Offerten auf das Erstellungsdatum, Rapporte auf das Rapportdatum, Rechnungen
-// auf Versand- bzw. Zahlungsdatum. Bei aktivem Datumsfilter fallen Projekte
-// ganz weg, wenn keines ihrer Ereignisse im Zeitraum liegt.
+// Datums-Semantik: BESTAND kennt kein Datum, EREIGNISSE schon.
+//   Bestand (offene und Entwurfs-Offerten, Auftrag ohne Rechnung, unbezahlte
+//   Rechnungen) zählt immer ganz, egal wie alt — sonst stand die Pipeline am
+//   1. Januar unter «Dieses Jahr» auf CHF 0. Ebenso die Annahmequote: sie ist
+//   Erfahrung, kein Ereignis (und rechnet so wie `verdichte_pipeline`).
+//   Ereignisse filtern auf ihr eigenes Datum — angenommene Offerten auf das
+//   Erstellungsdatum, Rapporte auf das Rapportdatum, Rechnungen auf Versand-
+//   bzw. Zahlungsdatum.
+// Bei aktivem Datumsfilter fallen geschlossene Projekte weg, wenn sie weder ein
+// Ereignis im Zeitraum noch offenen Bestand haben.
+// Spec docs/specs/kennzahlen-neu-ordnen.md, P0.
 import type { PipelineProjektRow, PipelineOfferte, PipelineRechnung } from './types'
 
 export const OHNE_PL = 'Ohne Projektleiter'
@@ -22,23 +29,28 @@ export interface PipelineLeiterAgg {
   offertenOffen: number // versendet, noch nicht angenommen/abgelehnt (Status gesendet)
   offertenOffenChf: number
   offertenEntwurf: number // noch nicht versendet — zählt NICHT zu offen
-  offertenAkzeptiert: number
+  offertenAkzeptiert: number // im Zeitraum
   offertenAkzeptiertChf: number
   // Akzeptierte Offerten auf Projekten ohne versendete Rechnung: der Teil von
   // «akzeptiert», der noch nicht in «Rechnungen versendet» steckt.
   offertenNichtFakturiert: number
   offertenNichtFakturiertChf: number
-  offertenAbgelehnt: number
-  offertenAbgelehntChf: number
   projekteMitRapport: number
   rapporte: number
   rechnungenVersendet: number
   rechnungenChf: number
-  // Versendet (im Zeitraum) und noch nicht bezahlt — die offenen Forderungen.
+  // Versendet und noch nicht bezahlt — die offenen Forderungen, egal wie alt.
   rechnungenOffen: number
   rechnungenOffenChf: number
   rechnungenBezahlt: number
   bezahltChf: number
+}
+
+/** Alle je entschiedenen Offerten der Auswahl, ohne Zeitraum — Grundlage der Annahmequote. */
+export interface EntschiedeneOfferten {
+  anzahl: number
+  angenommenChf: number
+  abgelehntChf: number
 }
 
 export interface PipelineProjektAgg {
@@ -56,8 +68,8 @@ export interface PipelineProjektAgg {
   rechnungenVersendet: number
   rechnungenChf: number
   bezahltChf: number
-  // Drill-down: die im Zeitraum liegenden Ereignisse (reconciliert mit den Zählern
-  // oben) plus Gesamtzahl auf dem Projekt für den "+N ausserhalb"-Hinweis.
+  // Drill-down: die Ereignisse im Zeitraum und alles, was noch offen ist, plus
+  // Gesamtzahl auf dem Projekt für den "+N ausserhalb"-Hinweis.
   offertenDetail: PipelineOfferte[]
   rapporteDetail: string[]
   rechnungenDetail: PipelineRechnung[]
@@ -82,13 +94,14 @@ const sum = (nums: number[]) => nums.reduce((a, b) => a + b, 0)
 export function aggregatePipeline(
   rows: PipelineProjektRow[],
   filter: PipelineFilter,
-): { perLeiter: PipelineLeiterAgg[]; perProjekt: PipelineProjektAgg[] } {
+): { perLeiter: PipelineLeiterAgg[]; perProjekt: PipelineProjektAgg[]; entschieden: EntschiedeneOfferten } {
   const { from, to } = filter
   const search = filter.search.trim().toLowerCase()
   const dateActive = Boolean(from || to)
 
   const perProjekt: PipelineProjektAgg[] = []
   const byLeiter = new Map<string, PipelineLeiterAgg>()
+  const entschieden: EntschiedeneOfferten = { anzahl: 0, angenommenChf: 0, abgelehntChf: 0 }
 
   for (const row of rows) {
     const pl = leiterName(row)
@@ -98,40 +111,46 @@ export function aggregatePipeline(
       if (!hay.includes(search)) continue
     }
 
-    const offerten = row.offerten.filter((o) => inRange(o.datum, from, to))
+    const offertenImZeitraum = row.offerten.filter((o) => inRange(o.datum, from, to))
     // Offen = beim Kunden, Entscheid ausstehend. Angenommene tragen hier schon
     // 'akzeptiert' (Backend folgt accepted_at, nicht dem Rohstatus), abgelehnte
     // 'abgelehnt'. Entwürfe waren nie beim Kunden und gehören nicht in den
     // erwartbaren Umsatz — sie stehen separat.
-    const offen = offerten.filter((o) => o.status === 'gesendet')
-    const entwurf = offerten.filter((o) => o.status === 'entwurf')
-    const akzeptiert = offerten.filter((o) => o.status === 'akzeptiert')
-    // Fakturiert heisst: das Projekt hat eine versendete Rechnung — unabhängig
-    // vom Datumsfilter. Sonst gälte eine im Mai angenommene, im Juni fakturierte
-    // Offerte unter «Letzter Monat = Mai» als nicht fakturiert. Auf Projektebene:
+    const offen = row.offerten.filter((o) => o.status === 'gesendet')
+    const entwurf = row.offerten.filter((o) => o.status === 'entwurf')
+    const angenommen = row.offerten.filter((o) => o.status === 'akzeptiert')
+    const akzeptiert = offertenImZeitraum.filter((o) => o.status === 'akzeptiert')
+    // Fakturiert heisst: das Projekt hat eine versendete Rechnung. Auf Projektebene:
     // eine Rechnung verrechnet den ganzen Auftrag (das Backend liefert je
     // Rechnungsreihe die aktuellste). Ausnahme Anzahlung: sie deckt nur einen
     // Teil — versendete Anzahlungen werden vom Auftrag abgezogen, der Rest
     // bleibt «Auftrag, nicht fakturiert» (nie unter 0).
     const fakturiert = row.rechnungen.some((r) => Boolean(r.gesendet_am) && !r.anzahlung)
     const angezahltChf = sum(row.rechnungen.filter((r) => r.anzahlung && r.gesendet_am).map((r) => r.betrag))
-    const nichtFakturiert = fakturiert ? [] : akzeptiert
-    const nichtFakturiertChf = fakturiert ? 0 : Math.max(0, sum(akzeptiert.map((o) => o.betrag)) - angezahltChf)
-    const abgelehnt = offerten.filter((o) => o.status === 'abgelehnt')
+    const nichtFakturiert = fakturiert ? [] : angenommen
+    const nichtFakturiertChf = fakturiert ? 0 : Math.max(0, sum(angenommen.map((o) => o.betrag)) - angezahltChf)
+    // Vor dem Überspringen unten: die Erfahrung steckt gerade in den alten,
+    // geschlossenen Projekten, die der Zeitraum ausblendet.
+    const abgelehnt = row.offerten.filter((o) => o.status === 'abgelehnt')
+    entschieden.anzahl += angenommen.length + abgelehnt.length
+    entschieden.angenommenChf += sum(angenommen.map((o) => o.betrag))
+    entschieden.abgelehntChf += sum(abgelehnt.map((o) => o.betrag))
     const rapporte = row.rapporte.filter((d): d is string => inRange(d, from, to))
     const reVersendet = row.rechnungen.filter((r) => inRange(r.gesendet_am, from, to))
     const reBezahlt = row.rechnungen.filter((r) => inRange(r.bezahlt_am, from, to))
-    const reOffen = reVersendet.filter((r) => !r.bezahlt_am)
-    // Rechnungen fürs Drill-down: alle im Zeitraum (nach Versand- ODER Zahldatum).
+    const reOffen = row.rechnungen.filter((r) => Boolean(r.gesendet_am) && !r.bezahlt_am)
+    // Drill-down: alles im Zeitraum (Rechnungen nach Versand- ODER Zahldatum) und
+    // alles Offene, damit die Liste die Beträge der Zeile erklärt.
+    const bestand = new Set<PipelineOfferte>([...offen, ...entwurf, ...nichtFakturiert])
+    const offertenDetail = row.offerten.filter((o) => bestand.has(o) || inRange(o.datum, from, to))
     const reDetail = row.rechnungen.filter(
-      (r) => inRange(r.gesendet_am, from, to) || inRange(r.bezahlt_am, from, to),
+      (r) => reOffen.includes(r) || inRange(r.gesendet_am, from, to) || inRange(r.bezahlt_am, from, to),
     )
 
-    const activity =
-      offerten.length + rapporte.length + reVersendet.length + reBezahlt.length
+    const activity = offertenDetail.length + rapporte.length + reDetail.length
     // Offene Projekte bleiben unter jedem Datumsfilter sichtbar (Funnel-Start,
     // ggf. mit Null-Zählern) — spiegelt die Backend-Regel in build_projekt_pipeline_rows.
-    // Nur GESCHLOSSENE Projekte ohne Ereignis im Zeitraum fallen weg.
+    // Nur GESCHLOSSENE Projekte ohne Ereignis im Zeitraum und ohne Bestand fallen weg.
     if (dateActive && activity === 0 && row.is_closed) continue
 
     perProjekt.push({
@@ -149,7 +168,7 @@ export function aggregatePipeline(
       rechnungenVersendet: reVersendet.length,
       rechnungenChf: sum(reVersendet.map((r) => r.betrag)),
       bezahltChf: sum(reBezahlt.map((r) => r.bezahlt_betrag)),
-      offertenDetail: offerten,
+      offertenDetail,
       rapporteDetail: rapporte,
       rechnungenDetail: reDetail,
       offertenGesamt: row.offerten.length,
@@ -169,8 +188,6 @@ export function aggregatePipeline(
         offertenAkzeptiertChf: 0,
         offertenNichtFakturiert: 0,
         offertenNichtFakturiertChf: 0,
-        offertenAbgelehnt: 0,
-        offertenAbgelehntChf: 0,
         projekteMitRapport: 0,
         rapporte: 0,
         rechnungenVersendet: 0,
@@ -190,8 +207,6 @@ export function aggregatePipeline(
     agg.offertenAkzeptiertChf += sum(akzeptiert.map((o) => o.betrag))
     agg.offertenNichtFakturiert += nichtFakturiert.length
     agg.offertenNichtFakturiertChf += nichtFakturiertChf
-    agg.offertenAbgelehnt += abgelehnt.length
-    agg.offertenAbgelehntChf += sum(abgelehnt.map((o) => o.betrag))
     agg.projekteMitRapport += rapporte.length > 0 ? 1 : 0
     agg.rapporte += rapporte.length
     agg.rechnungenVersendet += reVersendet.length
@@ -202,7 +217,7 @@ export function aggregatePipeline(
     agg.bezahltChf += sum(reBezahlt.map((r) => r.bezahlt_betrag))
   }
 
-  return { perLeiter: Array.from(byLeiter.values()), perProjekt }
+  return { perLeiter: Array.from(byLeiter.values()), perProjekt, entschieden }
 }
 
 // ── Stufen für die Cashflow-Sicht ───────────────────────────────────────────
@@ -213,10 +228,10 @@ export function aggregatePipeline(
 //   beim Kunden   versendete Offerten ohne Entscheid
 //   Auftrag       akzeptierte Offerten auf Projekten ohne versendete Rechnung
 //   fakturiert    versendete, noch nicht bezahlte Rechnungen
-//   bezahlt       Zahlungen im Zeitraum
+//   bezahlt       Zahlungen im Zeitraum (als einzige Stufe vom Datum abhängig)
 //
 // Gewichtung der offenen Offerten mit der Annahmequote NACH BETRAG:
-// angenommen ÷ (angenommen + abgelehnt), Offerten im gewählten Zeitraum. Offene
+// angenommen ÷ (angenommen + abgelehnt), alle entschiedenen Offerten. Offene
 // zählen nicht in den Nenner (Spec offerten-varianten.md, «Annahmequote»). Unter
 // MIN_ENTSCHIEDEN entschiedenen Offerten gibt es keine Quote — eine aus drei
 // Entscheiden wäre eine Behauptung, keine Erfahrung.
@@ -243,16 +258,13 @@ export interface PipelineStufen {
   nochZuErwartenChf: number
 }
 
-export function pipelineStufen(perLeiter: PipelineLeiterAgg[]): PipelineStufen {
+/** `entschieden` weglassen, wo nur die Beträge zählen (je Projektleiter): dann keine Quote. */
+export function pipelineStufen(perLeiter: PipelineLeiterAgg[], e?: EntschiedeneOfferten): PipelineStufen {
   const t = (f: (l: PipelineLeiterAgg) => number) => sum(perLeiter.map(f))
-  const akzeptiert = t((l) => l.offertenAkzeptiert)
-  const abgelehnt = t((l) => l.offertenAbgelehnt)
-  const akzeptiertChf = t((l) => l.offertenAkzeptiertChf)
-  const abgelehntChf = t((l) => l.offertenAbgelehntChf)
-  const entschieden = akzeptiert + abgelehnt
+  const entschieden = e?.anzahl ?? 0
   const annahmequote =
-    entschieden >= MIN_ENTSCHIEDEN && akzeptiertChf + abgelehntChf > 0
-      ? akzeptiertChf / (akzeptiertChf + abgelehntChf)
+    e && entschieden >= MIN_ENTSCHIEDEN && e.angenommenChf + e.abgelehntChf > 0
+      ? e.angenommenChf / (e.angenommenChf + e.abgelehntChf)
       : null
 
   const beimKundenChf = t((l) => l.offertenOffenChf)

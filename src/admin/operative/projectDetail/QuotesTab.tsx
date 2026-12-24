@@ -5,6 +5,7 @@ import { QUOTE_STATUS_LABELS, QUOTE_STATUS_BADGE } from '../../constants/statuse
 import { ActionRow } from '../../components/ActionRow'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { FileSections } from './FileSection'
+import { QuoteLinkSperre } from './QuoteLinkSperre'
 import { QUOTE_DOC_SECTIONS } from './fileSections'
 import { groupByParent } from './types'
 import type { ProjectFile, ProjectFileCategory, ProjectInvoice, ProjectQuote } from './types'
@@ -35,6 +36,7 @@ interface QuotesTabProps {
   // das Backend ablehnt — der Dialog bleibt dann offen und zeigt die Meldung.
   onMarkSentByPost: (quoteId: number, sentDate: string) => Promise<boolean>
   onEdit: (quoteId: number) => void
+  onLinksGesperrt?: () => void
   // „Weitere Offerte" (mehrere Varianten pro Projekt) — Standard-Fähigkeit, kein Flag.
   addingVariantId?: number | null
   onAddVariant?: (quoteId: number, kind: 'variante' | 'mehrfach') => void
@@ -53,7 +55,7 @@ export function QuotesTab({
   quotes, invoices, regeneratingQuoteId, hasLocalDraft, dankEnabled,
   absageEnabled, sendingRejectionId,
   onShowCreateForm, onResumeDraft, onUpdateStatus, onRegenerate, onSend, onSendThankyou, onSendOrderConfirmation,
-  onSendRejection, onMarkSentByPost, onEdit, addingVariantId, onAddVariant,
+  onSendRejection, onMarkSentByPost, onEdit, onLinksGesperrt, addingVariantId, onAddVariant,
   files, uploading, uploadingCategory, onUploadFile, onDeleteFile, onRenameFile,
 }: QuotesTabProps) {
   // Postversand: dieselbe Bestätigung wie in der Offertenübersicht (Datum nachtragbar).
@@ -302,6 +304,7 @@ export function QuotesTab({
                                 {sendingRejectionId === q.id ? '…' : 'Absage senden'}
                               </button>
                             )}
+                            <QuoteLinkSperre versionen={group} onGesperrt={onLinksGesperrt} />
                             <button
                               className="admin-btn admin-btn-secondary admin-btn-sm"
                               disabled={kopieLaeuft}

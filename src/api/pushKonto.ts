@@ -54,11 +54,14 @@ export async function loesePush(): Promise<void> {
  * Nach jeder bestätigten Anmeldung (`/pwa/me` vom Server): passt das Abo dieses
  * Geräts zum Konto? Fängt auch die abgelaufene Sitzung ab, bei der niemand mehr
  * abmelden konnte. Scheitert ein Schritt, versucht es der nächste Start nochmals.
+ *
+ * `neuAngemeldet`: das eigene Abo nochmals melden. «Benutzer sperren» und «Gerät
+ * abmelden» löschen es auf dem Server, ohne dass dieses Gerät davon weiss.
  */
-export async function gleichePushAb(userId: string): Promise<void> {
+export async function gleichePushAb(userId: string, neuAngemeldet = false): Promise<void> {
   if (!pushSupported() || Notification.permission !== 'granted') return
   const geraet = localStorage.getItem(PUSH_GERAET_KEY)
-  if (geraet === userId) return
+  if (geraet === userId && !neuAngemeldet) return
   try {
     const abo = await browserAbo()
     const gewollt = localStorage.getItem(PUSH_WUNSCH_PREFIX + userId) !== null

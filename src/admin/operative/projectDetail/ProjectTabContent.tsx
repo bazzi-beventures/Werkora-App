@@ -148,6 +148,7 @@ export function ProjectTabContent({
           onSendRejection={billing.sendRejection}
           onMarkSentByPost={billing.markQuoteSentByPost}
           onEdit={onEditQuote}
+          onLinksGesperrt={() => void billing.reloadQuotes()}
           addingVariantId={billing.addingVariantId}
           onAddVariant={billing.addVariant}
           files={documents.files}

@@ -6,6 +6,7 @@ import { BetaBadge } from '../../shared/BetaBadge'
 import { useToast } from '../components/useToast'
 import { ToastHost } from '../components/ToastHost'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { GeraeteListe } from './GeraeteListe'
 import { KontoSperre } from './KontoSperre'
 import { ZugangsPin } from './ZugangsPin'
 
@@ -276,6 +277,7 @@ export default function UserDetailScreen({ user, actingRole, permissionOptions =
                 showToast(meldung)
               }}
             />
+            {!gesperrt && <GeraeteListe userId={user.id} onEntfernt={showToast} />}
 
             {/* Passwort setzen */}
             <div className="admin-table-wrap" style={{ padding: 20 }}>

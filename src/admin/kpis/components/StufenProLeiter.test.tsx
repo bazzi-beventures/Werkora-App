@@ -9,7 +9,6 @@ const leiter = (name: string, o: Partial<PipelineLeiterAgg>): PipelineLeiterAgg 
   offertenOffen: 0, offertenOffenChf: 0, offertenEntwurf: 0,
   offertenAkzeptiert: 0, offertenAkzeptiertChf: 0,
   offertenNichtFakturiert: 0, offertenNichtFakturiertChf: 0,
-  offertenAbgelehnt: 0, offertenAbgelehntChf: 0,
   projekteMitRapport: 0, rapporte: 0,
   rechnungenVersendet: 0, rechnungenChf: 0, rechnungenOffen: 0, rechnungenOffenChf: 0,
   rechnungenBezahlt: 0, bezahltChf: 0,

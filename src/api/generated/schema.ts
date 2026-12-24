@@ -5820,6 +5820,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/quotes/{quote_id}/links-sperren": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/quotes/{quote_id}/mark-sent": {
         parameters: {
             query?: never;
@@ -7210,6 +7245,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pwa/admin/users/{user_id}/geraete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GeraeteListe"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/admin/users/{user_id}/geraete/{geraet_id}/entfernen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pwa/admin/users/{user_id}/permissions": {
         parameters: {
             query?: never;
@@ -7429,6 +7534,76 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["WikiNeuindex"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/app-sperre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppSperreWege"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pwa/app-sperre/passwort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Erledigt"];
                     };
                 };
             };
@@ -10534,6 +10709,12 @@ export interface components {
         Anzahl: {
             count: number;
         };
+        AppSperreWege: {
+            /** @description Domain, für die die Passkeys gelten. */
+            rp_id: string;
+            /** @description Kennungen der eigenen Passkeys, auf allen Geräten. */
+            passkeys: string[];
+        };
         /** @description Vorschlag «Ausgeführte Arbeiten» (``/admin/invoices/work-description``). */
         Arbeitsbeschrieb: {
             work_description: string | null;
@@ -11450,6 +11631,24 @@ export interface components {
             invoice_number: string;
             total_amount: number;
             payment_reference: string | null;
+        };
+        Geraet: {
+            id: string;
+            /**
+             * @description anmeldung = Sitzung ohne Passkey.
+             * @enum {string}
+             */
+            art: "passkey" | "anmeldung";
+            name: string;
+            /** @description Kalendertag (Zürich). */
+            seit: string | null;
+            /** @description Kalendertag (Zürich); bewusst ohne Uhrzeit. */
+            zuletzt: string | null;
+            /** @description Das Gerät, von dem die Anfrage kommt. */
+            dieses_geraet: boolean;
+        };
+        GeraeteListe: {
+            geraete: components["schemas"]["Geraet"][];
         };
         GesperrteKonten: {
             /** @description Nach Name; ohne Ausgetretene und Anonymisierte. */

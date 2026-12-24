@@ -193,7 +193,10 @@ export default defineConfig(({ command, mode }) => ({
         runtimeCaching: IS_ADMIN ? [] : [
           {
             // Cache API responses with network-first strategy
-            urlPattern: ({ url }) => url.pathname.startsWith('/pwa/'),
+            // Nicht /pwa/me: daran hängt, ob die Sitzung noch gilt. Aus dem Cache
+            // beantwortet, sähe sie offline tagelang wie frisch bestätigt aus
+            // (api/startSnapshot.ts, Offline-Frist).
+            urlPattern: ({ url }) => url.pathname.startsWith('/pwa/') && url.pathname !== '/pwa/me',
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',

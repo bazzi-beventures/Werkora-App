@@ -12,8 +12,11 @@ import './admin/mobile.css'
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 import { WerkoraMark } from './brand/WerkoraMark'
 import HelpBubble from './shared/HelpBubble'
+import { hasModule } from './api/modules'
 import { brauchtBetreiberBestaetigung } from './auth/betreiberBestaetigung'
 import { AppBanner } from './rahmen/AppBanner'
+import { BueroSperre } from './rahmen/BueroSperre'
+import { OfflineFristScreen } from './rahmen/OfflineFristScreen'
 import { MitarbeiterScreens } from './rahmen/MitarbeiterScreens'
 import { gespeicherterTenantSlug } from './rahmen/gespeicherteIdentitaet'
 import { hilfeBlase, zurueckAufHome } from './rahmen/screenRegeln'
@@ -81,7 +84,17 @@ export default function App() {
   // im Verlauf (resetTo statt go) — sonst führte Zurück in eine Schleife.
   if (zurueckAufHome(screen, user, rapport.offlineRapportProject)) { resetTo('home'); return null }
 
-  const inner = screen === 'admin' && user && !brauchtBetreiberBestaetigung(user) ? (
+  // Zu lange ohne Netz: keine gespeicherten Daten mehr, nur noch stempeln.
+  const gesperrt = sitzung.offlineGesperrt && user !== null && screen !== 'arbeitszeit'
+
+  const zumStempeln = hasModule(user, 'timekeeping') ? () => go('arbeitszeit') : undefined
+
+  const inner = gesperrt ? (
+    <OfflineFristScreen
+      onPruefen={sitzung.nochmalsPruefen}
+      onStempeln={zumStempeln}
+    />
+  ) : screen === 'admin' && user && !brauchtBetreiberBestaetigung(user) ? (
     <Suspense fallback={<div className="loading-screen"><p className="loading-text">Laden…</p></div>}>
       <AdminApp
         user={user}
@@ -110,12 +123,20 @@ export default function App() {
   )
 
   const blase = hilfeBlase(user, screen)
-  const showHelpBubble = blase.showHelp || blase.showSupport || blase.showWiki || blase.showWishes
+  const showHelpBubble = !sitzung.offlineGesperrt && (blase.showHelp || blase.showSupport || blase.showWiki || blase.showWishes)
 
   return (
     <>
       {banner}
       {inner}
+      {sitzung.bueroGesperrt && user && screen !== 'arbeitszeit' && (
+        <BueroSperre
+          user={user}
+          onOffen={() => sitzung.oeffneBueroSperre(user.authorized_user_id)}
+          onAbgemeldet={sitzung.goToAuth}
+          onStempeln={zumStempeln}
+        />
+      )}
       {showHelpBubble && (
         <HelpBubble
           columnMaxWidth={480}

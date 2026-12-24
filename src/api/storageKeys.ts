@@ -28,4 +28,7 @@ export const SK = {
   // Fehlt er, führt der Weg über das Passwort und richtet den Fingerabdruck
   // neu ein (docs/specs/admin-werkora-ch.md §15).
   ADMIN_PASSKEY_KONTO: `adminPasskeyKonto${s}`,
+  // App-Sperre fürs Büro (rahmen/bueroSperre.ts): Konto, letzte Nutzung und die Kennungen
+  // seiner Passkeys. Fehlt er, gilt die App als eben benutzt; Abmelden räumt ihn weg.
+  APP_SPERRE: `appSperre${s}`,
 }

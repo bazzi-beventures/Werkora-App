@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import App from './App'
 import { getMe, getTenantInfo, UserInfo } from './api/auth'
 import { getBreadcrumbs, clearBreadcrumbs } from './shared/breadcrumbs'
@@ -24,6 +24,9 @@ vi.mock('./api/auth', async () => {
   return { ...actual, getMe: vi.fn(), getTenantInfo: vi.fn() }
 })
 vi.mock('./screens/HomeScreen', () => ({ default: () => <div>home-stub</div> }))
+vi.mock('./screens/ArbeitsZeitScreen', () => ({
+  default: ({ onNavHome }: { onNavHome: () => void }) => <button onClick={onNavHome}>stempeln-stub</button>,
+}))
 // Der Admin-Bereich wird nachgeladen (Charge O5) — gestubbt, geprüft wird der Übergang.
 // Dass er nicht im Einstieg landet, hält einstieg.guard.test.mjs fest.
 vi.mock('./admin/AdminApp', () => ({ default: () => <div>admin-stub</div> }))
@@ -149,6 +152,59 @@ describe('App — Start aus dem Snapshot', () => {
     await waitFor(() => expect(screen.getByText('home-stub')).toBeInTheDocument())
   })
 
+  describe('Offline-Frist (sicherheits-audit-2026-11.md §5.3.2)', () => {
+    const vorTagen = (tage: number, u = user({ enabled_modules: ['timekeeping'] })) => {
+      merke(u)
+      const snap = JSON.parse(localStorage.getItem('start-snapshot:u1')!)
+      snap.bestaetigtAm = new Date(Date.now() - tage * 24 * 3600 * 1000).toISOString()
+      localStorage.setItem('start-snapshot:u1', JSON.stringify(snap))
+      mockGetMe.mockRejectedValue(new ApiError(0, 'Keine Internetverbindung'))
+    }
+
+    it('nach 4 Tagen ohne Netz geht alles weiter', async () => {
+      vorTagen(4)
+      render(<App />)
+      expect(await screen.findByText('home-stub')).toBeInTheDocument()
+    })
+
+    it('nach 6 Tagen nur noch stempeln, und zurück geht es nicht zu den Daten', async () => {
+      vorTagen(6)
+      render(<App />)
+      expect(await screen.findByText('Bitte einmal mit Netz öffnen')).toBeInTheDocument()
+      expect(screen.queryByText('home-stub')).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Arbeitszeit stempeln' }))
+      fireEvent.click(await screen.findByText('stempeln-stub'))   // «Home» der Stempelmaske
+      expect(await screen.findByText('Bitte einmal mit Netz öffnen')).toBeInTheDocument()
+    })
+
+    it('gilt auch für den Admin-Bereich', async () => {
+      vorTagen(6, user({ role: 'admin' }))
+      render(<App />)
+      expect(await screen.findByText('Bitte einmal mit Netz öffnen')).toBeInTheDocument()
+      expect(screen.queryByText('admin-stub')).toBeNull()
+    })
+
+    it('kommt das Netz zurück, geht es ohne Neustart weiter', async () => {
+      vorTagen(6)
+      render(<App />)
+      await screen.findByText('Bitte einmal mit Netz öffnen')
+      mockGetMe.mockResolvedValue(user())
+      // Wiederholt melden: unter Last hört der Effekt erst kurz nach dem Bild zu.
+      await waitFor(() => {
+        window.dispatchEvent(new Event('online'))
+        expect(screen.getByText('home-stub')).toBeInTheDocument()
+      })
+    })
+
+    it('ohne Erfolg sagt der Knopf, dass noch keine Verbindung da ist', async () => {
+      vorTagen(6)
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Nochmals verbinden' }))
+      expect(await screen.findByText('Noch keine Verbindung.')).toBeInTheDocument()
+    })
+  })
+
   it('abgelaufene Sitzung: zum Login, auch mit Snapshot', async () => {
     merke(user())
     mockGetMe.mockRejectedValue(new ApiError(401, 'Sitzung abgelaufen'))
@@ -174,3 +230,39 @@ describe('App — Admin-Bereich als eigener Chunk', () => {
   })
 })
 
+// docs/specs/sicherheits-audit-2026-11.md §5.3.3
+describe('App — Sperre fürs Büro', () => {
+  const chefin = () => user({
+    role: 'management', enabled_modules: ['timekeeping'], feature_flags: { app_sperre: { enabled: true } },
+  })
+  const gesternBenutzt = () => localStorage.setItem(
+    SK.APP_SPERRE, JSON.stringify({ konto: 'u1', zuletzt: Date.now() - 24 * 3600 * 1000 }))
+
+  beforeEach(() => {
+    window.matchMedia = vi.fn((q: string) => ({
+      matches: q === '(pointer: coarse)', addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+  })
+
+  it('steht nach langer Pause beim Start über der App', async () => {
+    gesternBenutzt()
+    mockGetMe.mockResolvedValue(chefin())
+    render(<App />)
+    expect(await screen.findByRole('dialog', { name: 'App gesperrt' })).toBeInTheDocument()
+  })
+
+  it('lässt ohne Netz stempeln und steht danach wieder da', async () => {
+    gesternBenutzt()
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+    try {
+      mockGetMe.mockResolvedValue(chefin())
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Arbeitszeit stempeln' }))
+      expect(screen.queryByRole('dialog', { name: 'App gesperrt' })).toBeNull()
+      fireEvent.click(await screen.findByText('stempeln-stub'))
+      expect(await screen.findByRole('dialog', { name: 'App gesperrt' })).toBeInTheDocument()
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
+    }
+  })
+})
