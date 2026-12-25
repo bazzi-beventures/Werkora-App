@@ -28,19 +28,23 @@ describe('Adventskalender', () => {
     expect(brennendeKerzen(d(2026, 12, 23, 23))).toBe(4)
   })
 
-  it('lässt ab Heiligabend bis Dreikönig alle vier brennen', () => {
+  it('lässt vom 24. bis 26. Dezember alle vier brennen, danach keine', () => {
     expect(brennendeKerzen(d(2023, 12, 24))).toBe(4)
-    expect(brennendeKerzen(d(2026, 12, 31))).toBe(4)
-    expect(brennendeKerzen(d(2027, 1, 6, 23))).toBe(4)
-    expect(brennendeKerzen(d(2027, 1, 7))).toBe(0)
+    expect(brennendeKerzen(d(2026, 12, 26, 23))).toBe(4)
+    expect(brennendeKerzen(d(2026, 12, 27))).toBe(0)
+    expect(brennendeKerzen(d(2027, 1, 6))).toBe(0)
   })
 
   it('kennt die Weihnachtszeit', () => {
     expect(istWeihnachtszeit(d(2026, 11, 28))).toBe(false)
     expect(istWeihnachtszeit(d(2026, 11, 29))).toBe(true)
-    expect(istWeihnachtszeit(d(2027, 1, 6))).toBe(true)
-    expect(istWeihnachtszeit(d(2027, 1, 7))).toBe(false)
+    expect(istWeihnachtszeit(d(2026, 12, 26, 23))).toBe(true)
+    expect(istWeihnachtszeit(d(2026, 12, 27, 0))).toBe(false)
+    expect(istWeihnachtszeit(d(2026, 12, 31))).toBe(false)
+    expect(istWeihnachtszeit(d(2027, 1, 1))).toBe(false)
     expect(istWeihnachtszeit(d(2027, 7, 1))).toBe(false)
+    // nächstes Jahr von selbst wieder da
+    expect(istWeihnachtszeit(d(2027, 11, 28))).toBe(true)
   })
 
   it('bildet den Tages-Schlüssel im lokalen Datum', () => {

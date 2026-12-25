@@ -74,8 +74,8 @@ export function NachkalkulationTab({ projectId, kreditoren = false }: {
   return (
     <div className="nachkalk">
       <div className="nachkalk-grid">
-        <Block title="Offeriert">
-          <Zeile label="Offerte" value={chf(row.offerte_betrag)} />
+        <Block title="Offeriert (ohne MWST)">
+          <Zeile label="Offerte" value={chf(row.offerte_netto)} />
           <Zeile label="Status" value={row.offerte_status ?? '—'} />
         </Block>
 
@@ -85,19 +85,20 @@ export function NachkalkulationTab({ projectId, kreditoren = false }: {
           <Zeile label="Total" value={chf(row.total_kosten)} stark />
         </Block>
 
-        <Block title="Fakturiert">
+        <Block title="Fakturiert (ohne MWST)">
           <Zeile label="Gestellt" value={chf(row.umsatz_gestellt)} />
           <Zeile label="Bezahlt" value={chf(row.umsatz_bezahlt)} />
         </Block>
 
         <Block title="Eigenkosten">
           <Zeile label="Lohn intern" value={chf(row.total_lohnkosten_intern)} />
-          <Zeile label="Material intern" value={chf(row.total_materialkosten_intern)} />
+          <Zeile label="Lagermaterial" value={chf(row.total_materialkosten_intern)} />
+          <Zeile label="Projektware" value={chf(row.total_projektware_intern)} />
           <Zeile label="Total" value={chf(row.total_kosten_intern)} stark />
         </Block>
 
         {kreditoren && (
-          <EinkaufBlock projectId={projectId} materialGeplant={finite(row.total_materialkosten_intern)} />
+          <EinkaufBlock projectId={projectId} materialGeplant={materialGeplant(row)} />
         )}
       </div>
 
@@ -121,6 +122,14 @@ export function NachkalkulationTab({ projectId, kreditoren = false }: {
       <Hinweise row={row} />
     </div>
   )
+}
+
+/** Was laut Werkora eingekauft ist: Lagermaterial aus den Rapporten plus bestellte
+ *  Ware der Offerte, auch die noch nicht verrechnete — ihre Rechnung kommt vorher. */
+function materialGeplant(row: KpiProjektRow): number | null {
+  const lager = finite(row.total_materialkosten_intern)
+  const ware = finite(row.total_projektware_intern)
+  return lager === null || ware === null ? null : lager + ware + (finite(row.projektware_offen) ?? 0)
 }
 
 /**
@@ -196,6 +205,17 @@ function Hinweise({ row }: { row: KpiProjektRow }) {
   }
   if (row.material_ohne_ek > 0) {
     zeilen.push(`${row.material_ohne_ek} Artikel ohne Einkaufspreis — unter Material / Lager pflegen.`)
+  }
+  if (row.projektware_offen > 0) {
+    zeilen.push(`Bestellte Ware für ${chf(row.projektware_offen)} (Einkauf) ist noch nicht verrechnet und darum noch nicht im Gewinn.`)
+  }
+  if (row.nur_anzahlung) {
+    zeilen.push('Bisher ist nur eine Anzahlung gestellt. Die bestellte Ware zählt schon ganz, der Umsatz erst zum Teil.')
+  }
+  if (row.projektware_ohne_ek > 0) {
+    zeilen.push(`${row.projektware_ohne_ek} Lieferantenposition(en) der Offerte ohne Einkaufspreis — deshalb keine Eigenkosten und kein Gewinn.`)
+  } else if (row.positionen_ohne_ek > 0) {
+    zeilen.push(`${row.positionen_ohne_ek} Position(en) der Offerte ohne Einkaufspreis. Ist es eingekaufte Ware und nicht eigene Arbeit, ist der Gewinn um diesen Einkauf zu hoch.`)
   }
   if (row.material_ek_geschaetzt > 0) {
     zeilen.push(`${row.material_ek_geschaetzt} Materialzeile(n) rechnen gegen den heutigen Katalogpreis statt gegen den Einstand von damals (erfasst vor der Umstellung). Spätere Preispflege verschiebt diese Zahlen rückwirkend.`)

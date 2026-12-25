@@ -42,10 +42,24 @@ export interface KpiProjektRow {
    * aber eine Näherung, die spätere Preispflege rückwirkend verschiebt.
    */
   material_ek_geschaetzt: number
+  /** Löhne + Lagermaterial + verrechnete Projektware (Migration 20261224). */
   total_kosten_intern: number | null
+  /** Einstand der bestellten Ware aus der Offerte, sobald sie verrechnet ist. */
+  total_projektware_intern: number | null
+  /** Bestellte Ware, die noch auf keiner versendeten Rechnung steht. */
+  projektware_offen: number
+  /** Verrechnete Lieferantenpositionen ohne Einkaufspreis — der Gewinn ist unbekannt. */
+  projektware_ohne_ek: number
+  /** Verrechnete Offertenpositionen ohne Einkaufspreis, auch eigene Arbeit. */
+  positionen_ohne_ek: number
+  /** Bisher ist nur eine Anzahlung gestellt. */
+  nur_anzahlung: boolean
 
   offerte_nummer: string | null
+  /** Wie auf dem Papier, inkl. MWST. */
   offerte_betrag: number
+  /** Derselbe Betrag ohne MWST — vergleichbar mit Umsatz und Leistung. */
+  offerte_netto: number | null
   offerte_status: string | null
   differenz_offerte_ist: number | null
   rechnung_id: number | null
@@ -53,9 +67,9 @@ export interface KpiProjektRow {
   rechnung_betrag: number
   rechnung_status: string | null
   rechnung_bezahlt_am: string | null
-  /** Summe aller gestellten Rechnungen (gesendet + bezahlt) des Projekts. */
+  /** Summe aller gestellten Rechnungen (gesendet + bezahlt), ohne MWST. */
   umsatz_gestellt: number
-  /** Summe des tatsächlich eingegangenen Geldes. */
+  /** Summe des tatsächlich eingegangenen Geldes, ohne MWST. */
   umsatz_bezahlt: number
   gewinn_gestellt: number | null
   gewinn_bezahlt: number | null
@@ -101,16 +115,20 @@ export interface KpiFinanzenMonatRow {
   material_ohne_ek_count: number
   /** Materialzeilen ohne eingefrorenen EK — gerechnet gegen den heutigen Katalog. */
   material_ek_geschaetzt: number
+  /** Einstand der bestellten Ware, die in diesem Monat verrechnet wurde. */
+  projektware_intern: number
+  /** Projekte des Monats mit Lieferantenware ohne Einkaufspreis: Gewinn zu hoch. */
+  projekte_ware_ohne_ek: number
   total_kosten: number | null
   total_kosten_intern: number | null
   marge_arbeit: number | null
   marge_material: number | null
   rechnungen_erstellt: number
   rechnungen_betrag: number
-  /** Umsatz gestellt: Rechnungen beim Kunden (gesendet + bezahlt), Anker `sent_at`. */
+  /** Umsatz gestellt ohne MWST: Rechnungen beim Kunden (gesendet + bezahlt), Anker `sent_at`. */
   umsatz_gestellt: number
   rechnungen_bezahlt_anzahl: number
-  /** Umsatz bezahlt: eingegangenes Geld (`paid_amount`, sonst `total_amount`). */
+  /** Umsatz bezahlt ohne MWST: eingegangenes Geld (`paid_amount`, sonst `total_amount`). */
   rechnungen_bezahlt_betrag: number
   /** Deckungsbeitrag auf der gestellten Basis — null, wenn Eigenkosten unbekannt. */
   gewinn_gestellt: number | null

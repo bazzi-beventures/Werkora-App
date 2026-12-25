@@ -31,6 +31,7 @@ import type { QuoteEditDraftData } from './quoteEditDraft'
 import { applyEkMargin } from './quoteRows'
 import { useQuoteMasterData } from './useQuoteMasterData'
 import { useQuotePdfImport } from './useQuotePdfImport'
+import { SpeichernKnopf } from './neu/SpeichernKnopf'
 import { useRowList } from './useRowList'
 import { Summenleiste } from './neu/Kalkulation'
 import { OfferteNeuBearbeiten } from './neu/OfferteNeuBearbeiten'
@@ -331,7 +332,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
         master={master}
         labor={labor} material={material} extraProducts={extraProducts}
         extraCharges={extraCharges} travel={travel} installation={installation} special={special}
-        pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
+        pdf={{ uploading: pdf.uploading, datei: pdf.datei, fertig: pdf.fertig, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
         pdfFileRef={pdf.fileRef}
         rabatte={{
           lohn: laborDiscount, waren: materialDiscount, fixpreis: fixedPrice,
@@ -356,9 +357,9 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       />
 
       <div style={{ display: 'flex', gap: 12 }}>
-        <button className="admin-btn admin-btn-primary" onClick={handleSave} disabled={saving}>
-          {saving ? 'Wird gespeichert…' : 'Änderungen speichern'}
-        </button>
+        <SpeichernKnopf saving={saving} savingText="Wird gespeichert…" pdfLiest={pdf.uploading} onClick={handleSave}>
+          Änderungen speichern
+        </SpeichernKnopf>
         <button className="admin-btn admin-btn-secondary" onClick={cancel} disabled={saving}>Abbrechen</button>
       </div>
       <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}
@@ -367,7 +368,7 @@ export function QuoteEditForm({ quote, onDone, onCancel, onDirtyChange }: Props)
       {pdf.pdfReview && (
         <PdfExtractionReviewModal
           data={pdf.pdfReview}
-          mode="pdf"
+          mode={pdf.reviewMode}
           suppliers={master.suppliers}
           pricingRules={master.pricingRules}
           gruppenTitel={master.griesserPruefmaske}

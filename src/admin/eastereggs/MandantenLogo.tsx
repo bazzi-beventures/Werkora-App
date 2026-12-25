@@ -4,7 +4,7 @@
 // am 24./25. Dezember der Rentierschlitten, an Silvester/Neujahr Feuerwerk.
 //
 // Ohne Weihnachten (Flag aus, Parameter aus oder ausserhalb 1. Advent bis
-// 6. Januar) rendert die Komponente genau das alte <img> und sonst nichts.
+// 26. Dezember, ausser dem Feuerwerk an Silvester/Neujahr) rendert die Komponente genau das alte <img> und sonst nichts.
 // Anders als Konfetti und Geldregen gilt das für alle Admin-Rollen: hier ist
 // keine Geschäftszahl im Spiel, und es braucht keinen Endpunkt.
 //
@@ -60,12 +60,15 @@ export default function MandantenLogo({ user, logoUrl, tenantName, jetzt }: Prop
   const cfg = getFeature<EggConfig>(user, 'eastereggs')
   const saison = !!cfg?.enabled && istWeihnachtszeit(heute)
   const an = (k: keyof EggConfig) => saison && cfg?.[k] !== false
+  // Schlitten und Feuerwerk hängen an ihren Festtagen, nicht an der
+  // Weihnachtszeit: das Feuerwerk (31.12./1.1.) liegt nach deren Ende.
+  const festAn = (k: keyof EggConfig) => !!cfg?.enabled && cfg?.[k] !== false
 
   const muetze = an('weihnachtsmuetze')
   const kerzen = an('adventskerzen') ? brennendeKerzen(heute) : 0
   const ruhig = bewegungReduziert()
   const schnee = an('schneeflocken') && !ruhig
-  const szene = ruhig ? null : szeneHeute(heute, an('schlitten'), an('feuerwerk'))
+  const szene = ruhig ? null : szeneHeute(heute, festAn('schlitten'), festAn('feuerwerk'))
   const blaseErlaubt = an('sprechblase') && schnee
   const tag = tagesSchluessel(heute)
   const userId = user.authorized_user_id

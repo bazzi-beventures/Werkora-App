@@ -10,6 +10,7 @@ import {
   maxOrZero,
   percentOrNull,
   sumOrNull,
+  topFlop,
 } from './aggregate'
 
 describe('finite', () => {
@@ -177,5 +178,22 @@ describe('juengstesJahr', () => {
   it('ignoriert Tippfehler in der Zukunft und fällt ohne Zeilen auf heute zurück', () => {
     expect(juengstesJahr([{ jahr: 2026 }, { jahr: 2062 }], 2027)).toBe(2026)
     expect(juengstesJahr([], 2027)).toBe(2027)
+  })
+})
+
+describe('topFlop', () => {
+  const p = (gewinn_gestellt: number | null, nur_anzahlung = false, umsatz_gestellt = 1000) =>
+    ({ gewinn_gestellt, nur_anzahlung, umsatz_gestellt })
+
+  it('lässt unbekannte weg und reiht die Schwächsten zuerst', () => {
+    const { top, flop } = topFlop([p(100), p(null), p(-50), p(20)], 2)
+    expect(top.map((r) => r.gewinn_gestellt)).toEqual([100, 20])
+    expect(flop.map((r) => r.gewinn_gestellt)).toEqual([-50, 20])
+  })
+
+  it('nimmt Projekte ohne Rechnung oder mit erst einer Anzahlung nicht zu den Schwächsten', () => {
+    const { top, flop } = topFlop([p(100), p(-900, true), p(-700, false, 0), p(20)])
+    expect(flop.map((r) => r.gewinn_gestellt)).toEqual([20, 100])
+    expect(top).toHaveLength(4)
   })
 })

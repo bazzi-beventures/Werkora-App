@@ -31,6 +31,7 @@ import { applyEkMargin } from './quoteRows'
 import { useQuoteDraft } from './useQuoteDraft'
 import { useQuoteMasterData } from './useQuoteMasterData'
 import { useQuotePdfImport } from './useQuotePdfImport'
+import { SpeichernKnopf } from './neu/SpeichernKnopf'
 import { useRowList } from './useRowList'
 import type { ExtraChargeRow, ExtraProductRow, InstallationRow, LaborRow, MaterialRow, SpecialRow } from './quoteTypes'
 
@@ -419,7 +420,7 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
         master={master}
         labor={labor} material={material} extraProducts={extraProducts}
         extraCharges={extraCharges} installation={installation} special={special}
-        pdf={{ uploading: pdf.uploading, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
+        pdf={{ uploading: pdf.uploading, datei: pdf.datei, fertig: pdf.fertig, pdfError: pdf.pdfError, onPick: pdf.handlePdfUpload, onManuell: pdf.openManualEntry }}
         pdfFileRef={pdf.fileRef}
         travel={{
           distanceKm,
@@ -455,9 +456,9 @@ export const QuoteCreateForm = forwardRef<QuoteCreateFormHandle, Props>(function
       />
 
       <div style={{ display: 'flex', gap: 12 }}>
-        <button className="admin-btn admin-btn-primary" onClick={handleSubmit} disabled={saving}>
-          {saving ? 'Wird erstellt…' : (quoteType === 'richtofferte' ? 'Richtofferte erstellen' : 'Offerte erstellen')}
-        </button>
+        <SpeichernKnopf saving={saving} savingText="Wird erstellt…" pdfLiest={pdf.uploading} onClick={handleSubmit}>
+          {quoteType === 'richtofferte' ? 'Richtofferte erstellen' : 'Offerte erstellen'}
+        </SpeichernKnopf>
         <button className="admin-btn admin-btn-secondary" onClick={requestClose} disabled={saving}>Abbrechen</button>
       </div>
       <Summenleiste vorschau={vorschau.vorschau} rechnet={vorschau.rechnet}

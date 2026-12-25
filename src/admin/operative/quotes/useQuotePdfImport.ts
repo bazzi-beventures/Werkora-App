@@ -49,7 +49,12 @@ const MANUAL_ENTRY: PdfExtractionResponse = {
 }
 
 export interface QuotePdfImport {
+  /** Solange true, sperren die Masken das Speichern: das Ergebnis ginge sonst verloren. */
   uploading: boolean
+  /** Name der zuletzt gewählten Datei — für die Fortschrittsanzeige. */
+  datei: string
+  /** Erfolgsmeldung nach «Übernehmen», sonst leer. */
+  fertig: string
   /** Eigener Fehler-State: `error` steht oben am Formular, der Upload-Knopf weit
    *  unten bei den Positionen — dort muss die Meldung erscheinen. */
   pdfError: string
@@ -71,6 +76,8 @@ export function useQuotePdfImport(
   onConfirm: (confirmed: ConfirmedExtraProduct[]) => void,
 ): QuotePdfImport {
   const [uploading, setUploading] = useState(false)
+  const [datei, setDatei] = useState('')
+  const [fertig, setFertig] = useState('')
   const [pdfError, setPdfError] = useState('')
   const [pdfReview, setPdfReview] = useState<PdfExtractionResponse | null>(null)
   const [reviewMode, setReviewMode] = useState<'pdf' | 'manual'>('pdf')
@@ -84,6 +91,8 @@ export function useQuotePdfImport(
     const file = e.target.files?.[0]
     if (!file) return
     setUploading(true)
+    setDatei(file.name)
+    setFertig('')
     setPdfError('')
     try {
       const result = await extractQuotePdf(file)
@@ -104,6 +113,7 @@ export function useQuotePdfImport(
 
   function openManualEntry() {
     pendingFile.current = null  // keine Quelle abzulegen
+    setFertig('')
     setReviewMode('manual')
     setPdfReview(MANUAL_ENTRY)
   }
@@ -113,6 +123,7 @@ export function useQuotePdfImport(
     if (pendingFile.current) {
       const doc = pendingFile.current
       setSupplierDocs(prev => [...prev, doc])
+      setFertig(`«${doc.name}» ist eingelesen — ${confirmed.length === 1 ? '1 Position' : `${confirmed.length} Positionen`} übernommen.`)
       pendingFile.current = null
     }
     setPdfReview(null)
@@ -141,7 +152,7 @@ export function useQuotePdfImport(
   }
 
   return {
-    uploading, pdfError, pdfReview, reviewMode, fileRef,
+    uploading, datei, fertig, pdfError, pdfReview, reviewMode, fileRef,
     handlePdfUpload, openManualEntry, confirmReview, cancelReview,
     fileSupplierDocs, hasSupplierDocs: supplierDocs.length > 0,
   }

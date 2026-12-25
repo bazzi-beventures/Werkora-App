@@ -1,0 +1,63 @@
+/* Fortschritt beim Einlesen einer Lieferanten-PDF (PdfMeldungen.tsx). */
+
+.pdf-laeuft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: left;
+}
+
+.pdf-laeuft-kopf {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--font-sm);
+}
+
+.pdf-laeuft-kopf b {
+  overflow-wrap: anywhere;
+}
+
+.pdf-laeuft-spur {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.pdf-laeuft-balken {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 1s linear;
+}
+
+/* Eigene Klassen: «admin-alert» trägt im Admin kein CSS, ein Fehler stand dort als
+   gewöhnlicher Text. */
+.pdf-meldung {
+  padding: var(--s-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.pdf-meldung-fehler {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.pdf-meldung-fertig {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-laeuft-balken {
+    transition: none;
+  }
+}

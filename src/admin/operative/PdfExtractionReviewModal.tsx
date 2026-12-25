@@ -249,7 +249,7 @@ export function PdfExtractionReviewModal({
         <p style={{ marginTop: 0, marginBottom: 16, color: 'var(--muted, #666)', fontSize: 12 }}>
           {isManual
             ? 'EK = dein Einkaufspreis. VK = EK × (1 + Aufschlag), aufgerundet auf 0.05. Lieferant + Warengruppe wählen lädt den Aufschlag automatisch.'
-            : 'EK = Netto aus der Lieferanten-Offerte. VK = EK × (1 + Aufschlag). Warengruppe wählen lädt den Aufschlag aus den Lieferanten-Preisregeln.'}
+            : 'Die PDF ist fertig gelesen — bitte prüfen und übernehmen. EK = Netto aus der Lieferanten-Offerte. VK = EK × (1 + Aufschlag). Warengruppe wählen lädt den Aufschlag aus den Lieferanten-Preisregeln.'}
         </p>
 
         {/* Manueller Modus: Lieferant bestimmt die Warengruppen. Ohne Lieferant bleibt

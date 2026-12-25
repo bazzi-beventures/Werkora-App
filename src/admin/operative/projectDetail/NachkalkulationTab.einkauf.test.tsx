@@ -14,7 +14,9 @@ vi.mock('../../../api/kreditoren', () => ({ getProjektEinkauf: (id: string) => g
 import { NachkalkulationTab } from './NachkalkulationTab'
 
 const ROW = {
-  projekt_id: 'p1', total_materialkosten_intern: 8420,
+  projekt_id: 'p1', total_materialkosten_intern: 420,
+  // Bestellte Storen gehören zum geplanten Einkauf, auch die noch nicht verrechneten.
+  total_projektware_intern: 5000, projektware_offen: 3000, projektware_ohne_ek: 0, positionen_ohne_ek: 0,
   lohn_ohne_satz: 0, material_ohne_preis: 0, lohn_intern_ohne_satz: 0, material_ohne_ek: 0, material_ek_geschaetzt: 0,
 }
 
@@ -55,5 +57,23 @@ describe('Nachkalkulation — Lieferantenrechnungen', () => {
     await waitFor(() => expect(getProjektEinkauf).toHaveBeenCalledWith('p1'))
     await waitFor(() => expect(screen.queryByText('Lieferantenrechnungen (effektiv)')).toBeNull())
     expect(screen.queryByText('Laden…')).toBeNull()
+  })
+})
+
+describe('Nachkalkulation — Projektware', () => {
+  it('zeigt den Einkauf der bestellten Ware und was davon noch nicht zählt', async () => {
+    render(<NachkalkulationTab projectId="p1" />)
+    expect(await screen.findByText('Projektware')).toBeTruthy()
+    expect(screen.getByText(/Bestellte Ware für CHF 3.000\.00 \(Einkauf\) ist noch nicht verrechnet/)).toBeTruthy()
+  })
+
+  it('sagt, warum der Gewinn fehlt oder zu hoch ist', async () => {
+    fetchKpiView.mockResolvedValue([{ ...ROW, projektware_offen: 0, projektware_ohne_ek: 1, positionen_ohne_ek: 2 }])
+    const { unmount } = render(<NachkalkulationTab projectId="p1" />)
+    expect(await screen.findByText(/^1 Lieferantenposition\(en\) der Offerte ohne Einkaufspreis/)).toBeTruthy()
+    unmount()
+    fetchKpiView.mockResolvedValue([{ ...ROW, projektware_offen: 0, positionen_ohne_ek: 2 }])
+    render(<NachkalkulationTab projectId="p1" />)
+    expect(await screen.findByText(/^2 Position\(en\) der Offerte ohne Einkaufspreis\. Ist es eingekaufte Ware/)).toBeTruthy()
   })
 })

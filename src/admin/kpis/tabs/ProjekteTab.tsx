@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react'
 import { useKpiData } from '../useKpiData'
 import type { KpiProjektRow, ColumnDef } from '../types'
-import { finite, istFakturiert, matchesSuche, percentOrNull, sumOrNull } from '../aggregate'
+import { finite, istFakturiert, matchesSuche, percentOrNull, sumOrNull, topFlop } from '../aggregate'
 import KpiCards from '../components/KpiCards'
 import DataTable from '../components/DataTable'
 import BiBarChart from '../components/BiBarChart'
@@ -59,13 +59,10 @@ const COLUMNS: ColumnDef<KpiProjektRow>[] = [
       </span>
     ),
   },
-  { key: 'anzahl_rapporte', label: 'Rapporte', align: 'right' },
-  { key: 'total_arbeitsstunden', label: 'Stunden', align: 'right', format: num },
-  { key: 'total_lohnkosten', label: 'Lohn (Verr.)', align: 'right', format: chf },
-  { key: 'total_materialkosten', label: 'Material (Verr.)', align: 'right', format: chf },
-  { key: 'total_kosten', label: 'Total (Verr.)', align: 'right', format: chf },
-  { key: 'total_kosten_intern', label: 'Eigenkosten', align: 'right', format: chf },
+  // Zuerst, was den Gewinn ausmacht — weiter rechts schneidet der Schirm ab.
   { key: 'umsatz_gestellt', label: 'Umsatz', align: 'right', format: chf },
+  { key: 'total_projektware_intern', label: 'Projektware', align: 'right', format: chf },
+  { key: 'total_kosten_intern', label: 'Eigenkosten', align: 'right', format: chf },
   {
     key: 'gewinn_gestellt',
     label: 'Gewinn',
@@ -77,6 +74,11 @@ const COLUMNS: ColumnDef<KpiProjektRow>[] = [
     ),
   },
   { key: 'marge_gestellt_pct', label: 'Marge %', align: 'right', format: pct },
+  { key: 'anzahl_rapporte', label: 'Rapporte', align: 'right' },
+  { key: 'total_arbeitsstunden', label: 'Stunden', align: 'right', format: num },
+  { key: 'total_lohnkosten', label: 'Lohn (Verr.)', align: 'right', format: chf },
+  { key: 'total_materialkosten', label: 'Material (Verr.)', align: 'right', format: chf },
+  { key: 'total_kosten', label: 'Total (Verr.)', align: 'right', format: chf },
 ]
 
 /* ── Component ────────────────────────────────────────── */
@@ -176,15 +178,8 @@ export default function ProjekteTab() {
   }, [filtered])
 
   // Top/Flop nach Gewinn. Auf Projektebene zählt die GESTELLTE Basis: ob der
-  // Kunde schon bezahlt hat, ist eine Debitoren-, keine Margenfrage. Projekte
-  // ohne ermittelbaren Gewinn (fehlende Stammdaten) bleiben draussen statt mit
-  // einer 0 in die Flop-Liste zu rutschen.
-  const { top, flop } = useMemo(() => {
-    const mitGewinn = filtered
-      .filter((r) => finite(r.gewinn_gestellt) !== null)
-      .sort((a, b) => (b.gewinn_gestellt ?? 0) - (a.gewinn_gestellt ?? 0))
-    return { top: mitGewinn.slice(0, 5), flop: mitGewinn.slice(-5).reverse() }
-  }, [filtered])
+  // Kunde schon bezahlt hat, ist eine Debitoren-, keine Margenfrage.
+  const { top, flop } = useMemo(() => topFlop(filtered), [filtered])
 
   const chartData = useMemo(
     () =>
@@ -307,14 +302,17 @@ export default function ProjekteTab() {
       <DataTable data={filtered} columns={COLUMNS} defaultSort={{ key: 'gewinn_gestellt', dir: 'desc' }} />
 
       <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-        <strong>Gewinn</strong> ist der Deckungsbeitrag: gestellter Umsatz minus interne Lohn-
-        und Materialkosten. Gemeinkosten (Büro, Fahrzeuge, Miete) sind nicht enthalten.
+        <strong>Gewinn</strong> ist der Deckungsbeitrag: gestellter Umsatz ohne MWST minus Löhne,
+        Lagermaterial und bestellte Projektware. Gemeinkosten (Büro, Fahrzeuge, Miete) sind
+        nicht enthalten. <strong>Projektware</strong> ist der Einkaufspreis der bestellten Ware
+        aus der angenommenen Offerte; sie zählt, sobald die erste Rechnung verschickt ist.
         Projekte ohne hinterlegten Monatslohn oder Einkaufspreis zeigen „—" statt einer zu
         günstig gerechneten Zahl und erscheinen in keiner der beiden Listen.
         {' '}Ein Projekt mit Aufwand, aber noch <strong>ohne Rechnung</strong>, steht
-        zwangsläufig im Minus — die Kosten sind da, der Umsatz noch nicht. Über den Filter
-        <em> Abrechnung → fakturiert</em> bleiben nur Projekte übrig, deren Marge schon
-        aussagekräftig ist.
+        zwangsläufig im Minus — die Kosten sind da, der Umsatz noch nicht. Bei den
+        Schwächsten fehlt es darum, ebenso eines mit erst einer Anzahlung. Über den Filter
+        <em> Abrechnung → fakturiert</em> rechnen auch Kacheln und Tabelle nur mit
+        Projekten, deren Marge schon etwas aussagt.
         {' '}Gleiche Projektnamen sind möglich (seit 2026-08 nicht mehr eindeutig); die
         Nummer davor unterscheidet sie.
       </div>

@@ -87,6 +87,32 @@ export function istFakturiert(umsatzGestellt: unknown): boolean {
   return (finite(umsatzGestellt) ?? 0) > 0
 }
 
+/** Was die Rangliste von einem Projekt braucht. */
+interface GewinnZeile {
+  gewinn_gestellt: number | null
+  umsatz_gestellt: number
+  nur_anzahlung?: boolean
+}
+
+/**
+ * Beste und schwächste fünf Projekte nach Gewinn.
+ *
+ * Projekte ohne ermittelbaren Gewinn (fehlende Stammdaten) bleiben draussen statt
+ * mit einer 0 in die Flop-Liste zu rutschen. In der Flop-Liste fehlt auch, was
+ * noch keine Rechnung oder erst eine Anzahlung hat: die Kosten sind da, der Umsatz
+ * nicht oder erst zum Teil. Dieselbe Regel wie im Assistenten (`verdichte_projekte`).
+ */
+export function topFlop<T extends GewinnZeile>(rows: readonly T[], anzahl = 5): { top: T[]; flop: T[] } {
+  const wert = (r: T) => finite(r.gewinn_gestellt) ?? 0
+  const mitGewinn = rows.filter((r) => finite(r.gewinn_gestellt) !== null)
+  return {
+    top: [...mitGewinn].sort((a, b) => wert(b) - wert(a)).slice(0, anzahl),
+    flop: mitGewinn
+      .filter((r) => istFakturiert(r.umsatz_gestellt) && !r.nur_anzahlung)
+      .sort((a, b) => wert(a) - wert(b)).slice(0, anzahl),
+  }
+}
+
 /**
  * Freitext-Treffer über mehrere Felder — case-insensitiv, leerer Begriff
  * trifft alles.

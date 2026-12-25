@@ -23,26 +23,30 @@ function tagesbeginn(d: Date): Date {
 }
 
 /**
- * Ist Weihnachtszeit? Vom ersten Advent bis und mit Dreikönig (6. Januar).
- * Danach verschwinden Mütze, Kerzen und Schnee von selbst — niemand muss im
- * Januar daran denken, das Ei auszuschalten.
+ * Ist Weihnachtszeit? Vom ersten Advent bis und mit Stephanstag (26. Dezember).
+ * Ab dem 27. verschwinden Mütze, Kerzen und Schnee von selbst und kommen am
+ * nächsten ersten Advent wieder — niemand muss ans Ausschalten denken.
+ * Bis 2026-12-25 galt bis Dreikönig; Luca wollte es nach Weihnachten vorbei.
+ * Silvester und Neujahr haben ihr eigenes Ei (`festtag`, Feuerwerk).
  */
 export function istWeihnachtszeit(jetzt: Date): boolean {
   const tag = tagesbeginn(jetzt)
-  if (tag.getMonth() === 0) return tag.getDate() <= 6
+  // Der erste Advent fällt auf den 27. November bis 3. Dezember.
+  const m = tag.getMonth()
+  if (m < 10 || (m === 11 && tag.getDate() > 26)) return false
   return tag >= ersterAdvent(tag.getFullYear())
 }
 
 /**
  * Wie viele Adventskerzen brennen heute (0–4)?
  *
- * Je erreichtem Adventssonntag eine mehr, ab Heiligabend und bis Dreikönig
+ * Je erreichtem Adventssonntag eine mehr, vom 24. bis 26. Dezember
  * alle vier. Ausserhalb der Weihnachtszeit 0.
  */
 export function brennendeKerzen(jetzt: Date): number {
   if (!istWeihnachtszeit(jetzt)) return 0
   const tag = tagesbeginn(jetzt)
-  if (tag.getMonth() === 0 || (tag.getMonth() === 11 && tag.getDate() >= 24)) return 4
+  if (tag.getMonth() === 11 && tag.getDate() >= 24) return 4
   const erster = ersterAdvent(tag.getFullYear())
   const tage = Math.round((tag.getTime() - erster.getTime()) / 86_400_000)
   return Math.min(4, Math.floor(tage / 7) + 1)

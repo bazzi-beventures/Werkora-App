@@ -10,7 +10,7 @@ import BiBarChart from '../components/BiBarChart'
 // Text „CHF NaN" durch (siehe aggregate.ts).
 const chf = (v: unknown) => {
   const n = finite(v)
-  return n === null ? '—' : `CHF ${n.toLocaleString('de-CH', { minimumFractionDigits: 0 })}`
+  return n === null ? '—' : `CHF ${n.toLocaleString('de-CH', { maximumFractionDigits: 0 })}`
 }
 const num = (v: unknown) => {
   const n = finite(v)
@@ -19,7 +19,7 @@ const num = (v: unknown) => {
 const chfSigned = (v: unknown) => {
   const n = finite(v)
   if (n === null) return '—'
-  return `${n > 0 ? '+' : ''}CHF ${n.toLocaleString('de-CH', { minimumFractionDigits: 0 })}`
+  return `${n > 0 ? '+' : ''}CHF ${n.toLocaleString('de-CH', { maximumFractionDigits: 0 })}`
 }
 const pct = (v: unknown) => {
   const n = finite(v)
@@ -31,14 +31,13 @@ const signedColor = (v: number | null) =>
 
 const COLUMNS: ColumnDef<KpiFinanzenMonatRow>[] = [
   { key: 'jahr_monat', label: 'Monat' },
-  { key: 'arbeitsstunden', label: 'Stunden', align: 'right', format: num },
-  { key: 'lohnkosten_intern', label: 'Lohn intern', align: 'right', format: chf },
-  { key: 'lohnkosten', label: 'Lohn Verrechn.', align: 'right', format: chf },
-  { key: 'materialkosten_intern', label: 'Material intern', align: 'right', format: chf },
-  { key: 'materialkosten', label: 'Material Verrechn.', align: 'right', format: chf },
-  { key: 'total_kosten_intern', label: 'Total intern', align: 'right', format: chf },
+  // Lesereihenfolge einer Erfolgsrechnung; was nicht in den Gewinn fliesst, steht dahinter.
   { key: 'umsatz_gestellt', label: 'Umsatz gestellt', align: 'right', format: chf },
   { key: 'rechnungen_bezahlt_betrag', label: 'Umsatz bezahlt', align: 'right', format: chf },
+  { key: 'lohnkosten_intern', label: 'Lohn intern', align: 'right', format: chf },
+  { key: 'materialkosten_intern', label: 'Material intern', align: 'right', format: chf },
+  { key: 'projektware_intern', label: 'Projektware', align: 'right', format: chf },
+  { key: 'total_kosten_intern', label: 'Total intern', align: 'right', format: chf },
   {
     key: 'gewinn_gestellt',
     label: 'Gewinn',
@@ -48,6 +47,9 @@ const COLUMNS: ColumnDef<KpiFinanzenMonatRow>[] = [
     ),
   },
   { key: 'marge_gestellt_pct', label: 'Marge %', align: 'right', format: pct },
+  { key: 'arbeitsstunden', label: 'Stunden', align: 'right', format: num },
+  { key: 'lohnkosten', label: 'Lohn Verrechn.', align: 'right', format: chf },
+  { key: 'materialkosten', label: 'Material Verrechn.', align: 'right', format: chf },
   { key: 'offerten_betrag', label: 'Offerten', align: 'right', format: chf },
 ]
 
@@ -127,10 +129,10 @@ export default function FinanzenTab() {
       {
         label: `Umsatz ${yearLabel}`,
         value: chf(umsatzGestellt),
-        sub: `bezahlt ${chf(umsatzBezahlt)}`,
+        sub: `ohne MWST · bezahlt ${chf(umsatzBezahlt)}`,
         color: 'var(--success)',
       },
-      { label: `Kosten ${yearLabel}`, value: chf(kosten), sub: 'Lohn + Material intern' },
+      { label: `Kosten ${yearLabel}`, value: chf(kosten), sub: 'Löhne, Material, Projektware' },
       {
         label: `Gewinn ${yearLabel}`,
         value: chfSigned(gewinnGestellt),
@@ -148,6 +150,7 @@ export default function FinanzenTab() {
   const dataQuality = useMemo(() => ({
     maxOhneLohn: maxOrZero(filtered, (r) => r.mitarbeiter_ohne_lohn_count),
     maxOhneEk: maxOrZero(filtered, (r) => r.material_ohne_ek_count),
+    wareOhneEk: sumOrNull(filtered, (r) => r.projekte_ware_ohne_ek) ?? 0,
     stundenOhneBezug: sumOrNull(filtered, (r) => r.stunden_ohne_projektbezug) ?? 0,
   }), [filtered])
 
@@ -194,7 +197,7 @@ export default function FinanzenTab() {
       </div>
 
       {/* Datenqualität-Banner */}
-      {(dataQuality.maxOhneLohn > 0 || dataQuality.maxOhneEk > 0 || dataQuality.stundenOhneBezug > 0) && (
+      {(dataQuality.maxOhneLohn > 0 || dataQuality.maxOhneEk > 0 || dataQuality.wareOhneEk > 0 || dataQuality.stundenOhneBezug > 0) && (
         <div
           style={{
             background: 'var(--warning-soft)',
@@ -216,6 +219,11 @@ export default function FinanzenTab() {
           {dataQuality.maxOhneEk > 0 && (
             <div>
               ⚠ Mind. {dataQuality.maxOhneEk} Materialien ohne EK-Preis — interne Materialkosten unvollständig. Bitte unter <strong>Material / Lager</strong> pflegen.
+            </div>
+          )}
+          {dataQuality.wareOhneEk > 0 && (
+            <div>
+              ⚠ Bei {dataQuality.wareOhneEk} {dataQuality.wareOhneEk === 1 ? 'Projekt' : 'Projekten'} fehlt in der Offerte der Einkaufspreis bestellter Ware — der Gewinn ist um diesen Einkauf zu hoch.
             </div>
           )}
           {dataQuality.stundenOhneBezug > 0 && (
@@ -244,14 +252,13 @@ export default function FinanzenTab() {
       <DataTable data={filtered} columns={COLUMNS} defaultSort={{ key: 'jahr_monat', dir: 'desc' }} />
 
       <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-        <strong>Gewinn</strong> ist der Deckungsbeitrag: Umsatz minus interne Lohn- und
-        Materialkosten. Gemeinkosten (Büro, Fahrzeuge, Miete) sind nicht enthalten.
+        <strong>Gewinn</strong> ist der Deckungsbeitrag: Umsatz ohne MWST minus Löhne,
+        Lagermaterial und bestellte Projektware. Gemeinkosten (Büro, Fahrzeuge, Miete) sind nicht
+        enthalten.
         <em> Gestellt</em> zählt versendete und bezahlte Rechnungen zum Versanddatum,
         <em> bezahlt</em> nur eingegangenes Geld zum Zahlungsdatum.
-        {yearFilter == null && (
-          <> Achtung beim Vergleich über die Jahre: bis Juni 2026 wurde <strong>netto</strong> fakturiert,
-          seither brutto — ältere Monate liegen dadurch rund 8 % tiefer.</>
-        )}
+        {' '}<strong>Projektware</strong> steht im Monat der Rechnung, Löhne und Lagermaterial im
+        Monat der Arbeit: Einzelne Monate schwanken darum, übers Jahr gleicht es sich aus.
       </div>
     </div>
   )

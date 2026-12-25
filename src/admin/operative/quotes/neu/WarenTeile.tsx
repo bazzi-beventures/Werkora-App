@@ -20,7 +20,11 @@ import { zeilenAktionen } from './zeilenAktionen'
  *  Ref selbst kommt deshalb als eigenes Prop (`pdfFileRef`). */
 export interface PdfEinlesen {
   uploading: boolean
+  /** Name der Datei, die gerade gelesen wird. */
+  datei: string
   pdfError: string
+  /** Erfolgsmeldung nach «Übernehmen», sonst leer. */
+  fertig: string
   onPick: (e: React.ChangeEvent<HTMLInputElement>) => void
   onManuell: () => void
 }
@@ -111,7 +115,7 @@ export function WarenKnoepfe({ vorne, pdf, pdfFileRef, filterOffen, filterAktiv,
   return (
     <div className="on-knoepfe">
       {vorne}
-      <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={pdf.onManuell}
+      <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={pdf.onManuell} disabled={pdf.uploading}
         title="Produkt mit Einkaufspreis, Aufschlag und Unter-Positionen erfassen — wie beim PDF, nur von Hand">
         + Mit Unter-Positionen
       </button>

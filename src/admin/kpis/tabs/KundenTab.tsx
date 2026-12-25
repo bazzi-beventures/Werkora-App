@@ -201,7 +201,8 @@ export default function KundenTab() {
 
       <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
         <strong>Gewinn</strong> ist die Summe der Projektgewinne dieses Kunden:
-        gestellter Umsatz minus interne Lohn- und Materialkosten, ohne Gemeinkosten.
+        gestellter Umsatz ohne MWST minus Löhne, Lagermaterial und bestellte Projektware,
+        ohne Gemeinkosten.
         {unvollstaendig > 0 && (
           <>
             {' '}Bei <strong>{unvollstaendig}</strong>{' '}

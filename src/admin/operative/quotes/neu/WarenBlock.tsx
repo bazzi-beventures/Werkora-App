@@ -14,6 +14,7 @@ import type { RowList } from '../useRowList'
 import type { ExtraProductRow, MaterialRow } from '../quoteTypes'
 import { BlockKopf, Feld, Marke, Rechenwert, ZeilenMenu } from './Bausteine'
 import { FreiePositionKarte, KatalogFilter, WarenKnoepfe } from './WarenTeile'
+import { PdfMeldungen } from './PdfMeldungen'
 import { useWarenReihenfolge } from './useWarenReihenfolge'
 import { zeilenAktionen } from './zeilenAktionen'
 import type { PdfEinlesen } from './WarenTeile'
@@ -103,7 +104,7 @@ export function WarenBlock({
         </>} />
       {filterOffen && <KatalogFilter master={master} lieferant={lieferant} gruppe={gruppe}
         setLieferant={setLieferant} setGruppe={setGruppe} />}
-      {pdf.pdfError && <div className="admin-alert admin-alert-error" role="alert">{pdf.pdfError}</div>}
+      <PdfMeldungen pdf={pdf} />
     </section>
   )
 }

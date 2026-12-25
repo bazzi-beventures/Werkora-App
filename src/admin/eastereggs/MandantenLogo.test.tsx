@@ -129,4 +129,13 @@ describe('MandantenLogo', () => {
     zeige(nutzer({ enabled: true, feuerwerk: false }), new Date(2027, 0, 1, 9))
     expect(screen.queryByRole('button', { name: 'Feuerwerk zünden' })).toBeNull()
   })
+
+  it('ist ab dem 27. Dezember aus, das Feuerwerk an Silvester bleibt', () => {
+    const { container, unmount } = zeige(nutzer(), new Date(2026, 11, 27, 9))
+    expect(container.querySelector('.xmas-logo')).toBeNull()
+    unmount()
+    zeige(nutzer(), new Date(2026, 11, 31, 9))
+    expect(screen.getByRole('button', { name: 'Feuerwerk zünden' })).toBeTruthy()
+    expect(screen.queryByText(/klick mal aufs Logo/)).toBeNull()
+  })
 })
